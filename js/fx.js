@@ -1,27 +1,29 @@
-/* הינשופה, צלילים וחגיגות (מבוסס על האתר "שלומית לומדת") */
+/* שושו הארנבת, צלילים וחגיגות */
 (function(){
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const OWLC={purple:['#7b5cff','#5a3fd6','#6a4cf0'],blue:['#3b8bff','#1f62d6','#2f76f0'],pink:['#ff6fb5','#d94a92','#f05ea6'],green:['#2fc27a','#1d9259','#27ad6b'],orange:['#ff9a2e','#d9761a','#f08a22'],teal:['#18b8c9','#0e8d9b','#14a3b3']};
-const OWL=(cls='',col='purple',cap=true)=>{const [C0,C1,C2]=OWLC[col]||OWLC.purple;return `<svg class="owl ${cls}" viewBox="0 0 200 232" aria-hidden="true">
-<ellipse cx="100" cy="224" rx="58" ry="7" fill="#0002"/>
-<path class="wing wing-l" d="M40 112c-22 22-24 62-4 84 12-8 18-42 16-80z" fill="${C1}"/>
-<path class="wing wing-r" d="M160 112c22 22 24 62 4 84-12-8-18-42-16-80z" fill="${C1}"/>
-<path d="M44 74 30 30l40 24zM156 74l14-44-40 24z" fill="${C2}"/>
-<path d="M100 42c46 0 70 36 70 88 0 52-30 88-70 88s-70-36-70-88c0-52 24-88 70-88z" fill="${C0}"/>
-<path d="M100 106c30 0 46 24 46 58 0 34-20 52-46 52s-46-18-46-52c0-34 16-58 46-58z" fill="#e2d8ff"/>
-<path d="M80 152q6 6 12 0M100 152q6 6 12 0M88 172q6 6 12 0M108 172q6 6 12 0M96 192q6 6 12 0" fill="none" stroke="#bcaaff" stroke-width="4" stroke-linecap="round"/>
-<circle cx="72" cy="98" r="28" fill="#fff" stroke="#ffc93c" stroke-width="6"/><circle cx="128" cy="98" r="28" fill="#fff" stroke="#ffc93c" stroke-width="6"/>
-<g class="m-norm"><circle cx="76" cy="100" r="13" fill="#22204a"/><circle cx="124" cy="100" r="13" fill="#22204a"/><circle cx="80" cy="95" r="4.5" fill="#fff"/><circle cx="128" cy="95" r="4.5" fill="#fff"/></g>
-<g class="m-happy" fill="none" stroke="#22204a" stroke-width="6" stroke-linecap="round"><path d="M60 104q12-16 24 0M116 104q12-16 24 0"/></g>
-<g class="m-sad"><circle cx="72" cy="106" r="12" fill="#22204a"/><circle cx="128" cy="106" r="12" fill="#22204a"/></g>
-<ellipse class="lid" cx="72" cy="98" rx="30" ry="30" fill="${C0}"/><ellipse class="lid" cx="128" cy="98" rx="30" ry="30" fill="${C0}"/>
-<path d="M91 118h18l-9 17z" fill="#ff9a2e"/>
-<circle cx="50" cy="128" r="8" fill="#ff8fb5" opacity=".7"/><circle cx="150" cy="128" r="8" fill="#ff8fb5" opacity=".7"/>
-<path d="M80 214l-8 9M86 215v11M92 214l8 9M108 214l-8 9M114 215v11M120 214l8 9" stroke="#ff9a2e" stroke-width="5" stroke-linecap="round"/>
-${cap?'<path d="M100 10l60 22-60 22-60-22z" fill="#22204a"/><path d="M70 42v14c18 10 42 10 60 0V42" fill="#2e2b60"/><path d="M160 32v26" stroke="#ffc93c" stroke-width="4"/><circle cx="160" cy="62" r="6" fill="#ffc93c"/>':''}
+const INK='#23201c';
+const FUR={white:['#ffffff','#f4a99c','#f4eee3'],sand:['#efcfa4','#e79b84','#fbf0dd'],gray:['#c9cdd8','#f2a69c','#eef0f5'],sun:['#f6c95a','#f08a24','#fdf0c8'],sky:['#a6d4f3','#f2a69c','#e8f5fd'],leaf:['#bde086','#f2a69c','#f0f8e2']};
+const BUN=(cls='',col='white',flower=true)=>{const [F,P,B]=FUR[col]||FUR.white;const s=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;return `<svg class="bun ${cls}" viewBox="0 0 200 240" aria-hidden="true">
+<ellipse cx="100" cy="233" rx="62" ry="6" fill="#23201c1f"/>
+<g class="ear ear-l"><path d="M80 90C62 68 56 30 66 12c14-6 28 32 28 74z" fill="${F}" ${s}/><path d="M81 80C72 64 68 40 72 27c6 3 12 28 14 50z" fill="${P}"/></g>
+<g class="ear ear-r"><path d="M120 90C138 68 144 30 134 12c-14-6-28 32-28 74z" fill="${F}" ${s}/><path d="M119 80C128 64 132 40 128 27c-6 3-12 28-14 50z" fill="${P}"/></g>
+<ellipse cx="76" cy="226" rx="19" ry="9" fill="${F}" ${s}/><ellipse cx="124" cy="226" rx="19" ry="9" fill="${F}" ${s}/>
+<path d="M100 140c34 0 54 28 54 58 0 22-20 30-54 30s-54-8-54-30c0-30 20-58 54-58z" fill="${F}" ${s}/>
+<ellipse cx="100" cy="196" rx="27" ry="24" fill="${B}"/>
+<path class="arm arm-l" d="M64 168c-12 6-16 20-9 26 7 4 15-5 17-15" fill="${F}" ${s}/>
+<path class="arm arm-r" d="M136 168c12 6 16 20 9 26-7 4-15-5-17-15" fill="${F}" ${s}/>
+<ellipse cx="100" cy="118" rx="54" ry="45" fill="${F}" ${s}/>
+<g class="m-norm"><ellipse cx="81" cy="114" rx="6.5" ry="8.5" fill="${INK}"/><ellipse cx="119" cy="114" rx="6.5" ry="8.5" fill="${INK}"/><circle cx="83.5" cy="110.5" r="2.4" fill="#fff"/><circle cx="121.5" cy="110.5" r="2.4" fill="#fff"/></g>
+<g class="m-happy" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"><path d="M72 117q9-11 18 0M110 117q9-11 18 0"/></g>
+<g class="m-sad"><ellipse cx="81" cy="118" rx="5.5" ry="6.5" fill="${INK}"/><ellipse cx="119" cy="118" rx="5.5" ry="6.5" fill="${INK}"/><path d="M71 104l14 5M129 104l-14 5" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>
+<ellipse class="lid" cx="81" cy="114" rx="9" ry="11" fill="${F}"/><ellipse class="lid" cx="119" cy="114" rx="9" ry="11" fill="${F}"/>
+<circle cx="64" cy="133" r="8" fill="#f4887a" opacity=".55"/><circle cx="136" cy="133" r="8" fill="#f4887a" opacity=".55"/>
+<path d="M93 127h14l-7 8z" fill="#e0503a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M100 135v5M100 140q-6 6-11 1M100 140q6 6 11 1" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+${flower?`<g class="flw" transform="translate(146 30)">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*9).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*9).toFixed(1)}" r="7.5" fill="#f6b33a" stroke="${INK}" stroke-width="2.5"/>`).join('')}<circle r="6" fill="#e0503a" stroke="${INK}" stroke-width="2.5"/></g>`:''}
 </svg>`};
-const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#ffc93c" stroke="#e09a00" stroke-width="1.3" stroke-linejoin="round"/></svg>';
-const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#e6e0f5" stroke="#c9c0e6" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#f6b33a" stroke="#23201c" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const STAR0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#fff" stroke="#23201c55" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff7a1a"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 3-5z" fill="#ffd45c"/></svg>';
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
@@ -36,7 +38,7 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* קונפטי: הרבה פולטים על לולאה אחת */
 const P={ps:[],run:false};
-const COLS=['#ffc93c','#ff5f6d','#7b5cff','#22c7a0','#2f7bff','#ff9a2e','#ff6fb5'];
+const COLS=['#f6b33a','#e0503a','#f08a24','#8cc63f','#3e8e3a','#5aa9e6','#23201c'];
 function starPath(x,r){x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;x.lineTo(Math.cos(a)*q,Math.sin(a)*q)}x.closePath()}
 function emit(n,x0,y0,o={}){if(RM())return;n=Math.min(n,Math.max(0,450-P.ps.length));for(let k=0;k<n;k++){const ang=(o.ang??-Math.PI/2)+(Math.random()-.5)*(o.spread??Math.PI*1.2),sp=(o.sp??10)*(.45+Math.random()*.75);
  P.ps.push({x:x0,y:y0,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,s:6+Math.random()*8,c:pick(COLS),r:Math.random()*6,vr:(Math.random()-.5)*.4,k:Math.random()<.25?2:Math.random()<.6?0:1,t:0})}
@@ -53,12 +55,12 @@ function fireworks(n=6){for(let k=0;k<n;k++)setTimeout(()=>{emit(50,innerWidth*(
 const CHEERS=['מדהים!','גאוני!','וואו!','אלופים!','כל הכבוד!','מושלם!','יש!','בול!','סחתיין!','מעולה!','אש!','חזק!'];
 function praise(t,big){document.querySelectorAll('.praise').forEach(e=>e.remove());const d=document.createElement('div');d.className='praise'+(big?' big':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
 function toast(t){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.innerHTML=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
-function owlMood(o,m){if(!o)return;o.classList.remove('happy','sad','dance');void o.getBoundingClientRect();if(m)o.classList.add(m)}
+function mood(o,m){if(!o)return;o.classList.remove('happy','sad','dance');void o.getBoundingClientRect();if(m)o.classList.add(m)}
 function flyStar(from,to){if(RM()||!from||!to)return;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
  const s=document.createElement('span');s.className='fly';s.innerHTML=STAR;document.body.appendChild(s);
  const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=b.left+b.width/2,y1=b.top+b.height/2;
  const an=s.animate([{transform:`translate(${x0}px,${y0}px) scale(.5)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-70}px) scale(1.6) rotate(180deg)`,offset:.45},{transform:`translate(${x1}px,${y1}px) scale(.6) rotate(360deg)`}],{duration:800,easing:'cubic-bezier(.5,0,.5,1)'});
  an.onfinish=()=>{s.remove();SFX.ding();to.classList.remove('bump');void to.offsetWidth;to.classList.add('bump')}}
-const MEDAL=st=>{const c=[null,['#e0915a','#b86a35'],['#d9dde6','#a3aab8'],['#ffd45c','#e0a000']][st];if(!c)return'';return `<svg class="medal" viewBox="0 0 120 150" aria-hidden="true"><path d="M30 0h22l14 50H44zM90 0H68L54 50h22z" fill="${st===3?'#ff5f6d':st===2?'#2f7bff':'#22c7a0'}"/><circle cx="60" cy="92" r="46" fill="${c[1]}"/><circle cx="60" cy="92" r="38" fill="${c[0]}"/><path d="M60 64l8 17 18 2-13 12 4 18-17-9-17 9 4-18-13-12 18-2z" fill="#fff" opacity=".9"/></svg>`};
-window.FX=Object.assign(FX,{OWL,OWLC,STAR,STAR0,FLAME,SPK,SFX,confetti,cannons,fireworks,praise,toast,owlMood,flyStar,MEDAL,CHEERS,pick,RM});
+const MEDAL=st=>{const c=[null,"#e79b6a","#d9dde6","#f6b33a"][st];if(!c)return"";return `<svg class="medal" viewBox="0 0 120 150" aria-hidden="true"><path d="M32 2h22l12 48H46zM88 2H66L54 50h22z" fill="${st===3?"#e0503a":st===2?"#5aa9e6":"#8cc63f"}" stroke="#23201c" stroke-width="4" stroke-linejoin="round"/><circle cx="64" cy="96" r="44" fill="#23201c"/><circle cx="60" cy="92" r="44" fill="${c}" stroke="#23201c" stroke-width="4"/><path d="M60 66l8 16 18 3-13 12 3 18-16-9-16 9 3-18-13-12 18-3z" fill="#fff" stroke="#23201c" stroke-width="3" stroke-linejoin="round"/></svg>`};
+window.FX=Object.assign(FX,{BUN,FUR,STAR,STAR0,FLAME,SPK,SFX,confetti,cannons,fireworks,praise,toast,mood,flyStar,MEDAL,CHEERS,pick,RM});
 })();

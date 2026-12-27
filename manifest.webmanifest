@@ -1,5 +1,5 @@
 {
-  "name": "אנגלית עם הינשופה",
+  "name": "אנגלית עם שושו",
   "short_name": "אנגלית",
   "lang": "he",
   "dir": "rtl",
@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f0ff",
-  "theme_color": "#7b5cff",
+  "background_color": "#ffffff",
+  "theme_color": "#f08a24",
   "icons": [
     {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},

@@ -72,7 +72,7 @@ const STAGES=[
  gram: כלל, הסבר, דוגמאות, תרגול (p) ובדיקה קטנה (c). s: המשפט, ___ במקום החסר, o: אפשרויות (הראשונה נכונה), x: הסבר
  read: משפטים לקריאה: e תמונה נכונה, o תמונות אחרות */
 const LESSONS=[
-{id:1,stage:1,title:'האותיות A עד E',letters:'ABCDE',
+{id:1,stage:1,title:'האותיות '+L('A')+' עד '+L('E'),letters:'ABCDE',
  words:{new:['apple','ball','cat','dog','egg'],rev:[]},
  gram:{id:'this',title:L('This is a …'),he:'זה / זאת',
   explain:['כשמראים דבר אחד ואומרים מה הוא, אומרים '+L('<b>This is a</b>')+' ואחריו המילה.',L('This is a cat.')+' = זה חתול.','שלוש מילים: '+L('<b>This</b>')+' = זה, '+L('<b>is</b>')+' = הוא (מחבר), '+L('<b>a</b>')+' = אחד.'],
@@ -86,7 +86,7 @@ const LESSONS=[
      {s:'___ is a dog.',e:'🐶',o:['This','Is','A'],x:'משפט כזה מתחיל ב־'+L('<b>This</b>')+'.'}]},
  read:[{s:'This is a dog.',e:'🐶',o:['🐱','⚽']},{s:'This is a cat.',e:'🐱',o:['🐶','🥚']},{s:'This is a ball.',e:'⚽',o:['🍎','🐶']}]},
 
-{id:2,stage:1,title:'האותיות F עד J',letters:'FGHIJ',
+{id:2,stage:1,title:'האותיות '+L('F')+' עד '+L('J'),letters:'FGHIJ',
  words:{new:['fish','hat','juice'],rev:['cat','apple']},
  gram:{id:'aan',title:L('a / an'),he:'אחד / אחת',
   explain:['לפני מילה שמתחילה בתנועה '+L('<b>a, e, i, o, u</b>')+' כותבים '+L('<b>an</b>')+' במקום '+L('a')+'.',L('an apple')+' · '+L('an egg')+' (מתחילות ב־'+L('a')+' וב־'+L('e')+')',L('a cat')+' · '+L('a fish')+' · '+L('a hat')+' (מתחילות באות אחרת)'],
@@ -100,7 +100,7 @@ const LESSONS=[
      {s:'This is ___ insect.',e:'🐞',o:['an','a'],x:L('<b>i</b>nsect')+' מתחילה בתנועה '+L('i')+': '+L('<b>an</b> insect')+'.'}]},
  read:[{s:'This is a fish.',e:'🐟',o:['🎩','🍎']},{s:'This is an apple.',e:'🍎',o:['🧃','🐟']},{s:'This is a hat.',e:'🎩',o:['🐱','🧃']}]},
 
-{id:3,stage:1,title:'האותיות K עד O',letters:'KLMNO',
+{id:3,stage:1,title:'האותיות '+L('K')+' עד '+L('O'),letters:'KLMNO',
  words:{new:['kite','lion','moon'],rev:['dog','fish']},
  gram:{id:'iyou',title:L('I am / You are'),he:'אני / אתה, את',
   explain:[L('<b>I</b>')+' = אני. אחרי '+L('I')+' תמיד בא '+L('<b>am</b>')+': '+L('I am Dana.')+' = אני דנה.',L('<b>You</b>')+' = אתה / את. אחרי '+L('You')+' תמיד בא '+L('<b>are</b>')+': '+L('You are Tom.')+' = אתה תום.','האות '+L('I')+' (אני) נכתבת תמיד באות גדולה.'],
@@ -114,7 +114,7 @@ const LESSONS=[
      {s:'___ am Tom.',e:'👦',o:['I','You'],x:L('am')+' בא אחרי '+L('<b>I</b>')+': '+L('I am Tom')+' = אני תום.'}]},
  read:[{s:'I am a lion!',e:'🦁',o:['🐶','🌙']},{s:'This is the moon.',e:'🌙',o:['🪁','🐟']},{s:'This is a kite.',e:'🪁',o:['🦁','🌙']}]},
 
-{id:4,stage:1,title:'האותיות P עד T',letters:'PQRST',
+{id:4,stage:1,title:'האותיות '+L('P')+' עד '+L('T'),letters:'PQRST',
  words:{new:['pig','sun','tree'],rev:['hat','ball']},
  gram:{id:'heshe',title:L('He is / She is'),he:'הוא / היא',
   explain:[L('<b>He</b>')+' = הוא (בן או איש). '+L('He is Tom.')+' = הוא תום.',L('<b>She</b>')+' = היא (בת או אישה). '+L('She is Dana.')+' = היא דנה.','אחרי '+L('He')+' ואחרי '+L('She')+' בא '+L('<b>is</b>')+'.'],
@@ -128,7 +128,7 @@ const LESSONS=[
      {s:'I ___ Dana.',e:'👧',o:['am','is','are'],x:'חזרה משיעור קודם: אחרי '+L('<b>I</b>')+' בא '+L('<b>am</b>')+'.'}]},
  read:[{s:'This is a pig.',e:'🐷',o:['🌳','☀️']},{s:'This is a tree.',e:'🌳',o:['🐷','🎩']},{s:'She is a queen.',e:'👸',o:['👦','☀️']}]},
 
-{id:5,stage:1,title:'האותיות U עד Z',letters:'UVWXYZ',
+{id:5,stage:1,title:'האותיות '+L('U')+' עד '+L('Z'),letters:'UVWXYZ',
  words:{new:['umbrella','box','zebra'],rev:['moon','egg']},
  gram:{id:'it',title:L('It is'),he:'זה / זו',
   explain:[L('<b>It</b>')+' = זה / זו: לחפץ או לחיה.',L('It is a zebra.')+' = זו זברה. '+L('It is a box.')+' = זו קופסה.','ילד: '+L('He')+'. ילדה: '+L('She')+'. חפץ או חיה: '+L('<b>It</b>')+'. ואחרי שלושתם בא '+L('<b>is</b>')+'.'],
@@ -142,7 +142,7 @@ const LESSONS=[
      {s:'___ is Tom.',e:'👦',o:['He','It','She'],x:'תום הוא ילד: '+L('<b>He</b>')+'.'}]},
  read:[{s:'It is a zebra.',e:'🦓',o:['📦','☂️']},{s:'It is a box.',e:'📦',o:['🦓','🌙']},{s:'It is an umbrella.',e:'☂️',o:['🥚','📦']}]},
 
-{id:6,stage:2,title:'התנועה a כמו ב־cat',vowel:'a',
+{id:6,stage:2,title:'התנועה '+L('a')+' כמו ב־'+L('cat'),vowel:'a',
  vintro:['במילים קצרות, האות '+L('<b>a</b>')+' נשמעת כמו <b>אֶ</b> פתוחה מאוד, קרוב ל־<b>אַ</b>.','תקשיבו: '+L('cat, hat, bag, map')+'.','שימו לב: '+L('a')+' לא תמיד נשמעת ככה. ב־'+L('war')+' או ב־'+L('cake')+' היא אחרת. את זה נלמד בשלב 3.'],
  vwords:['cat','hat','bag','map','ant','van'],
  vpairs:[['hat','hit','hot'],['map','mop','mep'],['bag','big','bug'],['cat','cut','cot']],
@@ -159,7 +159,7 @@ const LESSONS=[
      {s:'three ___',e:'🐜🐜🐜',o:['ants','ant'],x:'שלוש נמלים: '+L('ant<b>s</b>')+'.'}]},
  read:[{s:'two cats',e:'🐱🐱',o:['🐱','🎒🎒']},{s:'a map',e:'🗺️',o:['🗺️🗺️','🎩']},{s:'This is a bag.',e:'🎒',o:['🐜','🗺️']}]},
 
-{id:7,stage:2,title:'התנועה e כמו ב־bed',vowel:'e',
+{id:7,stage:2,title:'התנועה '+L('e')+' כמו ב־'+L('bed'),vowel:'e',
  vintro:['במילים קצרות, האות '+L('<b>e</b>')+' נשמעת כמו <b>אֶ</b>.','תקשיבו: '+L('bed, hen, ten, red')+'.','השוו: '+L('b<b>a</b>g')+' ('+L('a')+') מול '+L('b<b>e</b>d')+' ('+L('e')+').'],
  vwords:['bed','hen','ten','red','pen','egg'],
  vpairs:[['bed','bad','bud'],['ten','tan','tin'],['hen','han','hin'],['pen','pan','pin']],
@@ -176,7 +176,7 @@ const LESSONS=[
      {s:'It ___ a bed.',e:'🛏️',o:['is','are','am'],x:'חזרה: אחרי '+L('<b>It</b>')+' בא '+L('<b>is</b>')+'.'}]},
  read:[{s:'It is a red hen.',e:'🐔',o:['🛏️','🔟']},{s:'They are beds.',e:'🛏️🛏️',o:['🛏️','🐔🐔']},{s:'ten eggs',e:'🔟🥚',o:['🥚','🐔']}]},
 
-{id:8,stage:2,title:'התנועה i כמו ב־pig',vowel:'i',
+{id:8,stage:2,title:'התנועה '+L('i')+' כמו ב־'+L('pig'),vowel:'i',
  vintro:['במילים קצרות, האות '+L('<b>i</b>')+' נשמעת כמו <b>אִ</b> קצרה.','תקשיבו: '+L('pig, fish, six, milk')+'.','השוו: '+L('b<b>a</b>g')+' · '+L('b<b>e</b>d')+' · '+L('b<b>i</b>g')+'.'],
  vwords:['pig','fish','six','milk','kid','sit'],
  vpairs:[['six','sax','sox'],['pig','peg','pug'],['kid','kad','kod'],['sit','sat','set']],
@@ -193,7 +193,7 @@ const LESSONS=[
      {s:'We ___ kids.',e:'🧒🧒',o:['are','is','am'],x:'אחרי '+L('<b>We</b>')+' בא '+L('<b>are</b>')+'.'}]},
  read:[{s:'I am six.',e:'6️⃣',o:['🔟','🥛']},{s:'It is milk.',e:'🥛',o:['🧃','🐷']},{s:'A pig is pink.',e:'🐷',o:['🐟','🧒']}]},
 
-{id:9,stage:2,title:'התנועה o כמו ב־dog',vowel:'o',
+{id:9,stage:2,title:'התנועה '+L('o')+' כמו ב־'+L('dog'),vowel:'o',
  vintro:['במילים קצרות, האות '+L('<b>o</b>')+' נשמעת כמו <b>אָ</b> פתוחה וארוכה, קרוב ל־<b>אַ</b>.','תקשיבו: '+L('dog, box, fox, hot')+'.','השוו: '+L('h<b>a</b>t')+' · '+L('h<b>o</b>t')+'.'],
  vwords:['dog','box','fox','sock','frog','hot'],
  vpairs:[['dog','dig','dug'],['fox','fax','fix'],['hot','hat','hit'],['sock','sack','sick']],
@@ -210,7 +210,7 @@ const LESSONS=[
      {t:'איזה משפט נכון לתמונה?',e:'📦',o:["It isn't a sock.","It is a sock."],x:'בתמונה קופסה, לא גרב: '+L("It <b>isn't</b> a sock")+'.'}]},
  read:[{s:'It is a fox.',e:'🦊',o:['🐶','🐸']},{s:'It is a red sock.',e:'🧦',o:['📦','🦊']},{s:'The frog is not hot.',e:'🐸',o:['🔥','🧦']}]},
 
-{id:10,stage:2,title:'התנועה u כמו ב־sun',vowel:'u',
+{id:10,stage:2,title:'התנועה '+L('u')+' כמו ב־'+L('sun'),vowel:'u',
  vintro:['במילים קצרות, האות '+L('<b>u</b>')+' נשמעת כמו <b>אַ</b> קצרה.','תקשיבו: '+L('sun, bus, cup, duck')+'.','השוו: '+L('c<b>a</b>p')+' · '+L('c<b>u</b>p')+'.'],
  vwords:['sun','bus','cup','duck','bug','umbrella'],
  vpairs:[['bus','bas','bis'],['cup','cap','cop'],['duck','dock','deck'],['sun','san','sin']],

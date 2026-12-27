@@ -1,5 +1,5 @@
 // מטמון לעבודה בלי אינטרנט. מעלים את VER בכל שינוי בקבצי האפליקציה.
-const VER='ea-v2';
+const VER='ea-v3';
 const SHELL=['./','index.html','css/app.css','js/content.js','js/audio.js','js/fx.js','js/app.js','audio/index.json','manifest.webmanifest','icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER&&k!=='ea-audio').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

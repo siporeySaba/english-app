@@ -1,11 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#7b5cff"/>
-<ellipse cx="256" cy="300" rx="150" ry="160" fill="#a48bff"/>
-<path d="M128 170 L170 96 L210 160 Z M384 170 L342 96 L302 160 Z" fill="#a48bff"/>
-<ellipse cx="256" cy="340" rx="92" ry="100" fill="#fff3d6"/>
-<circle cx="196" cy="230" r="58" fill="#fff"/><circle cx="316" cy="230" r="58" fill="#fff"/>
-<circle cx="204" cy="236" r="28" fill="#2b2250"/><circle cx="308" cy="236" r="28" fill="#2b2250"/>
-<circle cx="214" cy="226" r="9" fill="#fff"/><circle cx="318" cy="226" r="9" fill="#fff"/>
-<path d="M236 280 L276 280 L256 310 Z" fill="#ffb020"/>
-<text x="256" y="420" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="700" font-size="88" text-anchor="middle" fill="#7b5cff">ABC</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#f6b33a"/><path d="M0 400C120 350 300 360 512 390V512H0z" fill="#8cc63f"/><path d="M0 450C150 420 330 430 512 445V512H0z" fill="#3e8e3a"/><g transform="translate(86 40) scale(1.7)">
+<ellipse cx="100" cy="233" rx="62" ry="6" fill="#23201c1f"/>
+<g class="ear ear-l"><path d="M80 90C62 68 56 30 66 12c14-6 28 32 28 74z" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M81 80C72 64 68 40 72 27c6 3 12 28 14 50z" fill="#f4a99c"/></g>
+<g class="ear ear-r"><path d="M120 90C138 68 144 30 134 12c-14-6-28 32-28 74z" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M119 80C128 64 132 40 128 27c-6 3-12 28-14 50z" fill="#f4a99c"/></g>
+<ellipse cx="76" cy="226" rx="19" ry="9" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="124" cy="226" rx="19" ry="9" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100 140c34 0 54 28 54 58 0 22-20 30-54 30s-54-8-54-30c0-30 20-58 54-58z" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="100" cy="196" rx="27" ry="24" fill="#f4eee3"/>
+<path class="arm arm-l" d="M64 168c-12 6-16 20-9 26 7 4 15-5 17-15" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="arm arm-r" d="M136 168c12 6 16 20 9 26-7 4-15-5-17-15" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="100" cy="118" rx="54" ry="45" fill="#ffffff" stroke="#23201c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="m-norm"><ellipse cx="81" cy="114" rx="6.5" ry="8.5" fill="#23201c"/><ellipse cx="119" cy="114" rx="6.5" ry="8.5" fill="#23201c"/><circle cx="83.5" cy="110.5" r="2.4" fill="#fff"/><circle cx="121.5" cy="110.5" r="2.4" fill="#fff"/></g>
+<g class="m-happy" fill="none" stroke="#23201c" stroke-width="5" stroke-linecap="round"><path d="M72 117q9-11 18 0M110 117q9-11 18 0"/></g>
+<g class="m-sad"><ellipse cx="81" cy="118" rx="5.5" ry="6.5" fill="#23201c"/><ellipse cx="119" cy="118" rx="5.5" ry="6.5" fill="#23201c"/><path d="M71 104l14 5M129 104l-14 5" stroke="#23201c" stroke-width="4" stroke-linecap="round"/></g>
+<ellipse class="lid" cx="81" cy="114" rx="9" ry="11" fill="#ffffff"/><ellipse class="lid" cx="119" cy="114" rx="9" ry="11" fill="#ffffff"/>
+<circle cx="64" cy="133" r="8" fill="#f4887a" opacity=".55"/><circle cx="136" cy="133" r="8" fill="#f4887a" opacity=".55"/>
+<path d="M93 127h14l-7 8z" fill="#e0503a" stroke="#23201c" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M100 135v5M100 140q-6 6-11 1M100 140q6 6 11 1" fill="none" stroke="#23201c" stroke-width="3" stroke-linecap="round"/>
+<g class="flw" transform="translate(146 30)"><circle cx="9.0" cy="0.0" r="7.5" fill="#f6b33a" stroke="#23201c" stroke-width="2.5"/><circle cx="2.8" cy="8.6" r="7.5" fill="#f6b33a" stroke="#23201c" stroke-width="2.5"/><circle cx="-7.3" cy="5.3" r="7.5" fill="#f6b33a" stroke="#23201c" stroke-width="2.5"/><circle cx="-7.3" cy="-5.3" r="7.5" fill="#f6b33a" stroke="#23201c" stroke-width="2.5"/><circle cx="2.8" cy="-8.6" r="7.5" fill="#f6b33a" stroke="#23201c" stroke-width="2.5"/><circle r="6" fill="#e0503a" stroke="#23201c" stroke-width="2.5"/></g>
+</g></svg>
