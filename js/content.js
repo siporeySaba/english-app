@@ -101,7 +101,42 @@ fork|מזלג|🍴
 corn|תירס|🌽
 storm|סערה|⛈️
 sport|ספורט|🏅
-north|צפון|🧭`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
+north|צפון|🧭
+swim|לשחות|🏊
+run|לרוץ|🏃
+jump|לקפוץ|🤸
+fly|לעוף|🪽
+eat|לאכול|😋
+drink|לשתות|🥤
+sleep|לישון|😴
+stand|לעמוד|🧍
+open|לפתוח|🔓
+sing|לשיר|🎤
+dance|לרקוד|💃
+play|לשחק|🧸
+walk|ללכת|🚶
+write|לכתוב|✍️
+draw|לצייר|🖍️
+ship|אונייה|🚢
+shell|צדף|🐚
+cheese|גבינה|🧀
+chicken|עוף|🍗
+cherry|דובדבן|🍒
+peach|אפרסק|🍑
+lunch|ארוחת צהריים|🍱
+bath|אמבטיה|🛁
+teeth|שיניים|🦷
+mouth|פה|👄
+think|לחשוב|🤔
+thank you|תודה|🙏
+clock|שעון|🕐
+truck|משאית|🚚
+rock|סלע|🪨
+king|מלך|🤴
+ring|טבעת|💍
+song|שיר|🎶
+morning|בוקר|🌅
+spring|אביב|🌷`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
 
 /* ---------- אותיות: שם האות (איך מבטאים אותה לבד) ומילה לדוגמה ---------- */
 const LETTER_SAY={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'ef',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zee'};
@@ -113,7 +148,7 @@ const STAGES=[
  {id:1,name:'אותיות ומילים ראשונות',en:'Letters',learn:'26 האותיות: אות גדולה וקטנה, איך קוראים לה, איך כותבים אותה צעד אחרי צעד, ומילה ראשונה לכל אות.',ic:'🔤',col:'#7b5cff',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ומילה ראשונה לכל אות.'},
  {id:2,name:'קוראים מילים קצרות',en:'Short vowels',learn:'הצליל הקצר של '+L('a, e, i, o, u')+', קריאה של מילים כמו '+L('cat, bed, pig')+', ומשפטים ראשונים.',ic:'🎵',col:'#ff9a2e',about:''+L('a, e, i, o, u')+' בתוך מילים קצרות, כמו '+L('cat, bed, pig, dog, sun')+'. מתחילים לקרוא מילים לבד.'},
  {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'. ועוד כללים: רבים, '+L('am / is / are')+', שלילה ושאלה.',ic:'✨',col:'#22c7a0',topics:['כללי קריאה: '+L('cake, see, moon, car'),'רבים עם '+L('s'),L('We are / They are'),L('am / is / are'),L('is not'),L('Is it …?')],about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
- {id:4,name:'פעולות: מה עושים',en:'Actions',learn:'פעלים ראשונים, ומשפטים על מה שעושים, אוהבים ויודעים.',ic:'🏃',col:'#2f7bff',soon:true,about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
+ {id:4,name:'פעולות: מה עושים',en:'Actions',learn:'פעלים ראשונים, '+L('I can, I like')+', הוראות, ומילות הקישור '+L('and, but')+'. וצירופי אותיות: '+L('sh, ch, th, ck, ng')+'.',ic:'🏃',col:'#2f7bff',about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
   topics:['פעלים ראשונים',L("I can / I can't"),L('I like'),'הוראות: '+L('sit, stand, open')]},
  {id:5,name:'רבים, יש ואין',en:'Plurals & more',learn:'כל הכללים של רבים, ואיך אומרים "יש לי" ו"יש שם".',ic:'🧺',col:'#e0457b',soon:true,about:'כל הכללים של רבים, ואיך אומרים שיש למישהו משהו ושיש משהו במקום.',
   topics:['רבים עם '+L('s')+' ועם '+L('es'),'רבים מיוחדים: '+L('fish, sheep, men'),L('have / has'),L('there is / there are')]},
@@ -360,6 +395,106 @@ const S3=[
  words:{new:['fork','corn','storm'],rev:['horse','fox']}}];
 /* הכללים שחיכו ב־LATER (רבים, We / They, am / is / are, not, Is it?) נכנסים כאן, אחד לכל שיעור */
 S3.forEach((l,i)=>{l.gram=LATER[i].gram;l.read=LATER[i].read;LESSONS.push(l)});
+
+/* ---------- שלב 4: פעולות. צירוף אותיות אחד, כלל אחד ו־3 פעלים בכל שיעור ---------- */
+const S4=[
+{id:16,stage:4,pat:'sh',hl:'sh',title:'הצירוף '+L('sh')+' כמו ב־'+L('ship'),
+ vintro:['כש־'+L('s')+' ו־'+L('h')+' באות יחד, '+L('<b>sh</b>')+', הן נשמעות כמו <b>ש</b> בעברית.','תקשיבו: '+L('ship, shoe, fish, sheep')+'.','השוו: '+L('<b>s</b>ip')+' מול '+L('<b>sh</b>ip')+'.'],
+ pex:L('<b>sh</b>')+' נשמעות יחד <b>ש</b>.',
+ vwords:['ship','shoe','fish','sheep','shell','shark'],
+ vpairs:[['ship','sip','hip'],['shell','sell','tell'],['fish','fix','fist'],['shoe','sue','zoo']],
+ words:{new:['swim','run','jump'],rev:['fish','frog']},
+ gram:{id:'can',title:L("I can / I can't"),he:'יכול, יודע / לא יכול',
+  explain:[L('<b>can</b>')+' = יכול / יודע לעשות. '+L('I can swim.')+' = אני יודע לשחות.',L("<b>can't</b>")+' = לא יכול. '+L("I can't fly.")+' = אני לא יכול לעוף.',L('can')+' לא משתנה: '+L('I can, you can, he can, a fish can')+'. ואחריו בא פועל, כמו '+L('swim, run, jump')+'.'],
+  ex:[['I can swim.','אני יודע לשחות.','🏊'],["I can't fly.",'אני לא יכול לעוף.','🪽'],['A fish can swim.','דג יודע לשחות.','🐟']],
+  p:[{s:'I ___ swim.',e:'🏊',o:['can','am','is'],x:'יודע לשחות: '+L('I <b>can</b> swim')+'.'},
+     {s:'A bird ___ fly.',e:'🐦',o:['can','is','are'],x:'ציפור יכולה לעוף: '+L('A bird <b>can</b> fly')+'.'},
+     {s:'A fish ___ run.',e:'🐟',o:["can't",'can'],x:'לדג אין רגליים, הוא לא יכול לרוץ: '+L("<b>can't</b>")+'.'},
+     {s:'I can ___.',e:'🏃',o:['run','swim','fly'],x:'בתמונה ילד רץ: '+L('<b>run</b>')+' = לרוץ.'}],
+  c:[{s:'A dog ___ fly.',e:'🐶',o:["can't",'can'],x:'כלב לא עף: '+L("A dog <b>can't</b> fly")+'.'},
+     {s:'I can ___.',e:'🤸',o:['jump','swim','fly'],x:L('<b>jump</b>')+' = לקפוץ.'},
+     {s:'A frog ___ jump.',e:'🐸',o:['can',"can't"],x:'צפרדע קופצת: '+L('A frog <b>can</b> jump')+'.'}]},
+ read:[{s:'I can run.',e:'🏃',o:['🏊','😴']},{s:'A fish can swim.',e:'🐟',o:['🐦','🐶']},{s:"A dog can't fly.",e:'🐶',o:['🐦','🦋']}]},
+{id:17,stage:4,pat:'ch',hl:'ch',title:'הצירוף '+L('ch')+' כמו ב־'+L('cheese'),
+ vintro:['כש־'+L('c')+' ו־'+L('h')+' באות יחד, '+L('<b>ch</b>')+', הן נשמעות כמו <b>צ׳</b>, כמו בצ׳יפס.','תקשיבו: '+L('cheese, chicken, cherry, lunch')+'.','גם '+L('<b>tch</b>')+' נשמעת ככה: '+L('wa<b>tch</b>')+'.'],
+ pex:L('<b>ch</b>')+' נשמעות יחד <b>צ׳</b>.',
+ vwords:['cheese','chicken','cherry','peach','lunch','watch'],
+ vpairs:[['cheese','tease','please'],['cherry','sherry','berry'],['peach','peace','pea'],['chicken','kitchen','thicken']],
+ words:{new:['eat','drink','sleep'],rev:['run','jump']},
+ gram:{id:'like',title:L("I like / I don't like"),he:'אוהב / לא אוהב',
+  explain:[L('<b>I like</b>')+' = אני אוהב. '+L('I like cheese.')+' = אני אוהב גבינה.',L("<b>I don't like</b>")+' = אני לא אוהב. '+L("I don't like rain.")+' = אני לא אוהב גשם.','אפשר לאהוב דבר ('+L('I like pizza')+') או פעולה: '+L('I like <b>to</b> swim')+' = אני אוהב לשחות.'],
+  ex:[['I like cheese.','אני אוהב גבינה.','🧀'],["I don't like rain.",'אני לא אוהב גשם.','🌧️'],['I like to swim.','אני אוהב לשחות.','🏊']],
+  p:[{s:'I ___ cheese.',e:'🧀😋',o:['like','am','is'],x:'אוהב: '+L('I <b>like</b> cheese')+'.'},
+     {s:'I ___ like rain.',e:'🌧️😖',o:["don't",'not',"isn't"],x:'לא אוהב: '+L("I <b>don't</b> like")+'. את '+L('not')+' לבד לא שמים כאן.'},
+     {t:'איזה משפט מתאים לתמונה?',e:'🍕😋',o:['I like pizza.',"I don't like pizza."],x:'הפרצוף שמח, ולכן '+L('I <b>like</b> pizza')+'.'},
+     {s:'I like to ___.',e:'😴',o:['sleep','eat','drink'],x:L('<b>sleep</b>')+' = לישון.'}],
+  c:[{s:'I ___ chicken.',e:'🍗😋',o:['like','am','are'],x:L('I <b>like</b> chicken')+' = אני אוהב עוף.'},
+     {t:'איזה משפט מתאים לתמונה?',e:'🐍😨',o:["I don't like snakes.",'I like snakes.'],x:'הפרצוף מפחד, ולכן '+L("I <b>don't</b> like")+'.'},
+     {s:'I like to ___ milk.',e:'🥛',o:['drink','eat','sleep'],x:'חלב שותים: '+L('<b>drink</b>')+'.'}]},
+ read:[{s:'I like cheese.',e:'🧀',o:['🍒','🍗']},{s:'I like to eat.',e:'😋',o:['😴','🏃']},{s:'I like to sleep.',e:'😴',o:['🏊','🥤']}]},
+{id:18,stage:4,pat:'th',hl:'th',title:'הצירוף '+L('th')+' כמו ב־'+L('three'),
+ vintro:['כש־'+L('t')+' ו־'+L('h')+' באות יחד, '+L('<b>th</b>')+', שמים את קצה הלשון בין השיניים ונושפים.','תקשיבו: '+L('three, bath, teeth, mouth')+'.','השוו: '+L('<b>t</b>ree')+' מול '+L('<b>th</b>ree')+'.'],
+ pex:L('<b>th</b>')+': הלשון בין השיניים.',
+ vwords:['three','bath','teeth','mouth','thank you','think'],
+ vpairs:[['three','tree','free'],['bath','bat','bad'],['mouth','mouse','mount'],['think','sink','pink']],
+ words:{new:['sit','stand','open'],rev:['eat','sleep']},
+ gram:{id:'cmd',title:L('Sit down! Stand up!'),he:'הוראות',
+  explain:['כדי להגיד למישהו מה לעשות, מתחילים בפעולה. בלי '+L('I')+' ובלי '+L('you')+'.',L('<b>Sit</b> down.')+' = שבו. '+L('<b>Stand</b> up.')+' = קומו. '+L('<b>Open</b> the door.')+' = פתחו את הדלת.','כדי לבקש יפה מוסיפים '+L('<b>please</b>')+' = בבקשה.'],
+  ex:[['Sit down, please.','שבו בבקשה.','🪑'],['Stand up!','קומו!','🧍'],['Open the door.','פתחו את הדלת.','🚪']],
+  p:[{s:'___ down, please.',e:'🪑',o:['Sit','Stand','Open'],x:'יושבים: '+L('<b>Sit</b> down')+'.'},
+     {s:'Stand ___!',e:'🧍',o:['up','down','on'],x:'קמים למעלה: '+L('Stand <b>up</b>')+'.'},
+     {s:'___ the door.',e:'🚪',o:['Open','Sit','Stand'],x:'פותחים דלת: '+L('<b>Open</b> the door')+'.'},
+     {s:'___ your teeth.',e:'🪥',o:['Brush','Open','Sit'],x:'מצחצחים שיניים: '+L('<b>Brush</b> your teeth')+'.'}],
+  c:[{s:'Sit ___!',e:'🪑',o:['down','up','on'],x:'יושבים למטה: '+L('Sit <b>down</b>')+'.'},
+     {s:'___ up!',e:'🧍',o:['Stand','Sit','Open'],x:L('<b>Stand</b> up')+' = קומו.'},
+     {s:'Open the ___.',e:'🪟',o:['window','door','teeth'],x:'בתמונה חלון: '+L('<b>window</b>')+'.'}]},
+ read:[{s:'Brush your teeth.',e:'🪥',o:['🛁','🚪']},{s:'Open the door.',e:'🚪',o:['🪑','🦷']},{s:'Sit down, please.',e:'🪑',o:['🚪','🧍']}]},
+{id:19,stage:4,pat:'ck',hl:'ck',title:'הצירוף '+L('ck')+' כמו ב־'+L('duck'),
+ vintro:[L('<b>ck</b>')+' נשמעות יחד כמו '+L('k')+' אחת, <b>ק</b>.','הן באות בסוף מילה, אחרי תנועה קצרה: '+L('du<b>ck</b>, so<b>ck</b>, clo<b>ck</b>')+'.','תקשיבו: '+L('duck, sock, clock, truck')+'.'],
+ pex:L('<b>ck</b>')+' נשמעות <b>ק</b> אחת.',
+ vwords:['duck','sock','clock','truck','rock','chicken'],
+ vpairs:[['clock','clog','clot'],['rock','rot','rod'],['truck','trunk','track'],['duck','dug','dock']],
+ words:{new:['sing','dance','play'],rev:['swim','run']},
+ gram:{id:'canq',title:L('Can you …?'),he:'שאלה עם יכול',
+  explain:['כדי לשאול, מעבירים את '+L('<b>Can</b>')+' להתחלה: '+L('You can swim.')+' → '+L('<b>Can</b> you swim?'),'עונים: '+L('Yes, I can.')+' = כן. '+L("No, I can't.")+' = לא.','על חיה או חפץ עונים עם '+L('it')+': '+L('Can a duck swim? Yes, it can.')],
+  ex:[['Can you swim? Yes, I can.','אתה יודע לשחות? כן.','🏊'],["Can you fly? No, I can't.",'אתה יכול לעוף? לא.','🪽'],['Can a duck swim? Yes, it can.','ברווז יודע לשחות? כן.','🦆']],
+  p:[{s:'Can you swim?',e:'🏊',o:['Yes, I can.',"No, I can't."],x:'בתמונה ילד שוחה: '+L('<b>Yes</b>, I can')+'.'},
+     {s:'Can you fly?',e:'🧒',o:["No, I can't.",'Yes, I can.'],x:'ילדים לא עפים: '+L("<b>No</b>, I can't")+'.'},
+     {s:'___ you run?',e:'🏃',o:['Can','Is','Am'],x:'שאלה עם יכול מתחילה ב־'+L('<b>Can</b>')+'.'},
+     {s:'Can you ___?',e:'🎤',o:['sing','swim','sleep'],x:'בתמונה מיקרופון: '+L('<b>sing</b>')+' = לשיר.'}],
+  c:[{s:'___ you dance?',e:'💃',o:['Can','Are','Is'],x:L('<b>Can</b> you dance?')+' = את יודעת לרקוד?'},
+     {s:'Can a fish run?',e:'🐟',o:["No, it can't.",'Yes, it can.'],x:'דג לא רץ, ועל חיה אומרים '+L('it')+': '+L("No, it can't")+'.'},
+     {s:'Can a duck swim?',e:'🦆',o:['Yes, it can.',"No, it can't."],x:'ברווז שוחה: '+L('Yes, it can')+'.'}]},
+ read:[{s:'Can you sing? Yes, I can.',e:'🎤',o:['🧦','🕐']},{s:'The duck can swim.',e:'🦆',o:['🚚','🧦']},{s:'I like to play.',e:'🧸',o:['🪨','🕐']}]},
+{id:20,stage:4,pat:'ng',hl:'ng',title:'הצירוף '+L('ng')+' כמו ב־'+L('king'),
+ vintro:[L('<b>ng</b>')+' נשמעות יחד כמו <b>נ</b> שיוצאת מהאף, בלי <b>ג</b> ברורה בסוף.','תקשיבו: '+L('king, ring, sing, song')+'.','השוו: '+L('ki<b>n</b>')+' מול '+L('ki<b>ng</b>')+'.'],
+ pex:L('<b>ng</b>')+' נשמעת <b>נ</b> מהאף.',
+ vwords:['king','ring','sing','song','morning','spring'],
+ vpairs:[['king','kin','kick'],['ring','rink','rig'],['song','son','sock'],['sing','sink','sin']],
+ words:{new:['walk','write','draw'],rev:['sing','dance']},
+ gram:{id:'andbut',title:L('and / but'),he:'ו־ / אבל',
+  explain:['מילות קישור מחברות שני חלקים למשפט אחד.',L('<b>and</b>')+' = ו־ (גם וגם): '+L('I like cats <b>and</b> dogs.')+' = אני אוהב חתולים וכלבים.',L('<b>but</b>')+' = אבל (משהו הפוך): '+L("I can swim <b>but</b> I can't fly.")+' = אני יודע לשחות אבל לא לעוף.'],
+  ex:[['I can sing and dance.','אני יודע לשיר ולרקוד.','💃'],["I can swim but I can't fly.",'אני יודע לשחות, אבל לא לעוף.','🏊'],['I like cats and dogs.','אני אוהב חתולים וכלבים.','🐱🐶']],
+  p:[{s:'I like cats ___ dogs.',e:'🐱🐶',o:['and','but','of'],x:'גם חתולים וגם כלבים: '+L('<b>and</b>')+'.'},
+     {s:"I can run ___ I can't fly.",e:'🏃',o:['but','and','for'],x:'יכול לרוץ, אבל לא לעוף. משהו הפוך: '+L('<b>but</b>')+'.'},
+     {s:'I can sing ___ dance.',e:'🎤💃',o:['and','but','on'],x:'גם לשיר וגם לרקוד: '+L('<b>and</b>')+'.'},
+     {s:"A fish can swim ___ it can't walk.",e:'🐟',o:['but','and','with'],x:'שוחה, אבל לא הולך. הפוך: '+L('<b>but</b>')+'.'}],
+  c:[{s:'I like milk ___ cookies.',e:'🥛🍪',o:['and','but','of'],x:'גם חלב וגם עוגיות: '+L('<b>and</b>')+'.'},
+     {s:"I like cats ___ I don't like snakes.",e:'🐱🐍',o:['but','and','for'],x:'אוהב, אבל לא אוהב. הפוך: '+L('<b>but</b>')+'.'},
+     {s:'The king ___ the queen.',e:'🤴👸',o:['and','but','on'],x:'המלך והמלכה: '+L('<b>and</b>')+'.'}]},
+ read:[{s:'The king can sing.',e:'🤴',o:['💍','🌷']},{s:'I can walk and run.',e:'🚶',o:['🐟','💍']},{s:"I can draw but I can't fly.",e:'🖍️',o:['🌷','🤴']}]}];
+const SHORT4={can:L('<b>can</b>')+' = יכול / יודע. '+L("<b>can't</b>")+' = לא יכול. אחריו בא פועל.',
+ like:L('<b>I like</b>')+' = אני אוהב. '+L("<b>I don't like</b>")+' = אני לא אוהב.',
+ cmd:'הוראה מתחילה בפעולה: '+L('<b>Sit</b> down. <b>Stand</b> up. <b>Open</b> the door.'),
+ canq:'שאלה: '+L('<b>Can</b> you …?')+' עונים '+L('Yes, I can.')+' או '+L("No, I can't."),
+ andbut:L('<b>and</b>')+' = ו־ (גם וגם). '+L('<b>but</b>')+' = אבל (משהו הפוך).'};
+S4.forEach(l=>{l.gram.short=SHORT4[l.gram.id];l.gram.ex.forEach(([en,he])=>{if(!SENT_HE[en])SENT_HE[en]=he});LESSONS.push(l)});
+Object.assign(SENT_HE,{'I can run.':'אני יודע לרוץ.',"A dog can't fly.":'כלב לא יכול לעוף.','A bird can fly.':'ציפור יכולה לעוף.',"A fish can't run.":'דג לא יכול לרוץ.','I can jump.':'אני יודע לקפוץ.','A frog can jump.':'צפרדע יודעת לקפוץ.',
+ 'I like to eat.':'אני אוהב לאכול.','I like to sleep.':'אני אוהב לישון.','I like pizza.':'אני אוהב פיצה.',"I don't like snakes.":'אני לא אוהב נחשים.','I like chicken.':'אני אוהב עוף.','I like to drink milk.':'אני אוהב לשתות חלב.',
+ 'Brush your teeth.':'צחצחו שיניים.','Open the window.':'פתחו את החלון.','Sit down!':'שבו!',
+ 'Can you run?':'אתה יודע לרוץ?','Can you sing?':'אתה יודע לשיר?','Can you dance?':'את יודעת לרקוד?','Can you sing? Yes, I can.':'אתה יודע לשיר? כן.','The duck can swim.':'הברווז יודע לשחות.','I like to play.':'אני אוהב לשחק.',
+ 'I can run but I can\'t fly.':'אני יודע לרוץ אבל לא לעוף.','A fish can swim but it can\'t walk.':'דג יודע לשחות אבל לא ללכת.','I like milk and cookies.':'אני אוהב חלב ועוגיות.','I like cats but I don\'t like snakes.':'אני אוהב חתולים אבל לא נחשים.','The king and the queen.':'המלך והמלכה.',
+ 'The king can sing.':'המלך יודע לשיר.','I can walk and run.':'אני יודע ללכת ולרוץ.','I can draw but I can\'t fly.':'אני יודע לצייר אבל לא לעוף.'});
 
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
 const UNITS=[];
