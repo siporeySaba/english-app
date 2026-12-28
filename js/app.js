@@ -63,7 +63,7 @@ const topBar=p=>`<header class="mtop"><button class="who" id="who">${BUN('',p.co
   <span class="chip" title="ימים ברצף">${FLAME}${streak(p)}</span><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span><span class="ring" id="ring"></span><button class="gear" id="parent" aria-label="אזור ההורים">${GEAR}</button></header>`;
 const stageOf=u=>u.kind==='lesson'?u.lesson.stage:u.lessons[0].stage;
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
-const IC={map:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+const IC={home:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>',map:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
  rep:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>',
  dice:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>'};
 const TREE=(a,b)=>`<svg viewBox="0 0 40 48" aria-hidden="true"><rect x="17" y="30" width="6" height="16" rx="2" fill="#b39373"/><circle cx="20" cy="22" r="17" fill="${a}"/><circle cx="28" cy="14" r="9" fill="${b}" opacity=".85"/></svg>`;
@@ -75,48 +75,86 @@ const gameStages=p=>STAGES.filter(s=>stageData(p,s.id));
 
 /* הסרגל התחתון: מסלול, תרגול, משחקים */
 function navBar(on){const p=PR(),lw=learnedWords(p).length,gs=gameStages(p);
- return `<nav class="nav"><button class="${on==='path'?'on':''}" id="nvp">${IC.map}<span>מסלול</span></button><button class="${lw?'':'off'}" id="nvr">${IC.rep}<span>תרגול</span></button><button class="${gs.length?'':'off'} ${on==='games'?'on':''}" id="nvg">${IC.dice}<span>משחקים</span></button></nav>`}
+ return `<nav class="nav"><button class="${on==='home'?'on':''}" id="nvh">${IC.home}<span>בית</span></button><button class="${on==='path'?'on':''}" id="nvp">${IC.map}<span>מסלול</span></button><button class="${lw?'':'off'}" id="nvr">${IC.rep}<span>תרגול</span></button><button class="${gs.length?'':'off'} ${on==='games'?'on':''}" id="nvg">${IC.dice}<span>משחקים</span></button></nav>`}
 function navClick(e){const p=PR();
- if(e.target.closest('#nvp')){SFX.pop();screenHome();return true}
+ if(e.target.closest('#nvh')){SFX.pop();screenHome();return true}
+ if(e.target.closest('#nvp')){SFX.pop();screenPath();return true}
  if(e.target.closest('#nvr')){if(!learnedWords(p).length){SFX.bad();toast('התרגול נפתח אחרי השיעור הראשון.')}else{SFX.pop();runPractice()}return true}
  if(e.target.closest('#nvg')){const gs=gameStages(p);if(!gs.length){SFX.bad();toast('המשחקים נפתחים אחרי השיעור הראשון.')}else{SFX.pop();gBack=screenHome;gs.length===1?screenGames(gs[0].id):screenGamesHub(gs)}return true}
  return false}
 
+/* ---------- מסך הבית: מה לומדים היום, כמה כבר למדנו, ומה למדנו ---------- */
 function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');backTo=screenHome;onBack=null;
- const ni=nextIdx(p),lw=learnedWords(p).length,nst=ni>=0?status(p,ni):null;
- /* מסדרים את השביל: שלט לכל שלב, ואבן לכל שיעור. hs: הגובה האמיתי של כל שלט, כדי שלא יעלו זה על זה */
- const build=hs=>{const pts=[];let y=40,k=0,bi=0;
+ const ni=nextIdx(p),u=UNITS[ni],st=u?status(p,ni):null,lw=learnedWords(p),nl=new Set(learnedLetters(p)).size,S=u?STAGES.find(s=>s.id===stageOf(u)):STAGES.filter(s=>UNITS.some(x=>stageOf(x)===s.id)).pop();
+ const doneL=C.LESSONS.filter(l=>p.done['L'+l.id]);
+ const chip=w=>`<button class="tw" data-say="${esc(w)}"><span class="emo">${W[w].e}</span>${E(w)}</button>`;
+ /* השיעור של היום (או הבא) ומה לומדים בו */
+ let today;
+ if(!u)today=`<section class="tcard"><small class="tk">כל הכבוד!</small><h3>סיימתם את כל השיעורים שיש כרגע 🎉</h3><p class="tp">שלבים חדשים בדרך. בינתיים אפשר לתרגל ולשחק.</p></section>`;
+ else{const L=u.kind==='lesson'?u.lesson:null,open=st.s==='open';
+  let rows='';
+  if(L){if(L.letters)rows+=`<div class="trow"><span class="tl">אותיות</span><span class="tv lets" dir="ltr">${[...L.letters].map(c=>`<i>${c}${c.toLowerCase()}</i>`).join('')}</span></div>`;
+   if(L.vowel)rows+=`<div class="trow"><span class="tl">צליל</span><span class="tv">התנועה ${E(L.vowel)} כמו ב־${E(L.vwords[0])}</span></div>`;
+   rows+=`<div class="trow"><span class="tl">מילים</span><span class="tv tws">${L.words.new.map(chip).join('')}</span></div>`;
+   rows+=`<div class="trow"><span class="tl">דקדוק</span><span class="tv"><span class="gt">${L.gram.title}</span>${L.gram.short?`<small>${L.gram.short}</small>`:''}</span></div>`}
+  else{const ls=u.lessons;rows=`<div class="trow"><span class="tl">חוזרים</span><span class="tv">על כל השבוע: ${[...new Set(ls.flatMap(l=>l.words.new))].length} מילים, ו־${ls.length} כללים</span></div><div class="trow"><span class="tl">כללים</span><span class="tv">${ls.map(l=>l.gram.title).join(' · ')}</span></div>`}
+  today=`<section class="tcard ${open?'':'wait'}"><small class="tk">${open?(u.kind==='summary'?'הסיכום של היום':'השיעור של היום'):(u.kind==='summary'?'הסיכום הבא':'השיעור הבא')} · שלב ${S.id}: ${S.name}</small>
+   <h3>${u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n+': '+u.lesson.title}</h3>${rows}
+   ${open?`<button class="btn big tgo" data-u="${ni}">מתחילים ▶</button>`:`<p class="twait">${st.why} בינתיים אפשר לתרגל ולשחק.</p>`}</section>`}
+ /* מספרים */
+ const stat=(n,t)=>`<div class="stt"><b>${n}</b><small>${t}</small></div>`;
+ const stats=`<div class="stats">${stat(lw.length,'מילים')}${stat(nl+'/26','אותיות')}${stat(doneL.length,'כללים')}${stat(streak(p),'ימים ברצף')}</div>`;
+ /* ההתקדמות בשלב */
+ const us=UNITS.filter(x=>stageOf(x)===S.id),dn=us.filter(x=>p.done[x.id]).length;
+ const prog=`<button class="pcard" id="tpath"><span class="pt"><small>השלב שלך</small><b>שלב ${S.id}: ${S.name}</b><span class="pbar"><i style="width:${Math.round(dn/us.length*100)}%"></i></span><small>${dn} מתוך ${us.length} שיעורים הושלמו</small></span><span class="pgo">לשביל ←</span></button>`;
+ /* מה כבר למדנו */
+ const words=lw.slice(-14);
+ const learned=lw.length?`<section class="lcard"><h3>מה כבר למדנו</h3><div class="tws">${words.map(chip).join('')}${lw.length>words.length?`<span class="more">ועוד ${lw.length-words.length}</span>`:''}</div>
+  ${doneL.length?`<div class="rls">${doneL.map(l=>`<div class="rl"><span class="gt">${l.gram.title}</span>${l.gram.short?`<small>${l.gram.short}</small>`:''}</div>`).join('')}</div>`:''}</section>`
+  :`<section class="lcard"><h3>מה כבר למדנו</h3><p class="tp">עוד כלום, וזה בסדר! אחרי השיעור הראשון יופיעו כאן המילים והכללים שלמדתם.</p></section>`;
+ app.innerHTML=`<div class="screen hm2">${topBar(p)}
+  <div class="hhead">${BUN('happy',p.color)}<div><b>שלום ${esc(p.name)}!</b><p>${lw.length?'הנה מה שמחכה היום, ומה כבר למדנו.':'כל יום שיעור קצר של 10 דקות. רק נוגעים ומקשיבים.'}</p></div></div>
+  ${today}${stats}${prog}${learned}${navBar('home')}</div>`;
+ drawRing($('#ring'),p);sayBtns(app);
+ app.onclick=e=>{if(navClick(e))return;
+  const n=e.target.closest('[data-u]');if(n){SFX.pop();return runUnit(+n.dataset.u)}
+  if(e.target.closest('#tpath')){SFX.pop();return screenPath()}
+  if(e.target.closest('#who'))return screenProfiles();
+  if(e.target.closest('#parent'))return parentGate()}}
+/* כפתורי השמעה במסכים שמחוץ לשיעור */
+function sayBtns(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})}
+
+/* ---------- השביל: כל שלב מתחיל בשלט, וכל שיעור הוא אבן ---------- */
+function screenPath(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');backTo=screenPath;onBack=screenHome;
+ const ni=nextIdx(p);
+ /* hs: הגובה האמיתי של כל שלט, כדי שלא יעלו זה על זה */
+ const build=hs=>{const pts=[];let y=20,k=0,bi=0;
  STAGES.forEach(s=>{const us=UNITS.map((u,i)=>[u,i]).filter(([u])=>stageOf(u)===s.id);
   const soon=!us.length,off=soon||status(p,us[0][1]).s==='locked';
-  const e=Math.max(0,(((hs&&hs[bi++])||100)-100)/2);y+=34+e;pts.push({t:'b',s,y,off,soon});y+=100+e;
-  us.forEach(([u,i])=>{const st=status(p,i),cur=i===ni;pts.push({t:'n',u,i,st,cur,x:XS[k++%4],y});y+=cur?132:104})});
- const H=y+20,ci=ni>=0?pts.findIndex(q=>q.i===ni):pts.length-1,walk=pathCurve(pts.slice(0,ci+1));
+  const e=Math.max(0,(((hs&&hs[bi++])||100)-100)/2);y+=34+e;pts.push({t:'b',s,y,off,soon,us});y+=100+e;
+  us.forEach(([u,i])=>{const st=status(p,i),cur=i===ni;if(cur)y+=72;pts.push({t:'n',u,i,st,cur,x:XS[k++%4],y});y+=cur?140:124})});
+ const H=y+10,ci=ni>=0?pts.findIndex(q=>q.i===ni):pts.length-1,walk=pathCurve(pts.slice(0,ci+1));
  const svg=`<svg class="trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="tr0" d="${pathCurve(pts)}"/><path class="tr1" d="${walk}"/><path class="tr2" d="${walk}"/></svg>`;
  let trees='';for(let ty=150,j=0;ty<H-60;ty+=150,j++){const L=j%2===0;trees+=`<span class="tree" style="left:${L?7:93}%;top:${ty}px">${TREE(...TREES[j%3])}</span><span class="tree sm" style="left:${L?93:7}%;top:${ty+72}px">${TREE(...TREES[(j+1)%3])}</span>`}
- const items=pts.map(q=>{if(q.t==='b'){const s=q.s;
-   return `<div class="sign ${q.off?'off':''}${q.soon?' ss':''}" style="top:${q.y}px"><small>שלב ${s.id}</small><h3>${s.name}</h3><span class="sen" dir="ltr">${s.en}</span>${q.soon?`<span class="why">בקרוב! נפתח אחרי שלב ${s.id-1}</span>${s.topics?`<div class="tops">${s.topics.map(t=>`<span>${t}</span>`).join('')}</div>`:''}`:q.off?`<span class="why">נפתח אחרי שלב ${s.id-1}</span>`:''}</div>`}
+ const items=pts.map(q=>{if(q.t==='b'){const s=q.s,rules=q.us.filter(([u])=>u.kind==='lesson').map(([u])=>u.lesson.gram.title);
+   return `<div class="sign ${q.off?'off':''}${q.soon?' ss':''}" style="top:${q.y}px"><small>שלב ${s.id}</small><h3>${s.name}</h3>${s.learn?`<span class="what">${s.learn}</span>`:''}${rules.length?`<div class="rules"><small>דקדוק</small><div class="tops">${rules.map(t=>`<span>${t}</span>`).join('')}</div></div>`:''}${q.soon?`<span class="why">בקרוב! נפתח אחרי שלב ${s.id-1}</span>${s.topics?`<div class="tops">${s.topics.map(t=>`<span>${t}</span>`).join('')}</div>`:''}`:q.off?`<span class="why">נפתח אחרי שלב ${s.id-1}</span>`:''}</div>`}
   const {u,i,st,cur}=q,S=u.kind==='summary',lab=nodeLab(u);
   const cls=st.s==='done'?'done':cur&&st.s==='open'?'cur':cur?'next':st.s==='open'?'open':'lock';
   const face=cls==='done'?'✓':S?'<span class="emo">🏆</span>':cls==='lock'?LOCK:u.n;
-  const below=cls==='done'?`<span class="nst">${'★'.repeat(st.stars)}${'☆'.repeat(3-st.stars)}</span>`:cls==='cur'?`<span class="ngo">מתחילים ▶</span>`:`<span class="nlab" ${/[A-Za-z]/.test(lab)?'dir="ltr"':''}>${lab}</span>`;
+  const lab2=S?'<span class="nl1">סיכום השבוע</span>':`<span class="nl1" ${/[A-Za-z]/.test(lab)?'dir="ltr"':''}>${lab}</span><span class="nl2">${u.lesson.gram.title}</span>`;
+  const below=cls==='cur'?`<span class="nbel"><span class="ngo">מתחילים ▶</span></span>`:`<span class="nbel">${cls==='done'?`<span class="nst">${'★'.repeat(st.stars)}${'☆'.repeat(3-st.stars)}</span>`:''}${lab2}</span>`;
   return `<button class="stone ${cls}${S?' sum':''}" data-u="${i}" style="left:${q.x}%;top:${q.y}px" aria-label="${S?'סיכום שבוע '+u.n:'שיעור '+u.n}">${cls==='cur'?'<i class="halo"></i>':''}<b>${face}</b>${below}</button>`}).join('');
+ /* שושו עומדת על האבן של היום, והבועה לידה */
  const cq=ni>=0?pts[ci]:null;let bunny='';
- if(cq){const bx=cq.x>50?cq.x-27:cq.x+27,isCur=cq.st.s==='open';
-  bunny=`<div class="pbun" style="left:${bx}%;top:${cq.y}px">${BUN(isCur?'happy':'',p.color)}<span class="pbub">${isCur?(cq.u.kind==='summary'?'סיכום היום!':'היום!'):(new Date().getDay()===6?'בשבת נחים 🕯️':'נפתח מחר 🌙')}</span></div>`}
- const intro=!lw?'כל יום שיעור אחד קצר על השביל, ושושו הולכת איתך. רק נוגעים ומקשיבים, בלי להקליד.'
-  :ni<0?`כבר למדתם <b>${lw}</b> מילים וסיימתם את כל השיעורים שיש כרגע! שלבים חדשים בדרך.`
-  :nst.s==='open'?`כבר למדתם <b>${lw}</b> מילים! כל שיעור מקדם אתכם עוד אבן בשביל.`
-  :`כבר למדתם <b>${lw}</b> מילים! ${nst.why} בינתיים אפשר לתרגל ולשחק.`;
- return `<div class="screen hm">${topBar(p)}<div class="hello"><b>שלום ${esc(p.name)}!</b><p>${intro}</p></div>
+ if(cq){const isCur=cq.st.s==='open',r=isCur?40:36;
+  bunny=`<div class="pbun2 ${cq.x>50?'l':'r'}" style="left:${cq.x}%;top:${cq.y-r}px">${BUN(isCur?'happy':'',p.color)}<span class="pbub">${isCur?(cq.u.kind==='summary'?'סיכום היום!':'היום!'):(new Date().getDay()===6?'בשבת נחים 🕯️':'נפתח מחר 🌙')}</span></div>`}
+ return `<div class="screen hm"><header class="gtop ptop"><button class="back" id="bk" aria-label="חזרה למסך הבית">→</button><div><span class="snum">${esc(p.name)}</span><h2>השביל שלי</h2></div></header>
   <div class="path2" style="height:${H}px">${svg}${trees}${items}${bunny}</div>${navBar('path')}</div>`};
  app.innerHTML=build(null);app.innerHTML=build([...app.querySelectorAll('.sign')].map(x=>x.offsetHeight));
- drawRing($('#ring'),p);
  setTimeout(()=>{const c=app.querySelector('.stone.cur,.stone.next');if(c)c.scrollIntoView({block:'center'})},60);
- app.onclick=e=>{if(navClick(e))return;const n=e.target.closest('[data-u]');
-  if(n){const i=+n.dataset.u,st=status(p,i);if(st.s==='open'||st.s==='done'){SFX.pop();runUnit(i)}else{SFX.bad();toast(st.why)}return}
-  if(e.target.closest('#who'))return screenProfiles();
-  if(e.target.closest('#parent'))return parentGate()}}
-const screenMap=screenHome;
+ app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();const n=e.target.closest('[data-u]');
+  if(n){const i=+n.dataset.u,st=status(p,i);if(st.s==='open'||st.s==='done'){SFX.pop();runUnit(i)}else{SFX.bad();toast(st.why)}return}}}
+const screenMap=screenPath;
 
 /* כשיש משחקים ביותר משלב אחד: בוחרים שלב */
 function screenGamesHub(gs){const p=PR();ticking=false;AU.stop();onBack=screenHome;
