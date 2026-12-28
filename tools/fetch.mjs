@@ -13,7 +13,7 @@ let ok=0,bad=0;
 // קיצור: <מספר שורה ב־needed.json> <מזהה> <hmac> (הכתובות של Magnific בנויות כך)
 const needed=fs.existsSync(path.join(root,'tools/needed.json'))?JSON.parse(fs.readFileSync(path.join(root,'tools/needed.json'),'utf8')):[];
 for(const line of list){let [file,url,h]=line.split(/\s+/);
- if(h){if(/^\d+$/.test(file))file=needed[+file].file;url=`https://pikaso.cdnpk.net/private/production/${url}/audio.mp3?token=exp=1798588800~hmac=${h}`}
+ if(h){if(/^\d+$/.test(file))file=needed[+file].file;url=`https://pikaso.cdnpk.net/private/production/${url}/audio.mp3?token=exp=${process.env.EXP||1798588800}~hmac=${h}`}
  try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
   const raw=path.join(tmp,'raw.mp3');fs.writeFileSync(raw,Buffer.from(await r.arrayBuffer()));
   execFileSync('ffmpeg',['-y','-loglevel','error','-i',raw,'-af',AF,'-ac','1','-ar','44100','-b:a','64k',path.join(root,'audio',file)]);ok++}
