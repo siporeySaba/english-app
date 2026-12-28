@@ -16,10 +16,11 @@ const items=new Map();
 const add=(key,text=key)=>{if(key&&!items.has(key))items.set(key,{key,text,file:fileFor(key)})};
 for(const c of Object.keys(C.LETTER_SAY)){add('letter:'+c,`The letter ${c}.`);add(c==='X'?'X is in box.':`${c} is for ${C.LETTER_WORD[c]}.`)}
 for(const w of Object.keys(C.W))add(w);
-for(const l of C.LESSONS){const g=l.gram;
+/* גם הכללים שמחכים לשלב 3 (LATER), כדי שההקלטות שלהם יישמרו */
+for(const l of [...C.LESSONS,...(C.LATER||[])]){const g=l.gram;if(!g)continue;
  g.ex.forEach(([en])=>add(en));
  [...g.p,...g.c].forEach(it=>add(it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0]));
- l.read.forEach(r=>add(r.s))}
+ (l.read||[]).forEach(r=>add(r.s))}
 C.PRAISE.forEach(t=>add(t));add(C.LESSON_END);
 
 const dir=path.join(root,'audio'),index={},needed=[];
