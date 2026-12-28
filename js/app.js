@@ -116,6 +116,7 @@ const IC={home:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="
 const TREE=(a,b)=>`<svg viewBox="0 0 40 48" aria-hidden="true"><rect x="17" y="30" width="6" height="16" rx="2" fill="#b39373"/><circle cx="20" cy="22" r="17" fill="${a}"/><circle cx="28" cy="14" r="9" fill="${b}" opacity=".85"/></svg>`;
 const TREES=[['#b4ccae','#9fbd99'],['#9fbd99','#c9dac0'],['#c9dac0','#b4ccae']];
 const XS=[50,74,50,26];
+const hlw=(l,w,c='hl')=>l.pat?w.replace(new RegExp(l.hl,'g'),m=>`<b class="${c}">${m}</b>`):w.replace(l.vowel,`<b class="${c}">${l.vowel}</b>`);
 const nodeLab=u=>u.kind==='summary'?'סיכום':u.lesson.letters?`${u.lesson.letters[0]}–${u.lesson.letters.slice(-1)}`:(u.lesson.vwords||[])[0]||'';
 const pathCurve=ps=>ps.map((q,i)=>{const x=q.x??50;if(!i)return`M${x} ${q.y}`;const a=ps[i-1],ax=a.x??50,m=(q.y-a.y)/2;return`C${ax} ${a.y+m} ${x} ${q.y-m} ${x} ${q.y}`}).join('');
 const gameStages=p=>STAGES.filter(s=>stageData(p,s.id));
@@ -147,6 +148,7 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
  else{const L=u.kind==='lesson'?u.lesson:null,open=st.s==='open';
   let rows='';
   if(L){if(L.letters)rows+=`<div class="trow"><span class="tl">אותיות</span><span class="tv lets" dir="ltr">${[...L.letters].map(c=>`<i>${c}${c.toLowerCase()}</i>`).join('')}</span></div>`;
+   if(L.pat)rows+=`<div class="trow"><span class="tl">צליל</span><span class="tv">${E(L.pat)} כמו ב־${E(L.vwords[0])}</span></div>`;
    if(L.vowel)rows+=`<div class="trow"><span class="tl">צליל</span><span class="tv">התנועה ${E(L.vowel)} כמו ב־${E(L.vwords[0])}</span></div>`;
    rows+=`<div class="trow"><span class="tl">מילים</span><span class="tv tws">${L.words.new.map(chip).join('')}</span></div>`;
    if(L.letters)rows+=`<div class="trow"><span class="tl">כתיבה</span><span class="tv">כותבים כל אות, גדולה וקטנה: קודם רואים איך, אחר כך מחברים נקודות, ובסוף כותבים לבד.</span></div>`;
@@ -365,7 +367,7 @@ const exRow=x=>`<button class="exl" data-say="${esc(x.en)}"><span class="emo">${
 function sumExamples(l,known,n){return lessonSents(l).filter(x=>sentOK(x.en,known)).slice(0,n)}
 function lessonSumCard(l){const known=taughtUpTo(l.id),g=l.gram;
  const lets=l.letters?`<div class="srow"><b class="sh">אותיות</b><div class="chips sm">${[...l.letters].map(c=>`<button class="chipw" data-say="letter:${c}"><span dir="ltr">${c}${c.toLowerCase()}</span></button>`).join('')}</div></div>`:'';
- const vow=l.vowel?`<div class="srow"><b class="sh">התנועה ${E(l.vowel)}</b><div class="chips sm">${l.vwords.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${w.replace(l.vowel,'<b class="hl">'+l.vowel+'</b>')}</span><small>${W[w].he}</small></button>`).join('')}</div></div>`:'';
+ const vow=l.pat?`<div class="srow"><b class="sh">הצליל ${E(l.pat)}</b><div class="chips sm">${l.vwords.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${hlw(l,w)}</span><small>${W[w].he}</small></button>`).join('')}</div></div>`:l.vowel?`<div class="srow"><b class="sh">התנועה ${E(l.vowel)}</b><div class="chips sm">${l.vwords.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${w.replace(l.vowel,'<b class="hl">'+l.vowel+'</b>')}</span><small>${W[w].he}</small></button>`).join('')}</div></div>`:'';
  const words=`<div class="srow"><b class="sh">מילים חדשות</b><div class="chips sm">${l.words.new.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div></div>`;
  const rule=!g?`<div class="srow"><b class="sh">כתבנו</b><div class="wsum">${[...l.letters].flatMap(c=>[c,c.toLowerCase()]).map(c=>WR.guideSVG(c)).join('')}</div></div>`:`<div class="srow"><b class="sh">הכלל: ${g.title}</b><p class="short">${g.short}</p><div class="exs">${sumExamples(l,known,3).map(exRow).join('')}</div></div>`;
  return{kind:'card',cls:'sum',html:`<div class="sumt"><h3><span class="emo">📒</span> דף סיכום</h3><small>מה למדנו היום. נוגעים בכל מילה כדי לשמוע אותה.</small></div>${lets}${vow}${words}${rule}`,play:[],nobag:true}}
@@ -399,6 +401,18 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
    const pick2=[items.find(x=>x[1]===v),items.find(x=>x[1]!==v)];
    pick2.forEach(([w,vv])=>{const opts=shuf([...new Set([vv,v,...prevV.map(x=>x.vowel)])]).slice(0,3);if(!opts.includes(vv))opts[0]=vv;
     S.push({kind:'q',prompt:'מקשיבים: איזו תנועה יש במילה?',hear:w,big:`<button class="hearbig" data-say="${w}">${SPK}</button>`,cls:'letters',opts:shuf(opts).map(x=>({h:`<span dir="ltr">${x}</span>`,v:x})),a:vv,after:[w],ex:`${E(w)} ${W[w].e}: התנועה היא ${E(vv)}: <span dir="ltr" class="en">${w.replace(vv,'<b>'+vv+'</b>')}</span>`,re:true})})}}
+ /* שלב 3: כלל קריאה. כרטיס הסבר, מילים שנראות דומות ונשמעות אחרת, ואיך כותבים את הצליל ששמעתם */
+ if(l.pat){const v=l.pat;sec('הצליל '+E(v));
+  S.push({kind:'card',html:`<div class="vbig" dir="ltr">${v}</div>${l.vintro.map(x=>`<p>${x}</p>`).join('')}<div class="chips">${l.vwords.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${hlw(l,w)}</span></button>`).join('')}</div>`,play:l.vwords});
+  l.vpairs.forEach(([w,...d])=>S.push({kind:'q',prompt:'מקשיבים: איזו מילה שמעתם?',hear:w,big:`<button class="hearbig" data-say="${w}">${SPK}</button>`,cls:'words',opts:shuf([w,...d]).map(x=>({h:E(x),v:x})),a:w,after:[w],ex:`שמעתם ${E(w)} ${W[w].e}: <span dir="ltr" class="en">${hlw(l,w,'')}</span>. ${l.pex}`,re:true}));
+  shuf(l.vwords).slice(0,3).forEach(w=>S.push({...wordQ.hear(w,[...new Set([...l.vwords,...pool])]),prompt:'מקשיבים: איזו מילה עם '+E(v)+' שמעתם?',ex:E(w)+' = '+W[w].he+' '+W[w].e+': <span dir="ltr" class="en">'+hlw(l,w,'')+'</span>'}));
+  /* איזה צליל יש במילה: מול שיעורי שלב 3 הקודמים. בשיעור הראשון מול a קצרה */
+  const prevP=C.LESSONS.filter(x=>x.pat&&x.id<l.id),short=[['cat','a'],['map','a'],['hat','a']];
+  const others=prevP.length?prevP.flatMap(x=>x.vwords.slice(0,3).map(w=>[w,x.pat])):short,labs=prevP.length?prevP.map(x=>x.pat):['a'];
+  const pick2=[shuf(l.vwords.slice(0,4))[0],shuf(others)[0]].map(x=>Array.isArray(x)?x:[x,v]);
+  pick2.forEach(([w,vv])=>{const opts=shuf([...new Set([vv,v,...shuf(labs)])]).slice(0,3);if(!opts.includes(vv))opts[0]=vv;
+   const lx=C.LESSONS.find(x=>x.pat===vv);
+   S.push({kind:'q',prompt:'מקשיבים: איזו תנועה יש במילה?',hear:w,big:`<button class="hearbig" data-say="${w}">${SPK}</button>`,cls:'letters',opts:shuf(opts).map(x=>({h:`<span dir="ltr">${x}</span>`,v:x})),a:vv,after:[w],ex:`${E(w)} ${W[w].e}: <span dir="ltr" class="en">${lx?hlw(lx,w,''):w.replace('a','<b>a</b>')}</span>. ${lx?lx.pex:'זו '+E('a')+' קצרה, בלי '+E('e')+' בסוף.'}`,re:true})})}
  sec('מילים');
  nw.forEach(w=>S.push({kind:'card',cls:'wordcard',html:`<div class="new">מילה חדשה</div><span class="emo xxl">${W[w].e}</span><div class="word">${E(w)}</div><div class="he">${W[w].he}</div>`,play:[w,w],btns:[[w,'עוד פעם']]}));
  if(rv.length)S.push({kind:'card',html:`<h3>חוזרים על מילים שלמדנו</h3><div class="chips">${rv.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}</button>`).join('')}</div>`,play:rv});

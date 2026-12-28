@@ -77,7 +77,31 @@ girl|ילדה|👧
 baby|תינוק|👶
 bike|אופניים|🚲
 train|רכבת|🚂
-door|דלת|🚪`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
+door|דלת|🚪
+game|משחק|🎮
+plane|מטוס|✈️
+snake|נחש|🐍
+name|שם|📛
+lake|אגם|🏞️
+bee|דבורה|🐝
+sheep|כבשה|🐑
+green|ירוק|🟩
+three|שלוש|3️⃣
+feet|כפות רגליים|🦶
+zoo|גן חיות|🦁
+spoon|כף|🥄
+food|אוכל|🍽️
+pool|בריכה|🏊
+boot|מגף|🥾
+farm|חווה|🚜
+park|פארק|🛝
+arm|זרוע|💪
+shark|כריש|🦈
+fork|מזלג|🍴
+corn|תירס|🌽
+storm|סערה|⛈️
+sport|ספורט|🏅
+north|צפון|🧭`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
 
 /* ---------- אותיות: שם האות (איך מבטאים אותה לבד) ומילה לדוגמה ---------- */
 const LETTER_SAY={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'ef',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zee'};
@@ -88,7 +112,7 @@ const VOWELS='AEIOU';
 const STAGES=[
  {id:1,name:'אותיות ומילים ראשונות',en:'Letters',learn:'26 האותיות: אות גדולה וקטנה, איך קוראים לה, איך כותבים אותה צעד אחרי צעד, ומילה ראשונה לכל אות.',ic:'🔤',col:'#7b5cff',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ומילה ראשונה לכל אות.'},
  {id:2,name:'קוראים מילים קצרות',en:'Short vowels',learn:'הצליל הקצר של '+L('a, e, i, o, u')+', קריאה של מילים כמו '+L('cat, bed, pig')+', ומשפטים ראשונים.',ic:'🎵',col:'#ff9a2e',about:''+L('a, e, i, o, u')+' בתוך מילים קצרות, כמו '+L('cat, bed, pig, dog, sun')+'. מתחילים לקרוא מילים לבד.'},
- {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.',ic:'✨',col:'#22c7a0',soon:true,topics:['כללי קריאה: '+L('cake, see, moon, car'),'רבים עם '+L('s'),L('We are / They are'),L('am / is / are'),L('is not'),L('Is it …?')],about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
+ {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'. ועוד כללים: רבים, '+L('am / is / are')+', שלילה ושאלה.',ic:'✨',col:'#22c7a0',topics:['כללי קריאה: '+L('cake, see, moon, car'),'רבים עם '+L('s'),L('We are / They are'),L('am / is / are'),L('is not'),L('Is it …?')],about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
  {id:4,name:'פעולות: מה עושים',en:'Actions',learn:'פעלים ראשונים, ומשפטים על מה שעושים, אוהבים ויודעים.',ic:'🏃',col:'#2f7bff',soon:true,about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
   topics:['פעלים ראשונים',L("I can / I can't"),L('I like'),'הוראות: '+L('sit, stand, open')]},
  {id:5,name:'רבים, יש ואין',en:'Plurals & more',learn:'כל הכללים של רבים, ואיך אומרים "יש לי" ו"יש שם".',ic:'🧺',col:'#e0457b',soon:true,about:'כל הכללים של רבים, ואיך אומרים שיש למישהו משהו ושיש משהו במקום.',
@@ -299,6 +323,43 @@ const S1=LESSONS.filter(l=>l.stage===1),S2=LESSONS.filter(l=>l.stage===2);
 const LATER=S2.map(l=>({gram:l.gram,read:l.read}));
 S2.forEach((l,i)=>{l.gram=S1[i].gram;l.read=S1[i].read});
 S1.forEach(l=>{delete l.gram;delete l.read});
+
+/* ---------- שלב 3: כללי קריאה ----------
+   כל שיעור: כלל קריאה אחד (pat: איך כותבים את הצליל, hl: מה מדגישים במילה) וכלל דקדוק אחד מ־LATER.
+   vpairs: [המילה שמשמיעים, ושתי מילים שנראות דומות אבל נשמעות אחרת]. pex: ההסבר אחרי התשובה. */
+const S3=[
+{id:11,stage:3,pat:'a_e',hl:'a(?=[^aeiou]e$)|e$',title:'ה־'+L('e')+' השקטה: '+L('a_e')+' כמו ב־'+L('cake'),
+ vintro:['ב־'+L('c<b>a</b>t')+' ה־'+L('a')+' קצרה. אבל ב־'+L('cak<b>e</b>')+' יש '+L('e')+' בסוף המילה.','את ה־'+L('e')+' שבסוף לא שומעים. היא כמו קסם: היא הופכת את ה־'+L('a')+' לצליל <b>אֵיי</b>, כמו השם של האות '+L('A')+'.','תקשיבו: '+L('cake, game, plane, name')+'.'],
+ pex:'כשיש '+L('e')+' שקטה בסוף, ה־'+L('a')+' נשמעת <b>אֵיי</b>.',
+ vwords:['cake','game','plane','snake','name','lake'],
+ vpairs:[['name','nam','nem'],['game','gam','gum'],['snake','snak','snek'],['plane','plan','plen']],
+ words:{new:['game','plane','snake'],rev:['cat','map']}},
+{id:12,stage:3,pat:'ee',hl:'ee',title:'הצליל '+L('ee')+' כמו ב־'+L('tree'),
+ vintro:['כששתי '+L('e')+' באות יחד, '+L('<b>ee</b>')+', הן נשמעות כמו <b>אִי</b> ארוכה.','תקשיבו: '+L('tree, bee, sheep, green')+'.','השוו: '+L('b<b>e</b>d')+' (קצרה) מול '+L('b<b>ee</b>')+' (ארוכה).'],
+ pex:L('<b>ee</b>')+' נשמעת <b>אִי</b> ארוכה.',
+ vwords:['tree','bee','sheep','green','three','feet'],
+ vpairs:[['sheep','ship','shop'],['feet','fit','fat'],['green','grin','gran'],['tree','tray','try']],
+ words:{new:['bee','sheep','green'],rev:['tree','bed']}},
+{id:13,stage:3,pat:'oo',hl:'oo',title:'הצליל '+L('oo')+' כמו ב־'+L('moon'),
+ vintro:['כששתי '+L('o')+' באות יחד, '+L('<b>oo</b>')+', הן נשמעות כמו <b>אוּ</b> ארוכה.','תקשיבו: '+L('moon, zoo, spoon, food')+'.','השוו: '+L('d<b>o</b>g')+' (קצרה) מול '+L('m<b>oo</b>n')+' (אוּ ארוכה).'],
+ pex:L('<b>oo</b>')+' נשמעת <b>אוּ</b> ארוכה.',
+ vwords:['moon','zoo','spoon','food','pool','boot'],
+ vpairs:[['moon','man','men'],['pool','pal','pill'],['boot','bat','bit'],['food','fed','fad']],
+ words:{new:['zoo','spoon','boot'],rev:['moon','dog']}},
+{id:14,stage:3,pat:'ar',hl:'ar',title:'הצליל '+L('ar')+' כמו ב־'+L('car'),
+ vintro:['כשאחרי '+L('a')+' בא '+L('r')+', הן נשמעות יחד <b>אָר</b>.','תקשיבו: '+L('car, star, farm, park')+'.','השוו: '+L('c<b>a</b>t')+' מול '+L('c<b>ar</b>')+'.'],
+ pex:L('<b>ar</b>')+' נשמעת <b>אָר</b>.',
+ vwords:['car','star','farm','park','arm','shark'],
+ vpairs:[['car','cat','cap'],['farm','fan','fun'],['arm','am','ant'],['park','pack','pick']],
+ words:{new:['farm','park','shark'],rev:['car','star']}},
+{id:15,stage:3,pat:'or',hl:'or',title:'הצליל '+L('or')+' כמו ב־'+L('fork'),
+ vintro:['כשאחרי '+L('o')+' בא '+L('r')+', הן נשמעות יחד <b>אוֹר</b>, כמו המילה "אור" בעברית.','תקשיבו: '+L('fork, horse, corn, storm')+'.','השוו: '+L('f<b>o</b>x')+' מול '+L('f<b>or</b>k')+'.'],
+ pex:L('<b>or</b>')+' נשמעת <b>אוֹר</b>.',
+ vwords:['fork','horse','corn','storm','sport','north'],
+ vpairs:[['fork','fox','fix'],['corn','can','con'],['storm','stem','stop'],['sport','spot','spit']],
+ words:{new:['fork','corn','storm'],rev:['horse','fox']}}];
+/* הכללים שחיכו ב־LATER (רבים, We / They, am / is / are, not, Is it?) נכנסים כאן, אחד לכל שיעור */
+S3.forEach((l,i)=>{l.gram=LATER[i].gram;l.read=LATER[i].read;LESSONS.push(l)});
 
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
 const UNITS=[];
