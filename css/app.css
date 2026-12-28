@@ -514,3 +514,20 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 @keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.04)}100%{transform:none;opacity:1}}
 /* תמונות 3D במקום אמוג'י (js/pics.js) */
 .emo img.pic{display:inline-block;width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.22em;pointer-events:none;-webkit-user-drag:none}
+
+/* 1000 המילים */
+.wcard{display:flex;align-items:center;gap:12px;width:100%;text-align:start;cursor:pointer}
+.wcard .emo{font-size:36px}.wcard span:nth-child(2){flex:1;display:grid}.wcard b{font:700 26px/1 var(--display)}.wcard small{font-size:14px;opacity:.75}
+.wcats{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin:0 -4px;scrollbar-width:none}
+.wcats button{flex:none;display:flex;align-items:center;gap:4px;border:var(--line);border-radius:999px;background:var(--paper);padding:4px 12px;font:700 15px var(--body);white-space:nowrap}
+.wcats button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.wcats small{opacity:.7;font-weight:600}
+.wrow{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}.wrow b{font:700 28px var(--display)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding-bottom:90px}
+.wt{display:grid;border:var(--line);border-radius:14px;background:var(--paper);box-shadow:var(--sh2);overflow:hidden}
+.wt.on{border-color:var(--leaf);background:#eef6ea}
+.wsay{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;background:none;border:0;min-height:96px}
+.wsay .emo{font-size:34px;line-height:1.1}.wsay .noe{font:700 22px var(--en);opacity:.35;height:38px;display:grid;place-items:center}
+.wsay b{font:700 19px/1.1 var(--en);max-width:100%;overflow-wrap:anywhere}.wsay b.lg{font-size:15px}.wsay small{font-size:13px;line-height:1.15;opacity:.75;text-align:center}
+.wsay i{position:absolute;top:4px;inset-inline-end:4px;width:18px;opacity:.5}.wsay i svg{width:16px;height:16px}
+.wk{border:0;border-top:1.5px dashed var(--edge);background:transparent;font:700 14px var(--body);padding:6px 0;color:var(--ink2)}
+.wt.on .wk{background:var(--leaf);color:#fff;border-top-color:var(--leaf)}
