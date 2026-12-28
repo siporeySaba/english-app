@@ -84,6 +84,13 @@ const learnedLetters=p=>UNITS.filter(u=>u.kind==='lesson'&&p.done[u.id]&&u.lesso
 /* ---------- זמן תרגול (נספר רק בזמן שיעור או תרגול, כשהמסך גלוי) ---------- */
 let ticking=false;
 setInterval(()=>{if(!ticking||document.hidden)return;const p=PR();if(!p)return;const k=today();p.time[k]=(p.time[k]||0)+5;save();const r=$('#ring');if(r)drawRing(r,p)},5000);
+function timeInfo(){const p=PR();if(!p)return;const g=goal(p),m=minutesToday(p),left=Math.max(0,g-m),f=Math.min(1,m/g);SFX.pop();
+ modal(`<div class="tinfo"><div class="ring big" id="ringBig"></div><h3>${left?'הזמן של היום':'הגעתם למטרה! 🎉'}</h3>
+ <p>היום למדתם <b>${m}</b> ${m===1?'דקה':'דקות'}.</p><p>המטרה היומית: <b>${g}</b> דקות.</p>
+ <p class="left">${left?`נשארו עוד <b>${left}</b> ${left===1?'דקה':'דקות'} כדי להגיע למטרה.`:'סיימתם את המטרה של היום. כל דקה נוספת היא בונוס!'}</p>
+ <div class="pbar"><i style="width:${Math.round(f*100)}%"></i></div><small>הזמן נספר כשלומדים, מתרגלים ומשחקים.</small>
+ <div class="row"><button class="btn sm" id="tok">הבנתי</button></div></div>`,e=>{if(e.target.closest('#tok'))closeModal()});drawRing($('#ringBig'),p)}
+document.addEventListener('click',e=>{if(e.target.closest('#ring'))timeInfo()});
 function drawRing(el,p){const m=Math.min(goal(p),minutesToday(p)),f=m/goal(p);el.innerHTML=`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fffdf8" stroke="#e3d9c7" stroke-width="2"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="#f1eadc" stroke-width="6"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="${f>=1?'var(--leaf)':'var(--orange)'}" stroke-width="6" stroke-dasharray="${(91*f).toFixed(1)} 91" transform="rotate(-90 22 22)"/></svg><b>${m}</b>`;el.setAttribute('aria-label',`${m} מתוך ${goal(p)} דקות היום`)}
 
 /* ---------- פרופילים ---------- */
@@ -107,7 +114,7 @@ function newProfile(){onBack=screenProfiles;let col=COLORS[profiles.length%COLOR
 /* ---------- מסך הבית: השביל ביער. כל שיעור הוא אבן על השביל, כל שלב מתחיל בשלט עץ, ושושו עומדת ליד השיעור של היום ---------- */
 let backTo=()=>screenHome(),gBack=()=>screenHome(),onBack=null;
 const topBar=p=>`<header class="mtop"><button class="who" id="who">${BUN('',p.color,false)}<b>${esc(p.name)}</b></button>
-  <span class="chip" title="ימים ברצף">${FLAME}${streak(p)}</span><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span><span class="ring" id="ring"></span><button class="gear" id="parent" aria-label="אזור ההורים">${GEAR}</button></header>`;
+  <span class="chip" title="ימים ברצף">${FLAME}${streak(p)}</span><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span><button class="ring" id="ring"></button><button class="gear" id="parent" aria-label="אזור ההורים">${GEAR}</button></header>`;
 const stageOf=u=>u.kind==='lesson'?u.lesson.stage:u.lessons[0].stage;
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
 const IC={home:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>',map:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
@@ -253,11 +260,25 @@ function acctBox(){const c=window.cloud;
  if(c.error||!c.signIn)return '<div class="pd" id="acct"><b>חשבון הורה</b><small>אין חיבור לאינטרנט כרגע. ההתקדמות נשמרת במכשיר.</small></div>';
  return c.user?`<div class="pd" id="acct"><b>חשבון הורה</b><small>☁️ מחוברים כ־${esc(c.user.name)} (${esc(c.user.email)}). כל הילדים וההתקדמות נשמרים בענן. בטלפון אחר מתחברים עם אותו חשבון והכול מופיע.</small><button class="btn sm alt" id="signout">התנתקות</button></div>`
  :`<div class="pd" id="acct"><b>חשבון הורה</b><small>מתחברים עם Google כדי לשמור את ההתקדמות בענן ולהמשיך מכל טלפון.</small><button class="btn sm" id="signin">התחברות עם Google</button></div>`}
-function parentGate(){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4),r=a*b;const opts=shuf([r,r+a,r-b,r+1]);
- modal(`<h3>אזור ההורים</h3><p>כמה זה ${a} × ${b}?</p><div class="gate">${opts.map(o=>`<button class="btn sm" data-g="${o}">${o}</button>`).join('')}</div>`,e=>{const g=e.target.closest('[data-g]');if(!g)return;if(+g.dataset.g===r)parentPanel();else closeModal()})}
+const PIN_KEY='ea-pin';
+/* לוח ספרות: אוסף 4 ספרות (או answer עד 3 ספרות לשאלת החשבון) ומחזיר אותן */
+function keypad(title,sub,len,done,extra=''){let v='';
+ const draw=()=>{$('#kpv').innerHTML=len===4?[0,1,2,3].map(i=>`<i class="${i<v.length?'on':''}"></i>`).join(''):`<span>${v||'&nbsp;'}</span>`};
+ modal(`<h3>${title}</h3><p class="kps">${sub}</p><div class="kpv" id="kpv"></div><div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}" class="${k==='✓'?'ok':''}">${k}</button>`).join('')}</div>${extra}`,e=>{
+  const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;SFX.pop();
+   if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){if(v.length)return done(v)}else if(v.length<len){v+=k;if(len===4&&v.length===4){draw();return setTimeout(()=>done(v),150)}}
+   draw();return}
+  if(e.target.closest('#forgot'))return forgotPin();if(e.target.closest('#gx'))closeModal()});draw()}
+function parentGate(){const pin=localStorage.getItem(PIN_KEY);
+ if(!pin)return setPin('בוחרים קוד הורים','4 ספרות שרק ההורים יודעים. מבקשים אותו בכל כניסה לאזור ההורים.');
+ const ask=(sub)=>keypad('אזור ההורים',sub,4,v=>{if(v===pin)return parentPanel();SFX.bad();ask('הקוד לא נכון. נסו שוב.')},'<div class="row"><button class="btn sm alt" id="forgot">שכחתי את הקוד</button><button class="btn sm alt" id="gx">ביטול</button></div>');
+ ask('מקישים את קוד ההורים')}
+function setPin(title,sub){keypad(title,sub,4,a=>keypad('עוד פעם, לאישור','מקישים שוב את אותו קוד',4,b=>{if(a!==b){toast('הקודים לא זהים. מתחילים מחדש');return setPin(title,sub)}localStorage.setItem(PIN_KEY,a);toast('הקוד נשמר 🔒');parentPanel()}))}
+function forgotPin(){const a=12+Math.floor(Math.random()*8),b=6+Math.floor(Math.random()*4),r=a*b;
+ keypad('שכחתם את הקוד?',`כדי לבחור קוד חדש, פתרו: <b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${a} × ${b}</b>`,3,v=>{if(+v===r)return setPin('בוחרים קוד חדש','4 ספרות שרק ההורים יודעים.');toast('לא נכון');closeModal()})}
 const STICK=['🦄','🦁','🚀','🏆','🌈','🐶','⭐','🍦','🎈','🦋'],NOTES=['כל הכבוד! אנחנו גאים בך','איזה יופי של התמדה!','אתה אלוף!','את אלופה!','עוד קצת ומגיעים לפרס!','אוהבים אותך!'];
 function parentPanel(tab='report'){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
- const T=[['report','📊 דוח'],['level','🎚️ רמה וקצב'],['cheer','💌 עידוד ופרס'],['acct','👤 חשבון']];
+ const T=[['report','📊 דוח'],['level','🎚️ רמה וקצב'],['cheer','💌 עידוד ופרס'],['acct','👤 חשבון']];/* בטלפון הלשוניות בשתי שורות */
  const seg=(id,vals,cur,fmt=x=>x)=>`<div class="seg">${vals.map(n=>`<button class="${cur===n?'on':''}" data-${id}="${n}">${fmt(n)}</button>`).join('')}</div>`;
  let body='';
  if(tab==='report'){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),g=goal(p);
@@ -282,7 +303,7 @@ function parentPanel(tab='report'){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
    ${n?`<small>ההודעה האחרונה: <span class="emo">${n.e}</span> ${esc(n.t)} · ${n.seen?'נקראה ✓':'עוד לא נקראה'}</small>`:''}</div>
   <div class="pd"><b>פרס אמיתי</b>${z?`<small>${esc(z.t)} · ${Math.min(z.n,Math.max(0,p.stars-z.from))} מתוך ${z.n} כוכבים</small><button class="btn sm alt" id="przoff">${p.stars-z.from>=z.n?'הפרס ניתן ✓ (לסיים)':'לבטל את הפרס'}</button>`
    :`<small>למשל: "גלידה", "יציאה לפארק". הילד רואה במסך הבית כמה כוכבים נשארו.</small><input id="prz" maxlength="40" placeholder="מה הפרס?">${seg('pn',[50,100,200,300],100,x=>x+' ⭐')}<button class="btn sm" id="przset">לקבוע פרס 🎁</button>`}</div>`}
- if(tab==='acct')body=`${acctBox()}<div class="pd"><b>הפרופיל של ${esc(p.name)}</b><div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button></div></div>`;
+ if(tab==='acct')body=`${acctBox()}<div class="pd"><b>הפרופיל של ${esc(p.name)}</b><div class="row"><button class="btn sm alt" id="newpin">החלפת קוד ההורים</button><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button></div></div>`;
  modal(`<h3>אזור ההורים: ${esc(p.name)}</h3><div class="ptabs">${T.map(([k,t])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>${body}
  <div class="row"><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
   const tb=e.target.closest('[data-tab]');if(tb)return parentPanel(tb.dataset.tab);
@@ -296,6 +317,7 @@ function parentPanel(tab='report'){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
   if(e.target.closest('#send')){const t=$('#ntx').value.trim()||'אנחנו גאים בך!',st=$('.mbox [data-st].on');p.note={e:st?st.dataset.st:'⭐',t:t.slice(0,60),at:Date.now(),seen:0};save();SFX.win();toast('ההודעה נשלחה 💌');parentPanel(tab)}
   if(e.target.closest('#przset')){const t=$('#prz').value.trim();if(!t){$('#prz').focus();return}const on=$('.mbox [data-pn].on');p.prize={t:t.slice(0,40),n:on?+on.dataset.pn:100,from:p.stars};save();backTo();parentPanel(tab);toast('הפרס נקבע 🎁')}
   if(e.target.closest('#przoff')){delete p.prize;save();backTo();parentPanel(tab)}
+  if(e.target.closest('#newpin'))return setPin('קוד הורים חדש','4 ספרות שרק ההורים יודעים.');
   if(e.target.closest('#signin'))return signIn();
   if(e.target.closest('#signout')){window.cloud.signOut();return}
   if(e.target.id==='all'){p.unlockAll=e.target.checked;save();backTo();parentPanel(tab)}

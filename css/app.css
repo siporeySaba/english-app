@@ -531,3 +531,28 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .wsay i{position:absolute;top:4px;inset-inline-end:4px;width:18px;opacity:.5}.wsay i svg{width:16px;height:16px}
 .wk{border:0;border-top:1.5px dashed var(--edge);background:transparent;font:700 14px var(--body);padding:6px 0;color:var(--ink2)}
 .wt.on .wk{background:var(--leaf);color:#fff;border-top-color:var(--leaf)}
+
+/* כפתור הזמן והסבר הזמן */
+button.ring{border:0;background:none;padding:0;cursor:pointer}
+.ring.big{width:96px;height:96px;margin:0 auto 6px}.ring.big svg{width:96px;height:96px}.ring.big b{font-size:30px}
+.tinfo{text-align:center}.tinfo p{margin:4px 0;font-size:17px}.tinfo .left{font-size:19px;margin:10px 0}.tinfo .pbar{margin:8px auto 4px;max-width:260px}.tinfo small{opacity:.7}
+/* קוד הורים */
+.kps{text-align:center;margin:0 0 8px}
+.kpv{display:flex;justify-content:center;gap:12px;min-height:34px;margin:4px 0 12px;font:800 30px var(--body)}
+.kpv i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);align-self:center}.kpv i.on{background:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:0 auto}
+.kp button{height:54px;border-radius:14px;border:var(--line);background:var(--paper);font:800 24px var(--body);color:var(--ink);box-shadow:var(--sh2)}
+.kp button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+/* אזור ההורים: מרווחים, לשוניות בשתי שורות, ספרות בגופן רגיל */
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible}
+.ptabs button{padding:9px 6px;font-size:15px;white-space:normal;line-height:1.15}
+.mbox .pd{gap:8px;margin:0;padding:14px 0;border-top:1.5px dashed var(--edge)}
+.mbox .pd:first-of-type{border-top:0}
+.mbox .pd>b{font-size:18px}
+.pd small{line-height:1.4}
+.seg{gap:8px}.seg button{font:800 18px var(--body);padding:10px 0;min-height:44px}
+.mbox .row{gap:10px}.mbox .row .btn.sm{flex:1 1 140px;margin:0}
+.mbox #early{width:100%;margin:6px 0 4px}
+.chs{gap:8px}.chs button{padding:7px 12px;line-height:1.2}
+.stk{gap:8px}
+.kpis small{font-size:12px}
