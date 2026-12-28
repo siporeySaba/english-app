@@ -61,8 +61,8 @@ const VOWELS='AEIOU';
 /* ---------- שלבים ---------- */
 const STAGES=[
  {id:1,name:'אותיות ומילים ראשונות',en:'Letters',learn:'26 האותיות: אות גדולה וקטנה, איך קוראים לה, איך כותבים אותה צעד אחרי צעד, ומילה ראשונה לכל אות.',ic:'🔤',col:'#7b5cff',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ומילה ראשונה לכל אות.'},
- {id:2,name:'קוראים מילים קצרות',en:'Short vowels',learn:'הצליל הקצר של '+L('a, e, i, o, u')+', וקריאה של מילים כמו '+L('cat, bed, pig')+'.',ic:'🎵',col:'#ff9a2e',about:''+L('a, e, i, o, u')+' בתוך מילים קצרות, כמו '+L('cat, bed, pig, dog, sun')+'. מתחילים לקרוא מילים לבד.'},
- {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.',ic:'✨',col:'#22c7a0',soon:true,about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
+ {id:2,name:'קוראים מילים קצרות',en:'Short vowels',learn:'הצליל הקצר של '+L('a, e, i, o, u')+', קריאה של מילים כמו '+L('cat, bed, pig')+', ומשפטים ראשונים.',ic:'🎵',col:'#ff9a2e',about:''+L('a, e, i, o, u')+' בתוך מילים קצרות, כמו '+L('cat, bed, pig, dog, sun')+'. מתחילים לקרוא מילים לבד.'},
+ {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.',ic:'✨',col:'#22c7a0',soon:true,topics:['כללי קריאה: '+L('cake, see, moon, car'),'רבים עם '+L('s'),L('We are / They are'),L('am / is / are'),L('is not'),L('Is it …?')],about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
  {id:4,name:'פעולות: מה עושים',en:'Actions',learn:'פעלים ראשונים, ומשפטים על מה שעושים, אוהבים ויודעים.',ic:'🏃',col:'#2f7bff',soon:true,about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
   topics:['פעלים ראשונים',L("I can / I can't"),L('I like'),'הוראות: '+L('sit, stand, open')]},
  {id:5,name:'רבים, יש ואין',en:'Plurals & more',learn:'כל הכללים של רבים, ואיך אומרים "יש לי" ו"יש שם".',ic:'🧺',col:'#e0457b',soon:true,about:'כל הכללים של רבים, ואיך אומרים שיש למישהו משהו ושיש משהו במקום.',
@@ -262,7 +262,12 @@ LESSONS.forEach(l=>l.gram.ex.forEach(([en,he])=>{if(!SENT_HE[en])SENT_HE[en]=he}
 
 /* בשלב האותיות אין דקדוק: לומדים לזהות, לשמוע ולכתוב כל אות, ומילה ראשונה לכל אות.
    חמשת הכללים הבסיסיים (This is a, a / an, I am, He is, It is) שמורים כאן עד שנחליט באיזה שלב ללמד אותם. */
-const BASIC=LESSONS.filter(l=>l.stage===1).map(l=>{const b={id:l.id,gram:l.gram,read:l.read};delete l.gram;delete l.read;return b});
+/* חמשת הכללים הבסיסיים עוברים לשלב 2, אחד לכל שיעור, כי שם מתחילים לקרוא מילים ומשפטים.
+   הכללים שהיו בשלב 2 (רבים, We / They, am / is / are, not, Is it?) נדחים לשלב 3. הם שמורים ב־LATER עד שייכתבו שיעורי שלב 3. */
+const S1=LESSONS.filter(l=>l.stage===1),S2=LESSONS.filter(l=>l.stage===2);
+const LATER=S2.map(l=>({gram:l.gram,read:l.read}));
+S2.forEach((l,i)=>{l.gram=S1[i].gram;l.read=S1[i].read});
+S1.forEach(l=>{delete l.gram;delete l.read});
 
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
 const UNITS=[];
@@ -271,5 +276,5 @@ LESSONS.forEach((l,i)=>{UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,lesson:l});
 const PRAISE=['Great job!','Well done!','Excellent!','Super!','You did it!','Amazing!'];
 const LESSON_END='You finished the lesson!';
 
-window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,BASIC};
+window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER};
 })();
