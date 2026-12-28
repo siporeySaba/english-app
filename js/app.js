@@ -333,7 +333,7 @@ const maxDone=p=>Math.max(0,...C.LESSONS.filter(l=>p.done['L'+l.id]).map(l=>l.id
 function runPractice(){const p=PR();play(practiceSteps(p),{known:taughtUpTo(maxDone(p)),title:'תרגול נוסף',practice:true,onEnd:r=>finishPractice(r)})}
 
 function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById('quit');if(q)q.click()};ticking=true;document.body.classList.add('inlesson');
- let k=0,right=0,total=0,chkR=0,chkN=0,streakN=0,earned=0;const requeued=new Set();
+ let k=0,right=0,total=0,chkR=0,chkN=0,streakN=0,earned=0;const requeued=new Set();heard.clear();
  const qCount=()=>steps.filter(s=>s.kind!=='sec').length;
  app.innerHTML=`<div class="screen lesson"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span></header>
  <div class="ltitle" id="ltitle">${o.title}</div><main class="stage1" id="st"></main><footer class="lfoot" id="ft"></footer></div>`;
@@ -358,8 +358,9 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
  function card(s){st.innerHTML=`<div class="card ${s.cls||''}">${s.html}${s.btns?`<div class="row">${s.btns.map(([k,t])=>`<button class="btn sm alt" data-say="${esc(k)}">${SPK} ${/[A-Za-z]/.test(t)?E(t):esc(t)}</button>`).join('')}</div>`:''}</div>`;
   sayBtns(st);foot(s,true);if(s.play?.length)AU.seq(s.play,500)}
  function question(s){
-  st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.tag?`<small class="tag">${s.tag}</small>`:''}${s.prompt}</div></div><div class="qbig">${s.big}</div><div class="opts ${s.cls}" id="op">${s.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
-  sayBtns(st);if(s.hear)setTimeout(()=>AU.say(s.hear),250);
+  const hk=heKey(s.prompt),auto=hk&&!heard.has(hk);if(hk)heard.add(hk);
+  st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.tag?`<small class="tag">${s.tag}</small>`:''}${s.prompt}${hk?sayHe(hk):''}</div></div><div class="qbig">${s.big}</div><div class="opts ${s.cls}" id="op">${s.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
+  sayBtns(st);if(auto)setTimeout(()=>AU.seq(s.hear?[hk,s.hear]:[hk],500),250);else if(s.hear)setTimeout(()=>AU.say(s.hear),250);
   /* בדקדוק התרמילון גלוי כבר לפני התשובה: מילות המשפט, ומילים שמופיעות בכל האפשרויות.
      מילה שמופיעה רק בחלק מהאפשרויות לא נכנסת, כדי לא לגלות את התשובה */
   if(s.gram){const ws=t=>new Set((t.match(/[A-Za-z][A-Za-z'-]*/g)||[]).map(baseW).filter(Boolean)),os=s.opts.map(x=>ws(x.v)),inAll=w=>os.every(o=>o.has(w));
@@ -370,11 +371,9 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
    st.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const v=s.opts[+x.dataset.i].v;if(v===s.a)x.classList.add('ok');else if(x===b)x.classList.add('no')});
    const first=!s.retry;if(first){total++;if(s.check)chkN++}
    if(ok){if(first){right++;if(s.check)chkR++}streakN++;SFX.ok();confetti(Math.min(50+streakN*10,120),b);b.classList.add('boom');mood(bn,streakN>=3?'dance':'happy');star(b);
-    const msg=pick(CHEERS);praise(msg);
-    if(streakN===3||streakN%5===0)setTimeout(()=>{praise(`${streakN} ברצף! 🔥`,true);SFX.streak();cannons(2,40)},500);
-    /* בתשובה נכונה לא חוזרים על המילה: רק לפעמים מילת עידוד */
-    if(Math.random()<.3)setTimeout(()=>AU.say(pick(C.PRAISE)),350);
-    $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">${s.ex}</div>`}
+    /* בתשובה נכונה לא חוזרים על המילה: רק עידוד, באנגלית ואז בעברית */
+    const pr=cheer(streakN);
+    $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${s.ex}</div>`}
    else{streakN=0;SFX.bad();mood(bn,'sad');
     setTimeout(()=>AU.seq(s.after,400),500);
     $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div><div class="ex">${s.ex}</div>${s.re?'<div class="again">נתרגל את זה שוב עוד מעט 💪</div>':''}`;
@@ -382,16 +381,30 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
    foot(s,true);$('#nx').focus({preventScroll:true});
    $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function match(s){const big=shuf(s.pairs.map(x=>x[0])),small=shuf(s.pairs.map(x=>x[1]));let sel=null,left=s.pairs.length,miss=0;
-  st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.prompt}</div></div><div class="match"><div class="mcol">${big.map(c=>`<button class="mt" data-b="${c}" dir="ltr">${c}</button>`).join('')}</div><div class="mcol">${small.map(c=>`<button class="mt" data-s="${c}" dir="ltr">${c}</button>`).join('')}</div></div><div class="fb" id="fb"></div>`;
-  const bn=st.querySelector('.qch .bun');
+  const hk=heKey(s.prompt),auto=hk&&!heard.has(hk);if(hk)heard.add(hk);
+  st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.prompt}${hk?sayHe(hk):''}</div></div><div class="match"><div class="mcol">${big.map(c=>`<button class="mt" data-b="${c}" dir="ltr">${c}</button>`).join('')}</div><div class="mcol">${small.map(c=>`<button class="mt" data-s="${c}" dir="ltr">${c}</button>`).join('')}</div></div><div class="fb" id="fb"></div>`;
+  const bn=st.querySelector('.qch .bun');sayBtns(st);if(auto)setTimeout(()=>AU.say(hk),250);
   st.onclick=e=>{const b=e.target.closest('.mt');if(!b||b.classList.contains('done'))return;
    if(b.dataset.b){st.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('sel',x===b));sel=b.dataset.b;AU.say('letter:'+sel);return}
    if(!sel){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);$('#fb').innerHTML='<div class="ex">קודם בוחרים אות גדולה, ואז את האות הקטנה שלה.</div>';return}
    const B=st.querySelector(`[data-b="${sel}"]`);
    if(b.dataset.s===sel.toLowerCase()){B.classList.remove('sel');B.classList.add('done');b.classList.add('done');SFX.ok();confetti(30,b);sel=null;left--;
-    if(left===0){total++;if(!miss)right++;mood(bn,'dance');star(b,1);praise(pick(CHEERS));$('#fb').innerHTML=`<div class="good">כל האותיות מחוברות!</div>`;ft.innerHTML=`<button class="btn big go" id="nx">הבא ←</button>`;$('#nx').onclick=next}}
+    if(left===0){total++;if(!miss)right++;mood(bn,'dance');star(b,1);const pr=cheer();$('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">כל האותיות מחוברות!</div>`;ft.innerHTML=`<button class="btn big go" id="nx">הבא ←</button>`;$('#nx').onclick=next}}
    else{miss++;SFX.bad();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);$('#fb').innerHTML=`<div class="ex">${E(b.dataset.s)} היא הקטנה של ${E(b.dataset.s.toUpperCase())}, לא של ${E(sel)}. נסו שוב!</div>`}}}
  show()}
+
+/* ---------- עידוד: באנגלית ואז בעברית, על המסך ובקול ----------
+   אחרי כל תשובה נכונה. ברצף של 3, 5, 10, 15, 20 (ואחר כך כל 5) יש משפט רצף מיוחד.
+   lead: מה להשמיע קודם (למשל שם האות או המשפט שנבנה) */
+let cheerBag=[];
+function nextCheer(){if(!cheerBag.length)cheerBag=shuf(C.CHEER);return cheerBag.pop()}
+function streakPair(n){return C.STREAK[n]||(n>20&&n%5===0?C.STREAK.more:null)}
+function cheer(n=0,lead=[]){const sp=streakPair(n),pair=sp||nextCheer();
+ pop(pair,!!sp);if(sp){SFX.streak();cannons(2,40)}
+ AU.seq([...lead,pair[0],'he:'+pair[1]],250);return pair}
+function pop([en,he],big){document.querySelectorAll('.praise').forEach(e=>e.remove());const d=document.createElement('div');d.className='praise bi'+(big?' big':'');
+ d.innerHTML=`<b dir="ltr">${esc(en)}</b><small>${esc(he)}</small>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+const cheerHTML=([en,he])=>`<div class="good"><span dir="ltr" class="gen">${esc(en)}</span> <span class="ghe">${he}</span></div>`;
 
 /* ---------- סוף יחידה: חגיגה ---------- */
 function stars3(r){const f=r.total?r.right/r.total:1;return f>=.9?3:f>=.7?2:1}
@@ -404,7 +417,7 @@ function celebrate(t,st,r,more){const p=PR();onBack=screenHome;ticking=false;doc
  app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
  <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}+${r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${GOAL_MIN} דקות.</p>
  <div class="row"><button class="btn big" id="home">הביתה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
- SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>AU.seq([C.LESSON_END,pick(C.PRAISE)],400),600);
+ SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>{const pr=nextCheer();AU.seq([C.LESSON_END,'he:'+C.LESSON_END_HE,pr[0],'he:'+pr[1]],400)},600);
  $('#home').onclick=screenHome;const pr=$('#prac');if(pr)pr.onclick=runPractice}
 
 /* =====================================================================
@@ -434,7 +447,8 @@ function gameShell(title,sid){const p=PR();onBack=()=>{const q=document.getEleme
   star(el){p.stars++;G.earned++;save();flyStar(el,$('#starChip'));setTimeout(()=>{const s=$('#starN');if(s)s.textContent=p.stars},800)},
   says(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})},
   foot(items,label,fn){G.ft.innerHTML=`${bagHTML(items)}${label?`<button class="btn big go" id="nx">${label}</button>`:''}`;G.says(G.ft);if(label){$('#nx').onclick=()=>{AU.stop();fn()}}},
-  head(prompt){return `<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${prompt}</div></div>`},
+  head(prompt){const hk=heKey(prompt);if(hk)setTimeout(()=>{const b=G.st.querySelector('.psay');if(b)b.onclick=e=>{e.stopPropagation();AU.say(hk)};heOnce(hk)},0);
+   return `<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${prompt}${hk?sayHe(hk):''}</div></div>`},
   bn(){return G.st.querySelector('.qch .bun')}};
  return G}
 const wItem=w=>({k:w,en:w,he:W[w].he,e:W[w].e});
@@ -442,8 +456,17 @@ function gameWin(t,st,line,earned,sid,again){const p=PR();onBack=()=>screenGames
  app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
  <p class="big">${line} · <span class="plus">${STAR}+${earned}</span></p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${GOAL_MIN} דקות.</p>
  <div class="row"><button class="btn big" id="again">עוד סיבוב</button><button class="btn big alt" id="gback">למשחקים</button></div></div>`;
- SFX.win();cannons(st+1,60);setTimeout(()=>AU.say(pick(C.PRAISE)),600);
+ SFX.win();cannons(st+1,60);setTimeout(()=>{const pr=nextCheer();AU.seq([pr[0],'he:'+pr[1]],400)},600);
  $('#again').onclick=again;$('#gback').onclick=()=>screenGames(sid)}
+
+/* ---------- ההוראות בעברית ----------
+   heard: אילו הוראות כבר הוקראו בשיעור הזה, כדי לא לחזור עליהן כל שאלה */
+const heard=new Set(),HE=new Set(C.HE_SAY);
+const heKey=t=>{const x=String(t).replace(/<small[^>]*>.*?<\/small>/g,'').replace(/<[^>]+>/g,'').trim(),y=x.split(':')[0].trim();
+ for(const z of [x,y])if(HE.has(z)&&AU.has('he:'+z))return 'he:'+z;return null};
+const sayHe=k=>`<button class="psay" data-say="${esc(k)}" aria-label="להקשיב להוראה">${SPK}</button>`;
+const TR1='he:מתחילים בנקודה הירוקה, ועוברים עם האצבע על הנקודות.',TR2='he:מתחילים שוב בנקודה הירוקה',FR1='he:כותבים לבד עם האצבע, בין הקווים, כמו בדוגמה.';
+function heOnce(k){if(AU.has(k)&&!heard.has(k)){heard.add(k);AU.say(k)}}
 
 /* ---------- כתיבת אות: מילוי נקודות (עם הדגמה) או כתיבה חופשית ----------
    o: st, ft, p, c (האות), mode, star(el), label (הכפתור בסוף), next(), score(ok,first) */
@@ -454,20 +477,20 @@ function writeStep(o){const {st,ft,p,c}=o,up=c===c.toUpperCase(),nm=`${E(c)} ${u
  if(o.mode==='trace'){st.innerHTML=`${head('קודם מסתכלים איך כותבים אותה')}<div class="wwrap"><div class="wpad" id="wpad"></div><button class="btn sm alt wre" id="wre">▶ להראות שוב</button></div><div class="fb" id="fb"></div>`;
   const bn=st.querySelector('.qch .bun');let miss=0;
   const ctl=WR.trace($('#wpad'),c,{
-   ready(){sub(n>1?`קו 1 מתוך ${n}: מתחילים בנקודה הירוקה ועוברים על הנקודות`:'מתחילים בנקודה הירוקה ועוברים עם האצבע על הנקודות')},
-   step(k){if(k>0)sub(`קו ${k+1} מתוך ${n}: מתחילים שוב בנקודה הירוקה`)},
+   ready(){sub(n>1?`קו 1 מתוך ${n}: מתחילים בנקודה הירוקה ועוברים על הנקודות`:'מתחילים בנקודה הירוקה ועוברים עם האצבע על הנקודות');heOnce(TR1)},
+   step(k){if(k>0){sub(`קו ${k+1} מתוך ${n}: מתחילים שוב בנקודה הירוקה`);heOnce(TR2)}},
    stroke(){SFX.pop()},
    miss(){if(++miss%2)$('#fb').innerHTML='<div class="ex">מתחילים בנקודה הירוקה, וממשיכים מנקודה לנקודה לפי הסדר.</div>'},
-   done(){SFX.ok();confetti(50,$('#wpad'));mood(bn,'happy');o.star($('#wpad'));o.score(true,true);AU.say('letter:'+c.toUpperCase());const msg=pick(CHEERS);praise(msg);sub('');
-    $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">כתבתם את האות ${nm}${n>1?` ב־${n} קווים, לפי הסדר`:' בקו אחד'}.</div>`;$('#wre').remove();go()}});
+   done(){SFX.ok();confetti(50,$('#wpad'));mood(bn,'happy');o.star($('#wpad'));o.score(true,true);const pr=cheer(0,['letter:'+c.toUpperCase()]);sub('');
+    $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">כתבתם את האות ${nm}${n>1?` ב־${n} קווים, לפי הסדר`:' בקו אחד'}.</div>`;$('#wre').remove();go()}});
   $('#wre').onclick=()=>{$('#fb').innerHTML='';ctl.replay()};if(DEV)window.__wr=ctl;return}
  st.innerHTML=`${head('כותבים עם האצבע בין הקווים, כמו בדוגמה')}<div class="wfree"><div class="wex">${WR.guideSVG(c)}<small>דוגמה</small></div><div class="wpad" id="wpad"></div></div><div class="fb" id="fb"></div>`;
- const bn=st.querySelector('.qch .bun'),ctl=WR.free($('#wpad'),c);let tries=0;if(DEV)window.__wr=ctl;
+ const bn=st.querySelector('.qch .bun'),ctl=WR.free($('#wpad'),c);let tries=0;if(DEV)window.__wr=ctl;heOnce(FR1);
  const tools=()=>{ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="wclr">מוחקים</button><button class="btn big go" id="wchk">בודקים ✓</button></div>`;$('#wclr').onclick=()=>{ctl.clear();$('#fb').innerHTML=''};$('#wchk').onclick=chk};
  function chk(){if(ctl.empty()){$('#fb').innerHTML='<div class="ex">קודם כותבים את האות עם האצבע בתוך המסגרת.</div>';return}
   const r=ctl.check();tries++;ctl.show();
-  if(r.ok){SFX.ok();confetti(60,$('#wpad'));mood(bn,'dance');o.star($('#wpad'));o.score(true,tries===1);AU.say('letter:'+c.toUpperCase());const msg=pick(CHEERS);praise(msg);
-   $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">כתבתם לבד את האות ${nm}! בירוק רואים את האות מעל מה שכתבתם.</div>`;go()}
+  if(r.ok){SFX.ok();confetti(60,$('#wpad'));mood(bn,'dance');o.star($('#wpad'));o.score(true,tries===1);const pr=cheer(0,['letter:'+c.toUpperCase()]);
+   $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">כתבתם לבד את האות ${nm}! בירוק רואים את האות מעל מה שכתבתם.</div>`;go()}
   else{SFX.bad();mood(bn,'sad');if(tries===1)o.score(false,true);
    $('#fb').innerHTML=`<div class="bad">כמעט!</div><div class="ex">${r.why}</div>`;
    ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="wag">עוד ניסיון</button><button class="btn big go" id="nx">${o.label}</button></div>`;
@@ -523,8 +546,8 @@ function gameBuild(sid){const d=stageData(PR(),sid),G=gameShell('בונים מש
   G.st.innerHTML=`${G.head('מסדרים את המילים למשפט: <b>'+x.he+'</b>')}<div class="qbig"><span class="emo lg">${x.e}</span></div><div class="line" dir="ltr">${toks.map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles" dir="ltr">${tiles.map((t,j)=>`<button class="tile" data-j="${j}">${esc(t.t)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
   G.st.onclick=e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;const t=tiles[+b.dataset.j],bn=G.bn();
    if(t.t===toks[pos]){b.disabled=true;b.classList.add('used');b.classList.remove('hint');const sl=G.st.querySelectorAll('.slot')[pos];sl.textContent=t.t;sl.classList.add('in');pos++;SFX.pop();
-    if(pos===toks.length){if(!miss)right++;r++;SFX.ok();confetti(60,sl);mood(bn,'happy');G.star(sl);AU.say(x.en);const msg=pick(CHEERS);praise(msg);
-     $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">${E(x.en)}<br>פירוש: <b>${x.he}</b></div>`;
+    if(pos===toks.length){if(!miss)right++;r++;SFX.ok();confetti(60,sl);mood(bn,'happy');G.star(sl);const pr=cheer(0,[x.en]);
+     $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${E(x.en)}<br>פירוש: <b>${x.he}</b></div>`;
      G.foot(bagItems({after:[x.en],html:x.en},d.known,false),r>=rounds.length?'סיימתי!':'הבא ←',round)}}
    else{miss++;SFX.bad();mood(bn,'sad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
     $('#fb').innerHTML=`<div class="ex">${buildHint(toks,pos)}${miss>=2?' המילה הנכונה מסומנת.':''}</div>`;
@@ -544,8 +567,8 @@ function gameTF(sid){const d=stageData(PR(),sid),G=gameShell('נכון או לא
   G.st.innerHTML=`${G.head(`${x.tag?`<small class="tag">${x.tag}</small>`:''}מתאים לתמונה?`)}<div class="qbig"><span class="emo xl">${x.e}</span><div class="sent">${E(x.en)}</div></div><div class="tfb"><button class="opt tf" data-v="1">✓ נכון</button><button class="opt tf" data-v="0">✗ לא נכון</button></div><div class="fb" id="fb"></div>`;
   G.st.onclick=e=>{const b=e.target.closest('.tf');if(!b||b.disabled)return;const ok=(b.dataset.v==='1')===x.yes,bn=G.bn();
    G.st.querySelectorAll('.tf').forEach(z=>{z.disabled=true;if((z.dataset.v==='1')===x.yes)z.classList.add('ok');else if(z===b)z.classList.add('no')});r++;
-   if(ok){right++;streakN++;SFX.ok();confetti(Math.min(40+streakN*10,100),b);mood(bn,streakN>=3?'dance':'happy');G.star(b);const msg=pick(CHEERS);praise(msg);
-    $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">${x.ex}</div>`}
+   if(ok){right++;streakN++;SFX.ok();confetti(Math.min(40+streakN*10,100),b);mood(bn,streakN>=3?'dance':'happy');G.star(b);const pr=cheer(streakN);
+    $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${x.ex}</div>`}
    else{streakN=0;SFX.bad();mood(bn,'sad');if(AU.has(x.fix))setTimeout(()=>AU.say(x.fix),500);
     $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div><div class="ex">${x.ex}</div>`}
    G.foot(x.gram?bagItems({after:x.bag,html:x.en},ALLW,false):[],r>=list.length?'סיימתי!':'הבא ←',round);$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}

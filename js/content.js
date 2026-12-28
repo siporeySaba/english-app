@@ -274,7 +274,21 @@ const UNITS=[];
 LESSONS.forEach((l,i)=>{UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,lesson:l});if((i+1)%5===0)UNITS.push({kind:'summary',id:'S'+(i+1)/5,n:(i+1)/5,lessons:LESSONS.slice(i-4,i+1)})});
 
 const PRAISE=['Great job!','Well done!','Excellent!','Super!','You did it!','Amazing!'];
+/* מילות עידוד: קודם באנגלית ואז אותו דבר בעברית, כדי שהילד יקלוט עוד מילים בדרך */
+const CHEER=[['Great job!','עבודה מצוינת!'],['Good job!','עבודה טובה!'],['Well done!','כל הכבוד!'],['Excellent!','מצוין!'],['Super!','סופר!'],['Amazing!','מדהים!'],
+ ['You did it!','הצלחתם!'],['Awesome!','אדיר!'],['Perfect!','מושלם!'],['Fantastic!','פנטסטי!'],['Wonderful!','נפלא!'],['Brilliant!','מבריק!'],['Nice!','יפה!'],
+ ['Very good!','טוב מאוד!'],["That's right!",'נכון!'],['Correct!','תשובה נכונה!'],['Good thinking!','חשבתם טוב!'],['You are smart!','אתם חכמים!'],
+ ['You are a star!','אתם כוכבים!'],['Keep going!','ממשיכים ככה!'],['I am proud of you!','אני גאה בכם!'],['Yes!','כן!']];
+/* תשובות נכונות ברצף. מעל 20: כל חמש תשובות */
+const STREAK={3:['Three in a row!','שלוש ברצף!'],5:['Five in a row!','חמש ברצף!'],10:['Ten in a row!','עשר ברצף!'],15:['Fifteen in a row!','חמש־עשרה ברצף!'],20:['Twenty in a row!','עשרים ברצף!'],more:['Unstoppable!','אי אפשר לעצור אתכם!']};
+const LESSON_END_HE='סיימתם את השיעור!';
+/* ההוראות ששושו מקריאה בעברית (בקול של Ava). רק הוראות קבועות, בלי אנגלית בתוכן */
+const HE_SAY=['מקשיבים ובוחרים את התמונה','איזו מילה מתאימה לתמונה?','קוראים את המילה ובוחרים תמונה','מחברים כל אות גדולה לאות הקטנה שלה','מחברים אות גדולה לאות קטנה',
+ 'מקשיבים: איזו אות שמעתם?','מה האות הקטנה של האות הגדולה?','איזו תמונה מתחילה באות הזאת?','באיזו מילה יש את האות הזאת?','מקשיבים למשפט ובוחרים תמונה',
+ 'מקשיבים: איזו מילה שמעתם?','מקשיבים: איזו תנועה יש במילה?','קוראים ובוחרים את התמונה','בוחרים את המילה החסרה','בוחרים את התשובה','איזה משפט נכון לתמונה?',
+ 'הופכים שני קלפים: תמונה והמילה שלה','בוחרים אות ומתרגלים לכתוב אותה','מתאים לתמונה?','מסדרים את המילים למשפט',
+ 'מתחילים בנקודה הירוקה, ועוברים עם האצבע על הנקודות.','מתחילים שוב בנקודה הירוקה','כותבים לבד עם האצבע, בין הקווים, כמו בדוגמה.'];
 const LESSON_END='You finished the lesson!';
 
-window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER};
+window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY};
 })();

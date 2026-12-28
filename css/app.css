@@ -461,3 +461,13 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .wg{font:700 30px var(--en);background:var(--paper);border:var(--line);border-radius:16px;box-shadow:var(--sh);padding:12px 0;color:var(--ink)}
 .wg.ok{background:#e3eedb;border-color:#a3bf9f}
 .wg.ok::after{content:' ✓';font-size:18px;color:#7f9e7e}
+
+/* עידוד דו־לשוני */
+.praise.bi{display:grid;justify-items:center;gap:2px;padding:8px 22px 6px;white-space:nowrap}
+.praise.bi b{font:700 40px/1.05 var(--en)}
+.praise.bi small{font:700 30px/1 var(--display);opacity:.85}
+.praise.bi.big b{font-size:46px}
+.good .gen{font-family:var(--en)}.good .ghe{opacity:.75;font-size:.85em}
+.psay{display:inline-grid;place-items:center;width:30px;height:30px;margin-inline-start:6px;vertical-align:middle;border-radius:50%;background:var(--paper);border:var(--line);box-shadow:var(--sh2);padding:0}
+.psay svg{width:16px;height:16px}
+.praise.bi{width:max-content;max-width:90vw;white-space:normal;text-align:center}.praise.bi b{font-size:clamp(28px,9vw,40px)}.praise.bi.big b{font-size:clamp(30px,10vw,46px)}
