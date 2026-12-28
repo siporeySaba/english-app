@@ -6,7 +6,8 @@ const $=s=>document.querySelector(s);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const E=x=>`<span dir="ltr" class="en">${esc(x)}</span>`;
-const GOAL_MIN=15;
+/* מטרה יומית בדקות: ההורה בוחר (ברירת המחדל 15) */
+const goal=p=>(p&&p.goal)||15;
 const app=$('#app');
 
 /* ---------- שמירה על המכשיר ---------- */
@@ -21,8 +22,39 @@ let BASE=null;
 function applyWords(p){const L=window.CONTENT.LESSONS;if(!BASE)BASE=new Map(L.map(l=>[l.id,[...l.words.new]]));
  const wx=p.wx||{},taken=new Set([...BASE.values(),...Object.values(wx)].flat());
  const q=window.CONTENT.EXTRA.filter(w=>!taken.has(w)&&AU.has(w));
- for(const l of L){const base=BASE.get(l.id),ex=wx[l.id]||(p.done['L'+l.id]?[]:q.splice(0,Math.max(0,perDay(p)-base.length)));l.words.new=[...base,...ex]}}
-const save=()=>store.set('ea-profiles',profiles);
+ for(const l of L){const base=BASE.get(l.id),ex=wx[l.id]||(p.done['L'+l.id]||UNITS.findIndex(u=>u.id==='L'+l.id)<(p.start||0)?[]:q.splice(0,Math.max(0,perDay(p)-base.length)));l.words.new=[...base,...ex]}}
+const save=()=>{const p=profiles.find(p=>p.id===curId);if(p)p.ts=Date.now();store.set('ea-profiles',profiles);queuePush()};
+
+/* ---------- חשבון הורה: סנכרון עם הענן (js/cloud.js) ----------
+   כל מכשיר שומר אצלו, ואחרי כל שינוי שולח לענן (עד פעם ב־10 שניות).
+   כשמתחברים או חוזרים לאפליקציה, מושכים מהענן וממזגים: לכל ילד הגרסה החדשה יותר,
+   ועוד כל השיעורים שהושלמו בשני המכשירים, כדי שלא תאבד התקדמות */
+let deleted=store.get('ea-deleted',[]),pushT=null,syncing=false;
+const CL=()=>window.cloud&&window.cloud.user?window.cloud:null;
+function queuePush(){if(!CL())return;clearTimeout(pushT);pushT=setTimeout(pushNow,10000)}
+function pushNow(){clearTimeout(pushT);pushT=null;const c=CL();if(c)c.push({profiles,deleted}).catch(e=>console.warn('push',e))}
+function mergeP(a,b){const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],r=JSON.parse(JSON.stringify(n));
+ if((n.resetAt||0)>(o.ts||0))return r;
+ r.done={...(o.done||{}),...(n.done||{})};r.wx={...(o.wx||{}),...(n.wx||{})};r.stars=Math.max(n.stars||0,o.stars||0);
+ r.time={...(o.time||{})};for(const k in n.time||{})r.time[k]=Math.max(n.time[k],r.time[k]||0);
+ r.miss={...(o.miss||{})};for(const k in n.miss||{})r.miss[k]=Math.max(n.miss[k],r.miss[k]||0);
+ r.known=[...new Set([...(o.known||[]),...(n.known||[])])];return r}
+async function syncNow(){const c=CL();if(!c||syncing)return;syncing=true;
+ try{const r=await c.pull()||{profiles:[],deleted:[]};const before=JSON.stringify(profiles);
+  deleted=[...new Set([...deleted,...(r.deleted||[])])];
+  const m=new Map();[...(r.profiles||[]),...profiles].forEach(p=>{if(deleted.includes(p.id))return;m.set(p.id,m.has(p.id)?mergeP(m.get(p.id),p):p)});
+  profiles=[...m.values()];store.set('ea-profiles',profiles);store.set('ea-deleted',deleted);
+  if(curId&&!profiles.some(p=>p.id===curId)){curId=null;store.set('ea-cur',null)}
+  await c.push({profiles,deleted});
+  if(JSON.stringify(profiles)!==before&&!document.body.classList.contains('inlesson')&&!document.querySelector('.modal')){if($('.hm2'))screenHome();else if($('.profs'))screenProfiles()}}
+ catch(e){console.warn('sync',e);if(/permission/i.test(e.message||''))toast('השמירה בענן עוד לא מוכנה (חסרים כללי הרשאה)')}
+ finally{syncing=false}}
+window.addEventListener('cloud',()=>{if(CL())syncNow();if($('.profs')&&!document.querySelector('.modal'))screenProfiles();if($('#acct'))parentPanel('acct')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pushT)pushNow()}else syncNow()});
+async function signIn(){const c=window.cloud;if(!c||!c.signIn)return toast('ההתחברות עוד נטענת. נסו שוב בעוד רגע.');
+ try{await c.signIn()}catch(e){toast('ההתחברות לא הצליחה. נסו שוב.')}}
+const acctLine=()=>{const c=window.cloud;if(!c||!c.ready||c.error||!c.signIn)return '';
+ return c.user?`<p class="acct">☁️ מחוברים כ־${esc(c.user.name||c.user.email)}. ההתקדמות נשמרת גם בענן.</p>`:`<button class="acct btnl" id="signin">📲 יש לכם כבר חשבון? התחברות של הורה</button>`};
 const today=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
 const DEV=/[?&]dev=1/.test(location.search);
 
@@ -30,23 +62,29 @@ const DEV=/[?&]dev=1/.test(location.search);
 /* כלל: יחידה חדשה (שיעור או סיכום) נפתחת כל יום, רק אם הקודמת הושלמה ביום קודם. בשבת לא נפתחת יחידה חדשה. */
 function status(p,i){const u=UNITS[i],d=p.done[u.id];if(d)return{s:'done',stars:d.stars};
  if(p.unlockAll||DEV)return{s:'open'};
- if(i===0)return{s:'open'};
+ /* ההורה יכול לקבוע שהילד מתחיל משיעור מאוחר יותר. השיעורים שלפניו פתוחים לחזרה */
+ const st0=p.start||0;if(i<=st0)return{s:'open'};
  const prev=p.done[UNITS[i-1].id];if(!prev)return{s:'locked',why:'קודם מסיימים את '+(UNITS[i-1].kind==='summary'?'הסיכום':'השיעור')+' הקודם.'};
  if(p.early===u.id)return{s:'open'};
- if(prev.date>=today())return{s:'wait',why:'השיעור הבא ייפתח מחר. מחר מחכה לכם שיעור חדש! 🌙'};
+ /* כמה שיעורים ביום: ההורה בוחר 1, 2 או 3 */
+ const nToday=Object.values(p.done).filter(d=>d.date===today()).length,daily=p.daily||1;
+ if(prev.date>=today()&&nToday>=daily)return{s:'wait',why:daily>1?`סיימתם ${daily} שיעורים היום! השיעור הבא ייפתח מחר. 🌙`:'השיעור הבא ייפתח מחר. מחר מחכה לכם שיעור חדש! 🌙'};
  if(new Date().getDay()===6)return{s:'wait',why:'בשבת נחים. השיעור הבא ייפתח ביום ראשון. 🕯️'};
  return{s:'open'}}
-const nextIdx=p=>UNITS.findIndex((u,i)=>status(p,i).s!=='done');
+const nextIdx=p=>UNITS.findIndex((u,i)=>i>=(p.start||0)&&status(p,i).s!=='done');
 const minutesToday=p=>Math.floor((p.time[today()]||0)/60);
 function streak(p){const days=new Set(Object.values(p.done).map(d=>d.date));Object.entries(p.time).forEach(([d,s])=>{if(s>=300)days.add(d)});let n=0;const d=new Date();if(!days.has(today(d)))d.setDate(d.getDate()-1);
  for(;;){if(days.has(today(d))){n++;d.setDate(d.getDate()-1)}else if(d.getDay()===6&&n){d.setDate(d.getDate()-1)}else break}return n}
 const learnedWords=p=>{const s=new Set();UNITS.forEach(u=>{if(u.kind==='lesson'&&p.done[u.id])[...u.lesson.words.new,...u.lesson.words.rev].forEach(w=>s.add(w))});return[...s]};
+/* מילים קשות: כל טעות במילה מוסיפה 1, תשובה נכונה (לא בחזרה מיד אחרי טעות) מורידה שליש. ההורה רואה אותן, והתרגול מתחיל בהן */
+function markWord(p,w,ok,again){if(!W[w])return;p.miss=p.miss||{};if(ok){if(again)return;if(p.miss[w]){p.miss[w]=Math.max(0,+(p.miss[w]-.34).toFixed(2));if(!p.miss[w])delete p.miss[w]}}else p.miss[w]=(p.miss[w]||0)+1}
+const hardWords=p=>Object.entries(p.miss||{}).filter(([w,n])=>n>=.5&&W[w]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
 const learnedLetters=p=>UNITS.filter(u=>u.kind==='lesson'&&p.done[u.id]&&u.lesson.letters).map(u=>u.lesson.letters).join('');
 
 /* ---------- זמן תרגול (נספר רק בזמן שיעור או תרגול, כשהמסך גלוי) ---------- */
 let ticking=false;
 setInterval(()=>{if(!ticking||document.hidden)return;const p=PR();if(!p)return;const k=today();p.time[k]=(p.time[k]||0)+5;save();const r=$('#ring');if(r)drawRing(r,p)},5000);
-function drawRing(el,p){const m=Math.min(GOAL_MIN,minutesToday(p)),f=m/GOAL_MIN;el.innerHTML=`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fffdf8" stroke="#e3d9c7" stroke-width="2"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="#f1eadc" stroke-width="6"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="${f>=1?'var(--leaf)':'var(--orange)'}" stroke-width="6" stroke-dasharray="${(91*f).toFixed(1)} 91" transform="rotate(-90 22 22)"/></svg><b>${m}</b>`;el.setAttribute('aria-label',`${m} מתוך ${GOAL_MIN} דקות היום`)}
+function drawRing(el,p){const m=Math.min(goal(p),minutesToday(p)),f=m/goal(p);el.innerHTML=`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fffdf8" stroke="#e3d9c7" stroke-width="2"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="#f1eadc" stroke-width="6"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="${f>=1?'var(--leaf)':'var(--orange)'}" stroke-width="6" stroke-dasharray="${(91*f).toFixed(1)} 91" transform="rotate(-90 22 22)"/></svg><b>${m}</b>`;el.setAttribute('aria-label',`${m} מתוך ${goal(p)} דקות היום`)}
 
 /* ---------- פרופילים ---------- */
 const HILLS='<svg class="hills" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52C90 18 190 20 280 40s90 18 120 8V110H0z" fill="#c9dac0"/><path d="M0 76C110 44 220 52 300 68s70 8 100 2V110H0z" fill="#a3bf9f"/><path d="M0 96C120 78 260 84 400 92V110H0z" fill="#e8dcc2"/></svg>';
@@ -55,8 +93,8 @@ const COLORS=Object.keys(FX.FUR);
 function screenProfiles(){ticking=false;AU.stop();onBack=PR()?screenHome:null;
  app.innerHTML=`<div class="screen home"><div class="hero">${BUN('dance','white')}<h1>אנגלית <span>עם שושו</span></h1><span class="pill">שיעור אחד בכל יום · 10 דקות</span><p>מתחילים מאפס: אותיות, צלילים, מילים, ואז קוראים ומדברים.</p></div>
  <h2 class="h2">מי לומד עכשיו?</h2><div class="profs">${profiles.map(p=>`<button class="prof" data-p="${p.id}"><span class="po">${BUN('',p.color,false)}</span><b>${esc(p.name)}</b></button>`).join('')}
- <button class="prof add" id="addP"><span class="po plus">+</span><b>ילד או ילדה חדשים</b></button></div>${HILLS}</div>`;
- app.onclick=e=>{const b=e.target.closest('[data-p]');if(b){curId=b.dataset.p;store.set('ea-cur',curId);SFX.pop();screenHome()}else if(e.target.closest('#addP'))newProfile()}}
+ <button class="prof add" id="addP"><span class="po plus">+</span><b>ילד או ילדה חדשים</b></button></div>${acctLine()}${HILLS}</div>`;
+ app.onclick=e=>{if(e.target.closest('#signin'))return signIn();const b=e.target.closest('[data-p]');if(b){curId=b.dataset.p;store.set('ea-cur',curId);SFX.pop();screenHome()}else if(e.target.closest('#addP'))newProfile()}}
 function newProfile(){onBack=screenProfiles;let col=COLORS[profiles.length%COLORS.length];
  app.innerHTML=`<div class="screen home newp"><button class="back" id="bk" aria-label="חזרה">→</button><h2 class="h2">פרופיל חדש</h2>
  <label class="fld">איך קוראים לך? (בעברית)<input id="nm" maxlength="14" autocomplete="off"></label>
@@ -92,6 +130,12 @@ function navClick(e){const p=PR();
  if(e.target.closest('#nvg')){const gs=gameStages(p);if(!gs.length){SFX.bad();toast('המשחקים נפתחים אחרי השיעור הראשון.')}else{SFX.pop();gBack=screenHome;gs.length===1?screenGames(gs[0].id):screenGamesHub(gs)}return true}
  return false}
 
+/* ---------- הודעה ומדבקה מההורה, ופרס שההורה הבטיח ---------- */
+function noteCard(p){const n=p.note;if(!n||n.seen)return '';
+ return `<section class="note"><span class="nst emo">${n.e}</span><div><small>הפתעה מההורים!</small><b>${esc(n.t||'אנחנו גאים בך!')}</b></div><button class="btn sm" id="noteok">תודה! 💛</button></section>`}
+function prizeCard(p){const z=p.prize;if(!z)return '';const got=Math.max(0,p.stars-z.from),f=Math.min(1,got/z.n),left=z.n-got;
+ return `<section class="prize${f>=1?' won':''}"><span class="emo">🎁</span><div><small>${f>=1?'הגעתם! ספרו להורים 🎉':`עוד ${left} כוכבים`}</small><b>${esc(z.t)}</b><span class="pbar"><i style="width:${Math.round(f*100)}%"></i></span></div></section>`}
+
 /* ---------- מסך הבית: מה לומדים היום, כמה כבר למדנו, ומה למדנו ---------- */
 function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');backTo=screenHome;onBack=null;
  const ni=nextIdx(p),u=UNITS[ni],st=u?status(p,ni):null,lw=learnedWords(p),nl=new Set(learnedLetters(p)).size,S=u?STAGES.find(s=>s.id===stageOf(u)):STAGES.filter(s=>UNITS.some(x=>stageOf(x)===s.id)).pop();
@@ -124,11 +168,12 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
   :`<section class="lcard"><h3>מה כבר למדנו</h3><p class="tp">עוד כלום, וזה בסדר! אחרי השיעור הראשון יופיעו כאן המילים והכללים שלמדתם.</p></section>`;
  app.innerHTML=`<div class="screen hm2">${topBar(p)}
   <div class="hhead">${BUN('happy',p.color)}<div><b>שלום ${esc(p.name)}!</b><p>${lw.length?'הנה מה שמחכה היום, ומה כבר למדנו.':'כל יום שיעור קצר של 10 דקות. רק נוגעים ומקשיבים.'}</p></div></div>
-  ${today}${stats}${prog}${learned}${navBar('home')}</div>`;
+  ${noteCard(p)}${prizeCard(p)}${today}${stats}${prog}${learned}${navBar('home')}</div>`;
  drawRing($('#ring'),p);sayBtns(app);
  app.onclick=e=>{if(navClick(e))return;
   const n=e.target.closest('[data-u]');if(n){SFX.pop();return runUnit(+n.dataset.u)}
   if(e.target.closest('#tpath')){SFX.pop();return screenPath()}
+  if(e.target.closest('#noteok')){p.note.seen=Date.now();save();SFX.win();cannons(2,50);return setTimeout(screenHome,700)}
   if(e.target.closest('#who'))return screenProfiles();
   if(e.target.closest('#parent'))return parentGate()}}
 /* כפתורי השמעה במסכים שמחוץ לשיעור */
@@ -180,23 +225,61 @@ addEventListener('popstate',()=>{
  if(onBack){const f=onBack;history.pushState({ea:1},'');f()}else history.back()});
 
 /* ---------- אזור ההורים ---------- */
+function acctBox(){const c=window.cloud;
+ if(!c||!c.ready)return '<div class="pd" id="acct"><b>חשבון הורה</b><small>נטען...</small></div>';
+ if(c.error||!c.signIn)return '<div class="pd" id="acct"><b>חשבון הורה</b><small>אין חיבור לאינטרנט כרגע. ההתקדמות נשמרת במכשיר.</small></div>';
+ return c.user?`<div class="pd" id="acct"><b>חשבון הורה</b><small>☁️ מחוברים כ־${esc(c.user.name)} (${esc(c.user.email)}). כל הילדים וההתקדמות נשמרים בענן. בטלפון אחר מתחברים עם אותו חשבון והכול מופיע.</small><button class="btn sm alt" id="signout">התנתקות</button></div>`
+ :`<div class="pd" id="acct"><b>חשבון הורה</b><small>מתחברים עם Google כדי לשמור את ההתקדמות בענן ולהמשיך מכל טלפון.</small><button class="btn sm" id="signin">התחברות עם Google</button></div>`}
 function parentGate(){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4),r=a*b;const opts=shuf([r,r+a,r-b,r+1]);
  modal(`<h3>אזור ההורים</h3><p>כמה זה ${a} × ${b}?</p><div class="gate">${opts.map(o=>`<button class="btn sm" data-g="${o}">${o}</button>`).join('')}</div>`,e=>{const g=e.target.closest('[data-g]');if(!g)return;if(+g.dataset.g===r)parentPanel();else closeModal()})}
-function parentPanel(){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
- const rows=UNITS.map((u,i)=>{const d=p.done[u.id];return `<tr><td>${u.kind==='summary'?'סיכום '+u.n:'שיעור '+u.n}</td><td>${d?`${d.date} ${'★'.repeat(d.stars)}`:status(p,i).s==='open'?'פתוח':'—'}</td></tr>`}).join('');
- modal(`<h3>אזור ההורים: ${esc(p.name)}</h3>
- <p class="small">היום: ${minutesToday(p)} דקות תרגול. ${learnedWords(p).length} מילים נלמדו.</p>
- ${nu?`<button class="btn sm" id="early">לפתוח עכשיו את ${nu.kind==='summary'?'סיכום שבוע '+nu.n:'שיעור '+nu.n}</button>`:''}
- <div class="pd"><b>מילים חדשות בכל שיעור</b><div class="seg">${PER_DAY.map(n=>`<button class="${perDay(p)===n?'on':''}" data-pd="${n}">${n}</button>`).join('')}</div><small>השינוי חל על שיעורים שעוד לא התחילו. מילים שכבר נלמדו נשארות.</small></div>
- <label class="sw"><input type="checkbox" id="all" ${p.unlockAll?'checked':''}> לפתוח את כל השיעורים (מצב בדיקה)</label>
- <table class="prog">${rows}</table>
- <div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
+const STICK=['🦄','🦁','🚀','🏆','🌈','🐶','⭐','🍦','🎈','🦋'],NOTES=['כל הכבוד! אנחנו גאים בך','איזה יופי של התמדה!','אתה אלוף!','את אלופה!','עוד קצת ומגיעים לפרס!','אוהבים אותך!'];
+function parentPanel(tab='report'){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
+ const T=[['report','📊 דוח'],['level','🎚️ רמה וקצב'],['cheer','💌 עידוד ופרס'],['acct','👤 חשבון']];
+ const seg=(id,vals,cur,fmt=x=>x)=>`<div class="seg">${vals.map(n=>`<button class="${cur===n?'on':''}" data-${id}="${n}">${fmt(n)}</button>`).join('')}</div>`;
+ let body='';
+ if(tab==='report'){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),g=goal(p);
+  const DN=['א','ב','ג','ד','ה','ו','ש'],wk=days.map(today),week=Object.values(p.done).filter(d=>wk.includes(d.date)).length;
+  const mins=days.map(d=>Math.floor((p.time[today(d)]||0)/60)),mx=Math.max(g,...mins);
+  const hw=hardWords(p).slice(0,12);
+  body=`<div class="kpis"><span><b>${minutesToday(p)}</b><small>דקות היום</small></span><span><b>${week}</b><small>שיעורים השבוע</small></span><span><b>${learnedWords(p).length}</b><small>מילים נלמדו</small></span><span><b>${streak(p)}</b><small>ימים ברצף</small></span></div>
+  <div class="pd"><b>דקות תרגול בשבוע האחרון</b><div class="bars">${mins.map((m,i)=>`<span class="${m>=g?'ok':''}"><i style="height:${Math.round(m/mx*100)}%"></i><small>${m}</small><em>${DN[days[i].getDay()]}</em></span>`).join('')}<hr style="bottom:${Math.round(g/mx*100)}%"></div><small>הקו: המטרה היומית, ${g} דקות.</small></div>
+  <div class="pd"><b>מילים שקשה לו או לה</b>${hw.length?`<div class="tws">${hw.map(w=>`<button class="tw" data-say="${esc(w)}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div><small>התרגול מתחיל במילים האלה. אפשר גם ללחוץ ולהקשיב יחד.</small>`:'<small>אין כרגע מילים קשות. יופי!</small>'}</div>`}
+ if(tab==='level'){const rows=UNITS.map((u,i)=>{const d=p.done[u.id];return `<tr><td>${u.kind==='summary'?'סיכום '+u.n:'שיעור '+u.n}</td><td>${d?`${d.date} ${'★'.repeat(d.stars)}`:status(p,i).s==='open'?'פתוח':'—'}</td></tr>`}).join('');
+  body=`<div class="pd"><b>מאיפה מתחילים</b><select id="start">${UNITS.map((u,i)=>`<option value="${i}" ${(p.start||0)===i?'selected':''}>${u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n} · שלב ${stageOf(u)}</option>`).join('')}</select><small>לילדים שכבר יודעים: אפשר לדלג קדימה. השיעורים שלפני נשארים פתוחים לחזרה.</small></div>
+  <div class="pd"><b>כמה שיעורים ביום</b>${seg('dl',[1,2,3],p.daily||1)}<small>שיעור חדש נפתח רק אחרי שמסיימים את הקודם.</small></div>
+  ${nu?`<button class="btn sm" id="early">לפתוח עכשיו את ${nu.kind==='summary'?'סיכום שבוע '+nu.n:'שיעור '+nu.n}</button>`:''}
+  <div class="pd"><b>מילים חדשות בכל שיעור</b>${seg('pd',PER_DAY,perDay(p))}<small>השינוי חל על שיעורים שעוד לא התחילו. מילים שכבר נלמדו נשארות.</small></div>
+  <div class="pd"><b>מטרה יומית (דקות)</b>${seg('gl',[10,15,20,30],goal(p))}</div>
+  <label class="sw"><input type="checkbox" id="all" ${p.unlockAll?'checked':''}> לפתוח את כל השיעורים (מצב בדיקה)</label>
+  <table class="prog">${rows}</table>`}
+ if(tab==='cheer'){const n=p.note,z=p.prize;
+  body=`<div class="pd"><b>לשלוח מדבקה והודעה</b><small>ההפתעה תופיע בפעם הבאה שייכנסו.</small><div class="stk">${STICK.map((e,i)=>`<button class="${i?'':'on'}" data-st="${e}"><span class="emo">${e}</span></button>`).join('')}</div>
+   <div class="chs">${NOTES.map(t=>`<button data-nt="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+   <input id="ntx" maxlength="60" placeholder="או לכתוב הודעה משלכם"><button class="btn sm" id="send">שליחה 💌</button>
+   ${n?`<small>ההודעה האחרונה: <span class="emo">${n.e}</span> ${esc(n.t)} · ${n.seen?'נקראה ✓':'עוד לא נקראה'}</small>`:''}</div>
+  <div class="pd"><b>פרס אמיתי</b>${z?`<small>${esc(z.t)} · ${Math.min(z.n,Math.max(0,p.stars-z.from))} מתוך ${z.n} כוכבים</small><button class="btn sm alt" id="przoff">${p.stars-z.from>=z.n?'הפרס ניתן ✓ (לסיים)':'לבטל את הפרס'}</button>`
+   :`<small>למשל: "גלידה", "יציאה לפארק". הילד רואה במסך הבית כמה כוכבים נשארו.</small><input id="prz" maxlength="40" placeholder="מה הפרס?">${seg('pn',[50,100,200,300],100,x=>x+' ⭐')}<button class="btn sm" id="przset">לקבוע פרס 🎁</button>`}</div>`}
+ if(tab==='acct')body=`${acctBox()}<div class="pd"><b>הפרופיל של ${esc(p.name)}</b><div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button></div></div>`;
+ modal(`<h3>אזור ההורים: ${esc(p.name)}</h3><div class="ptabs">${T.map(([k,t])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>${body}
+ <div class="row"><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
+  const tb=e.target.closest('[data-tab]');if(tb)return parentPanel(tb.dataset.tab);
   if(e.target.closest('#early')){p.early=nu.id;save();closeModal();backTo();toast('נפתח!')}
-  const pd=e.target.closest('[data-pd]');if(pd){p.perDay=+pd.dataset.pd;save();applyWords(p);backTo();parentPanel();toast(`${p.perDay} מילים חדשות בכל שיעור`)}
-  if(e.target.id==='all'){p.unlockAll=e.target.checked;save();backTo();parentPanel()}
-  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null,wx:{}});save();backTo()},onStay:parentPanel});
-  if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);save();screenProfiles()},onStay:parentPanel});
-  if(e.target.closest('#cls'))closeModal()})}
+  const pd=e.target.closest('[data-pd]');if(pd){p.perDay=+pd.dataset.pd;save();applyWords(p);backTo();parentPanel(tab);toast(`${p.perDay} מילים חדשות בכל שיעור`)}
+  const dl=e.target.closest('[data-dl]');if(dl){p.daily=+dl.dataset.dl;save();backTo();parentPanel(tab);toast(p.daily===1?'שיעור אחד ביום':`${p.daily} שיעורים ביום`)}
+  const gl=e.target.closest('[data-gl]');if(gl){p.goal=+gl.dataset.gl;save();backTo();parentPanel(tab)}
+  const sk=e.target.closest('[data-st]');if(sk){$('.mbox').querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===sk));SFX.pop()}
+  const nt=e.target.closest('[data-nt]');if(nt){$('#ntx').value=nt.dataset.nt;SFX.pop()}
+  const pn=e.target.closest('[data-pn]');if(pn)$('.mbox').querySelectorAll('[data-pn]').forEach(x=>x.classList.toggle('on',x===pn));
+  if(e.target.closest('#send')){const t=$('#ntx').value.trim()||'אנחנו גאים בך!',st=$('.mbox [data-st].on');p.note={e:st?st.dataset.st:'⭐',t:t.slice(0,60),at:Date.now(),seen:0};save();SFX.win();toast('ההודעה נשלחה 💌');parentPanel(tab)}
+  if(e.target.closest('#przset')){const t=$('#prz').value.trim();if(!t){$('#prz').focus();return}const on=$('.mbox [data-pn].on');p.prize={t:t.slice(0,40),n:on?+on.dataset.pn:100,from:p.stars};save();backTo();parentPanel(tab);toast('הפרס נקבע 🎁')}
+  if(e.target.closest('#przoff')){delete p.prize;save();backTo();parentPanel(tab)}
+  if(e.target.closest('#signin'))return signIn();
+  if(e.target.closest('#signout')){window.cloud.signOut();return}
+  if(e.target.id==='all'){p.unlockAll=e.target.checked;save();backTo();parentPanel(tab)}
+  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null,wx:{},miss:{},start:0,resetAt:Date.now()});delete p.prize;save();backTo()},onStay:()=>parentPanel('acct')});
+  if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);deleted.push(p.id);store.set('ea-deleted',deleted);save();screenProfiles()},onStay:()=>parentPanel('acct')});
+  if(e.target.closest('#cls'))closeModal()});
+ const se=$('#start');if(se)se.onchange=()=>{p.start=+se.value;p.early=null;save();backTo();parentPanel('level');toast('נקודת ההתחלה עודכנה')}}
 function modal(html,on){closeModal();const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal();else on(e)};document.body.appendChild(d)}
 function closeModal(){document.querySelector('.modal')?.remove()}
 /* חלון אישור בעיצוב של האפליקציה (במקום החלון של הדפדפן) */
@@ -334,7 +417,9 @@ function summarySteps(u,p){const S=[],ls=u.lessons;const words=[...new Set(ls.fl
  return S}
 
 function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
- S.push(...spread(shuf(ws).slice(0,10).map((w,i)=>[wordQ.hear,wordQ.pic,wordQ.read][i%3](w,ws.length>3?ws:Object.keys(W)))));
+ /* קודם המילים הקשות (עד 4), ואחר כך מילים אחרות שלמדנו */
+ const hw=hardWords(p).slice(0,4),pick=[...hw,...shuf(ws.filter(w=>!hw.includes(w)))].slice(0,10);
+ S.push(...spread(pick.map((w,i)=>[wordQ.hear,wordQ.pic,wordQ.read][i%3](w,ws.length>3?[...new Set([...ws,...hw])]:Object.keys(W)))));
  if(lets.length){const ls=shuf([...lets]);S.push({kind:'write',mode:'trace',c:ls[0].toLowerCase()},{kind:'write',mode:'free',c:ls[1%ls.length]},{kind:'write',mode:'free',c:ls[2%ls.length].toLowerCase()})}
  if(lets.length>=4)S.push({kind:'match',prompt:'מחברים אות גדולה לאות קטנה',pairs:shuf([...lets]).slice(0,5).map(c=>[c,c.toLowerCase()])});
  return S}
@@ -384,6 +469,7 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
   $('#op').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ch=s.opts[+b.dataset.i].v,ok=ch===s.a;
    st.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const v=s.opts[+x.dataset.i].v;if(v===s.a)x.classList.add('ok');else if(x===b)x.classList.add('no')});
    const first=!s.retry;if(first){total++;if(s.check)chkN++}
+   markWord(p,s.a,ok,s.retry);if(!ok)save();
    if(ok){if(first){right++;if(s.check)chkR++}streakN++;SFX.ok();confetti(Math.min(50+streakN*10,120),b);b.classList.add('boom');mood(bn,streakN>=3?'dance':'happy');star(b);
     /* בתשובה נכונה לא חוזרים על המילה: רק עידוד, באנגלית ואז בעברית */
     const pr=cheer(streakN);
@@ -429,7 +515,7 @@ function finishUnit(i,r){const p=PR(),u=UNITS[i],st=stars3(r),was=p.done[u.id];
 function finishPractice(r){celebrate('כל הכבוד על התרגול!',stars3(r),r,'')}
 function celebrate(t,st,r,more){const p=PR();onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
  app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
- <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}+${r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${GOAL_MIN} דקות.</p>
+ <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}+${r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${goal(p)} דקות.</p>
  <div class="row"><button class="btn big" id="home">הביתה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
  SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>{const pr=nextCheer();AU.seq([C.LESSON_END,'he:'+C.LESSON_END_HE,pr[0],'he:'+pr[1]],400)},600);
  $('#home').onclick=screenHome;const pr=$('#prac');if(pr)pr.onclick=runPractice}
@@ -468,7 +554,7 @@ function gameShell(title,sid){const p=PR();onBack=()=>{const q=document.getEleme
 const wItem=w=>({k:w,en:w,he:W[w].he,e:W[w].e});
 function gameWin(t,st,line,earned,sid,again){const p=PR();onBack=()=>screenGames(sid);ticking=false;document.body.classList.remove('inlesson');
  app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
- <p class="big">${line} · <span class="plus">${STAR}+${earned}</span></p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${GOAL_MIN} דקות.</p>
+ <p class="big">${line} · <span class="plus">${STAR}+${earned}</span></p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${goal(p)} דקות.</p>
  <div class="row"><button class="btn big" id="again">עוד סיבוב</button><button class="btn big alt" id="gback">למשחקים</button></div></div>`;
  SFX.win();cannons(st+1,60);setTimeout(()=>{const pr=nextCheer();AU.seq([pr[0],'he:'+pr[1]],400)},600);
  $('#again').onclick=again;$('#gback').onclick=()=>screenGames(sid)}

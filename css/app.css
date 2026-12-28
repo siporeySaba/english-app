@@ -478,3 +478,37 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;padding:8px 0;border-radius:12px;border:var(--line);background:var(--paper);font:700 20px var(--display)}
 .seg button.on{background:var(--ink);color:var(--paper)}
+
+/* חשבון הורה */
+.acct{position:relative;z-index:2;display:block;margin:14px auto 0;text-align:center;font:600 15px var(--body,inherit);opacity:.85}
+.btnl{background:none;border:0;text-decoration:underline;color:inherit;padding:6px}
+/* אזור ההורים: לשוניות, דוח, עידוד ופרס */
+.ptabs{display:flex;gap:4px;margin:4px 0 10px;overflow-x:auto}
+.ptabs button{flex:1;white-space:nowrap;padding:6px 8px;border-radius:10px;border:var(--line);background:var(--paper);font:700 14px var(--body)}
+.ptabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.kpis span{display:grid;justify-items:center;background:var(--sand);border-radius:12px;padding:6px 2px}
+.kpis b{font:700 30px/1 var(--display)}.kpis small{font-size:12px;text-align:center;line-height:1.1}
+.bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:110px;align-items:end;padding-bottom:30px;margin-top:4px}
+.bars span{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bars i{display:block;width:70%;min-height:3px;background:var(--orange);border-radius:6px 6px 2px 2px}
+.bars span.ok i{background:var(--leaf)}
+.bars small{position:absolute;bottom:-18px;font-size:12px}.bars em{position:absolute;bottom:-32px;font-style:normal;font-size:12px;opacity:.7}
+.bars hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:2px dashed var(--red);transform:translateY(-30px)}
+.pd .tws{display:flex;flex-wrap:wrap;gap:6px}
+.pd select,.pd input{width:100%;font:600 16px var(--body);padding:8px 10px;border:var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.stk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stk button{aspect-ratio:1;border-radius:12px;border:var(--line);background:var(--paper);font-size:26px;display:grid;place-items:center;padding:0}
+.stk button.on{border-color:var(--ink);background:var(--sun)}
+.chs{display:flex;flex-wrap:wrap;gap:5px}
+.chs button{border:var(--line);border-radius:999px;background:var(--paper);padding:4px 10px;font:600 14px var(--body)}
+.seg button[data-pn]{font-size:16px}
+/* מסך הבית: הפתעה מההורים ופרס */
+.note,.prize{display:flex;align-items:center;gap:12px;background:var(--paper);border:var(--line);box-shadow:var(--sh);border-radius:var(--r);padding:12px 14px;margin:10px 0}
+.note{background:#fff4d6;border-color:var(--sun);animation:pop .5s}
+.note .nst{font-size:46px;line-height:1}.note div,.prize div{flex:1;display:grid;gap:2px}
+.note small,.prize small{font-size:14px;opacity:.75}.note b{font:700 26px/1.1 var(--display)}
+.prize .emo{font-size:36px}.prize b{font:700 24px/1.1 var(--display)}
+.prize .pbar{display:block;height:10px;background:var(--sand);border-radius:99px;overflow:hidden}.prize .pbar i{display:block;height:100%;background:var(--leaf)}
+.prize.won{background:#eaf4e4;border-color:var(--leaf)}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.04)}100%{transform:none;opacity:1}}

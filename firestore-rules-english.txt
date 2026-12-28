@@ -1,0 +1,13 @@
+// להדביק במסוף של Firebase (פרויקט beit-lomed) > Firestore Database > Rules,
+// בתוך  match /databases/{database}/documents { ... }  ממש לפני הבלוק האחרון "כל השאר סגור".
+// ואז ללחוץ Publish.
+
+    // אנגלית עם שושו: ההתקדמות של כל הילדים של הורה אחד. רק בעל החשבון קורא וכותב.
+    match /englishApp/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      allow read, delete: if mine();
+      allow create, update: if mine()
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000;
+    }
