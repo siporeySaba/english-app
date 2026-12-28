@@ -512,3 +512,5 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .prize .pbar{display:block;height:10px;background:var(--sand);border-radius:99px;overflow:hidden}.prize .pbar i{display:block;height:100%;background:var(--leaf)}
 .prize.won{background:#eaf4e4;border-color:var(--leaf)}
 @keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+/* תמונות 3D במקום אמוג'י (js/pics.js) */
+.emo img.pic{display:inline-block;width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.22em;pointer-events:none;-webkit-user-drag:none}
