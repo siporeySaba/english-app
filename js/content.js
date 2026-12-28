@@ -136,7 +136,44 @@ king|מלך|🤴
 ring|טבעת|💍
 song|שיר|🎶
 morning|בוקר|🌅
-spring|אביב|🌷`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
+spring|אביב|🌷
+rain|גשם|🌧️
+train|רכבת|🚆
+tail|זנב|🦊
+paint|צבע|🎨
+snail|חילזון|🐌
+mail|דואר|📬
+dish|צלחת|🍽️
+brush|מברשת|🪥
+dress|שמלה|👗
+day|יום|☀️
+say|להגיד|🗣️
+gray|אפור|🩶
+way|דרך|🛣️
+man|איש|👨
+woman|אישה|👩
+child|ילד|🧒
+boat|סירה|⛵
+coat|מעיל|🧥
+road|כביש|🛤️
+soap|סבון|🧼
+toast|טוסט|🍞
+doll|בובה|🪆
+gift|מתנה|🎁
+robot|רובוט|🤖
+cloud|ענן|☁️
+round|עגול|⭕
+chair|כיסא|🪑
+window|חלון|🪟
+sofa|ספה|🛋️
+night|לילה|🌃
+light|אור|💡
+right|ימינה|👉
+high|גבוה|⬆️
+flight|טיסה|✈️
+pencil|עיפרון|✏️
+ruler|סרגל|📏
+notebook|מחברת|📓`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
 
 /* ---------- אותיות: שם האות (איך מבטאים אותה לבד) ומילה לדוגמה ---------- */
 const LETTER_SAY={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'ef',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zee'};
@@ -150,8 +187,8 @@ const STAGES=[
  {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'. ועוד כללים: רבים, '+L('am / is / are')+', שלילה ושאלה.',ic:'✨',col:'#22c7a0',topics:['כללי קריאה: '+L('cake, see, moon, car'),'רבים עם '+L('s'),L('We are / They are'),L('am / is / are'),L('is not'),L('Is it …?')],about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
  {id:4,name:'פעולות: מה עושים',en:'Actions',learn:'פעלים ראשונים, '+L('I can, I like')+', הוראות, ומילות הקישור '+L('and, but')+'. וצירופי אותיות: '+L('sh, ch, th, ck, ng')+'.',ic:'🏃',col:'#2f7bff',about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
   topics:['פעלים ראשונים',L("I can / I can't"),L('I like'),'הוראות: '+L('sit, stand, open')]},
- {id:5,name:'רבים, יש ואין',en:'Plurals & more',learn:'כל הכללים של רבים, ואיך אומרים "יש לי" ו"יש שם".',ic:'🧺',col:'#e0457b',soon:true,about:'כל הכללים של רבים, ואיך אומרים שיש למישהו משהו ושיש משהו במקום.',
-  topics:['רבים עם '+L('s')+' ועם '+L('es'),'רבים מיוחדים: '+L('fish, sheep, men'),L('have / has'),L('there is / there are')]},
+ {id:5,name:'רבים, יש ואין',en:'Plurals & more',learn:'רבים עם '+L('es')+' ורבים מיוחדים, '+L('have / has, there is / there are')+', והשאלה '+L('Do you have …?')+'. ועוד צירופי תנועות: '+L('ai, ay, oa, ou, igh')+'.',ic:'🧺',col:'#e0457b',about:'כל הכללים של רבים, ואיך אומרים שיש למישהו משהו ושיש משהו במקום.',
+  topics:['רבים עם '+L('s')+' ועם '+L('es'),'רבים מיוחדים: '+L('fish, sheep, men'),L('have / has'),L('there is / there are'),L('Do you have …?')]},
  {id:6,name:'זמנים: הווה ועבר',en:'Tenses',learn:'מה קורה תמיד, מה קורה עכשיו, ומה קרה אתמול.',ic:'⏰',col:'#8a5a2b',soon:true,about:'מה קורה תמיד, מה קורה עכשיו, ומה קרה אתמול.',
   topics:['הווה פשוט: '+L('I eat / he eats'),'הווה מתמשך: '+L('I am eating'),'עבר: '+L('was / were'),'עבר עם '+L('-ed')]}
 ];
@@ -495,6 +532,105 @@ Object.assign(SENT_HE,{'I can run.':'אני יודע לרוץ.',"A dog can't fly
  'Can you run?':'אתה יודע לרוץ?','Can you sing?':'אתה יודע לשיר?','Can you dance?':'את יודעת לרקוד?','Can you sing? Yes, I can.':'אתה יודע לשיר? כן.','The duck can swim.':'הברווז יודע לשחות.','I like to play.':'אני אוהב לשחק.',
  'I can run but I can\'t fly.':'אני יודע לרוץ אבל לא לעוף.','A fish can swim but it can\'t walk.':'דג יודע לשחות אבל לא ללכת.','I like milk and cookies.':'אני אוהב חלב ועוגיות.','I like cats but I don\'t like snakes.':'אני אוהב חתולים אבל לא נחשים.','The king and the queen.':'המלך והמלכה.',
  'The king can sing.':'המלך יודע לשיר.','I can walk and run.':'אני יודע ללכת ולרוץ.','I can draw but I can\'t fly.':'אני יודע לצייר אבל לא לעוף.'});
+
+/* ---------- שלב 5: רבים, יש ואין. צירוף תנועות אחד, כלל אחד ו־3 מילים בכל שיעור ---------- */
+const S5=[
+{id:21,stage:5,pat:'ai',hl:'ai',title:'הצירוף '+L('ai')+' כמו ב־'+L('rain'),
+ vintro:['כש־'+L('a')+' ו־'+L('i')+' באות יחד, '+L('<b>ai</b>')+', הן נשמעות כמו <b>אֵיי</b>, כמו השם של האות '+L('A')+'.','תקשיבו: '+L('rain, train, tail, snail')+'.','השוו: '+L('r<b>a</b>n')+' מול '+L('r<b>ai</b>n')+'.'],
+ pex:L('<b>ai</b>')+' נשמעות יחד <b>אֵיי</b>.',
+ vwords:['rain','train','tail','paint','snail','mail'],
+ vpairs:[['rain','ran','run'],['tail','tell','tall'],['paint','pant','pen'],['train','tree','try']],
+ words:{new:['dish','brush','dress'],rev:['box','bus']},
+ gram:{id:'es',title:L('box → boxes'),he:'רבים עם '+L('es'),
+  explain:['כבר למדנו: ברבים מוסיפים '+L('s')+'. '+L('cat → cat<b>s</b>')+'.','אבל כשהמילה נגמרת ב־'+L('s, x, sh, ch')+', מוסיפים '+L('<b>es</b>')+', כי ככה קל יותר להגיד אותה.',[L('box → box<b>es</b>'),L('bus → bus<b>es</b>'),L('dish → dish<b>es</b>'),L('watch → watch<b>es</b>')].join(', ')+'.'],
+  ex:[['One box, two boxes.','קופסה אחת, שתי קופסאות.','📦'],['One bus, two buses.','אוטובוס אחד, שני אוטובוסים.','🚌'],['One dish, two dishes.','צלחת אחת, שתי צלחות.','🍽️']],
+  p:[{s:'I see two ___.',e:'📦📦',o:['boxes','boxs','box'],x:L('box')+' נגמרת ב־'+L('x')+', ולכן מוסיפים '+L('es')+': '+L('box<b>es</b>')+'.'},
+     {s:'I see three ___.',e:'🚌🚌🚌',o:['buses','buss','bus'],x:L('bus')+' נגמרת ב־'+L('s')+', ולכן '+L('bus<b>es</b>')+'.'},
+     {s:'I see two ___.',e:'🐱🐱',o:['cats','cates','cat'],x:L('cat')+' נגמרת ב־'+L('t')+'. מספיק '+L('s')+': '+L('cat<b>s</b>')+'.'},
+     {s:'I see two ___.',e:'🦊🦊',o:['foxes','foxs','fox'],x:L('fox')+' נגמרת ב־'+L('x')+', ולכן '+L('fox<b>es</b>')+'.'}],
+  c:[{s:'I see two ___.',e:'🍽️🍽️',o:['dishes','dishs','dish'],x:L('dish')+' נגמרת ב־'+L('sh')+', ולכן '+L('dish<b>es</b>')+'.'},
+     {s:'I see two ___.',e:'👗👗',o:['dresses','dresss','dress'],x:L('dress')+' נגמרת ב־'+L('s')+', ולכן '+L('dress<b>es</b>')+'.'},
+     {s:'I see three ___.',e:'🐶🐶🐶',o:['dogs','doges','dog'],x:L('dog')+' נגמרת ב־'+L('g')+'. מספיק '+L('s')+': '+L('dog<b>s</b>')+'.'}]},
+ read:[{s:'I see two foxes.',e:'🦊',o:['🚌','🍽️']},{s:'I see three buses.',e:'🚌',o:['📦','🦊']},{s:'I like my dress.',e:'👗',o:['🍽️','🪥']}]},
+{id:22,stage:5,pat:'ay',hl:'ay',title:'הצירוף '+L('ay')+' כמו ב־'+L('day'),
+ vintro:[L('<b>ay</b>')+' נשמעות כמו '+L('ai')+': <b>אֵיי</b>.','ההבדל: '+L('ai')+' באה באמצע המילה ('+L('r<b>ai</b>n')+'), ו־'+L('ay')+' באה בסוף ('+L('d<b>ay</b>')+').','תקשיבו: '+L('day, play, say, gray')+'.'],
+ pex:L('<b>ay</b>')+' בסוף המילה נשמעת <b>אֵיי</b>.',
+ vwords:['day','play','say','gray','way'],
+ vpairs:[['day','dad','do'],['say','sea','saw'],['gray','green','grow'],['play','plan','plate']],
+ words:{new:['man','woman','child'],rev:['fish','sheep']},
+ gram:{id:'irr',title:L('man → men'),he:'רבים מיוחדים',
+  explain:['יש מילים שלא מקבלות '+L('s')+' ברבים. הן משתנות בעצמן.',[L('man → <b>men</b>'),L('woman → <b>women</b>'),L('child → <b>children</b>'),L('foot → <b>feet</b>'),L('tooth → <b>teeth</b>'),L('mouse → <b>mice</b>')].join(', ')+'.','ויש מילים שנשארות אותו דבר: '+L('one fish, two <b>fish</b>')+'. '+L('one sheep, two <b>sheep</b>')+'.'],
+  ex:[['One man, two men.','איש אחד, שני אנשים.','👨'],['One child, two children.','ילד אחד, שני ילדים.','🧒'],['One fish, two fish.','דג אחד, שני דגים.','🐟']],
+  p:[{s:'I see two ___.',e:'👨👨',o:['men','mans','man'],x:L('man')+' ברבים: '+L('<b>men</b>')+'. לא מוסיפים '+L('s')+'.'},
+     {s:'I see three ___.',e:'🧒🧒🧒',o:['children','childs','child'],x:L('child')+' ברבים: '+L('<b>children</b>')+'.'},
+     {s:'I see two ___.',e:'🐟🐟',o:['fish','fishes','fishs'],x:L('fish')+' נשאר '+L('<b>fish</b>')+' גם ברבים.'},
+     {s:'I see two ___.',e:'🐭🐭',o:['mice','mouses','mouse'],x:L('mouse')+' ברבים: '+L('<b>mice</b>')+'.'}],
+  c:[{s:'I see two ___.',e:'👩👩',o:['women','womans','woman'],x:L('woman')+' ברבים: '+L('<b>women</b>')+'.'},
+     {s:'I see three ___.',e:'🐑🐑🐑',o:['sheep','sheeps','sheepes'],x:L('sheep')+' נשאר '+L('<b>sheep</b>')+' גם ברבים.'},
+     {s:'Brush your ___.',e:'🦷',o:['teeth','tooths','tooth'],x:L('tooth')+' = שן. ברבים: '+L('<b>teeth</b>')+'.'}]},
+ read:[{s:'I see two men.',e:'👨',o:['🐭','🐑']},{s:'I see three sheep.',e:'🐑',o:['🐟','🧒']},{s:'The children can play.',e:'🧒',o:['🐭','👨']}]},
+{id:23,stage:5,pat:'oa',hl:'oa',title:'הצירוף '+L('oa')+' כמו ב־'+L('boat'),
+ vintro:['כש־'+L('o')+' ו־'+L('a')+' באות יחד, '+L('<b>oa</b>')+', שומעים רק <b>אוֹ</b> ארוכה, כמו השם של האות '+L('O')+'. ה־'+L('a')+' שקטה.','תקשיבו: '+L('boat, goat, coat, soap')+'.','השוו: '+L('c<b>o</b>t')+' מול '+L('c<b>oa</b>t')+'.'],
+ pex:L('<b>oa</b>')+' נשמעות <b>אוֹ</b> ארוכה.',
+ vwords:['boat','goat','coat','road','soap','toast'],
+ vpairs:[['boat','but','bit'],['coat','cat','cut'],['road','red','rid'],['soap','soup','sip']],
+ words:{new:['doll','gift','robot'],rev:['cat','dog']},
+ gram:{id:'have',title:L('I have / she has'),he:'יש לי / יש לה',
+  explain:[L('<b>have</b>')+' = יש ל־. '+L('I have a dog.')+' = יש לי כלב.','עם '+L('I, you, we, they')+' אומרים '+L('<b>have</b>')+'.','עם '+L('he, she, it')+' אומרים '+L('<b>has</b>')+': '+L('She has a doll.')+' = יש לה בובה.'],
+  ex:[['I have a dog.','יש לי כלב.','🐶'],['She has a doll.','יש לה בובה.','🪆'],['He has a robot.','יש לו רובוט.','🤖']],
+  p:[{s:'I ___ a dog.',e:'🐶',o:['have','has','is'],x:'עם '+L('I')+' אומרים '+L('<b>have</b>')+'.'},
+     {s:'She ___ a doll.',e:'👧🪆',o:['has','have','is'],x:'עם '+L('she')+' אומרים '+L('<b>has</b>')+'.'},
+     {s:'He ___ a robot.',e:'👦🤖',o:['has','have','are'],x:'עם '+L('he')+' אומרים '+L('<b>has</b>')+'.'},
+     {s:'We ___ a gift.',e:'🎁',o:['have','has','is'],x:'עם '+L('we')+' אומרים '+L('<b>have</b>')+'.'}],
+  c:[{s:'They ___ a cat.',e:'🐱',o:['have','has','is'],x:'עם '+L('they')+' אומרים '+L('<b>have</b>')+'.'},
+     {s:'Dad ___ a boat.',e:'👨⛵',o:['has','have','are'],x:L('Dad')+' = '+L('he')+', ולכן '+L('<b>has</b>')+'.'},
+     {s:'I have a ___.',e:'🧥',o:['coat','boat','goat'],x:'בתמונה מעיל: '+L('<b>coat</b>')+'.'}]},
+ read:[{s:'I have a doll.',e:'🪆',o:['🤖','🎁']},{s:'He has a boat.',e:'⛵',o:['🧥','🐐']},{s:'She has a gift.',e:'🎁',o:['🪆','🧼']}]},
+{id:24,stage:5,pat:'ou',hl:'ou',title:'הצירוף '+L('ou')+' כמו ב־'+L('house'),
+ vintro:['כש־'+L('o')+' ו־'+L('u')+' באות יחד, '+L('<b>ou</b>')+', הן נשמעות כמו <b>אָאוּ</b>, כמו כשמשהו כואב: אאוּ!','תקשיבו: '+L('house, mouse, cloud, mouth')+'.','גם '+L('round')+' נשמעת ככה.'],
+ pex:L('<b>ou</b>')+' נשמעות יחד <b>אָאוּ</b>.',
+ vwords:['house','mouse','cloud','mouth','round'],
+ vpairs:[['house','horse','hose'],['cloud','clock','cold'],['mouse','moose','miss'],['round','ring','rain']],
+ words:{new:['chair','window','sofa'],rev:['door','bed']},
+ gram:{id:'there',title:L('There is / There are'),he:'יש (במקום)',
+  explain:['כדי להגיד שיש משהו במקום, אומרים '+L('<b>There is</b>')+' או '+L('<b>There are</b>')+'.',L('<b>There is</b>')+' על דבר אחד: '+L('There is a cat.')+' = יש חתול.',L('<b>There are</b>')+' על שניים ויותר: '+L('There are two dogs.')+' = יש שני כלבים.'],
+  ex:[['There is a cat.','יש חתול.','🐱'],['There are two dogs.','יש שני כלבים.','🐶'],['There is a sofa in the house.','יש ספה בבית.','🛋️']],
+  p:[{s:'There ___ a cat.',e:'🐱',o:['is','are','am'],x:'חתול אחד: '+L('There <b>is</b>')+'.'},
+     {s:'There ___ two dogs.',e:'🐶🐶',o:['are','is','am'],x:'שני כלבים, יותר מאחד: '+L('There <b>are</b>')+'.'},
+     {s:'There is a ___ in the sky.',e:'☁️',o:['cloud','mouse','house'],x:'בשמיים יש ענן: '+L('<b>cloud</b>')+'.'},
+     {s:'There are three ___.',e:'🪑🪑🪑',o:['chairs','chair','chaires'],x:'שלושה, ולכן ברבים: '+L('chair<b>s</b>')+'.'}],
+  c:[{s:'There ___ a mouse in the house.',e:'🐭🏠',o:['is','are'],x:'עכבר אחד: '+L('There <b>is</b>')+'.'},
+     {s:'There ___ two windows.',e:'🪟🪟',o:['are','is'],x:'שני חלונות: '+L('There <b>are</b>')+'.'},
+     {s:'There is a ___.',e:'🛋️',o:['sofa','chair','window'],x:'בתמונה ספה: '+L('<b>sofa</b>')+'.'}]},
+ read:[{s:'There is a mouse.',e:'🐭',o:['🏠','☁️']},{s:'There are two chairs.',e:'🪑',o:['🪟','🛋️']},{s:'There is a cloud.',e:'☁️',o:['🐭','🪑']}]},
+{id:25,stage:5,pat:'igh',hl:'igh',title:'הצירוף '+L('igh')+' כמו ב־'+L('night'),
+ vintro:[L('<b>igh</b>')+' נשמעות כמו <b>אַיי</b>, כמו השם של האות '+L('I')+'. ה־'+L('g')+' וה־'+L('h')+' שקטות.','תקשיבו: '+L('night, light, right, high')+'.','השוו: '+L('n<b>i</b>t')+' מול '+L('n<b>igh</b>t')+'.'],
+ pex:L('<b>igh</b>')+' נשמעות <b>אַיי</b>, ו־'+L('gh')+' שקטות.',
+ vwords:['night','light','right','high','flight'],
+ vpairs:[['night','net','not'],['light','let','lot'],['right','rat','rot'],['high','hug','hat']],
+ words:{new:['pencil','ruler','notebook'],rev:['book','pen']},
+ gram:{id:'doq',title:L('Do you have …?'),he:'יש לך …?',
+  explain:['כדי לשאול אם יש למישהו משהו, מתחילים ב־'+L('<b>Do</b>')+': '+L('<b>Do</b> you have a pencil?')+' = יש לך עיפרון?','עונים: '+L('Yes, I do.')+' = כן. '+L("No, I don't.")+' = לא.','זוכרים את '+L("don't")+' מ־'+L("I don't like")+'? זה אותו '+L('do')+'.'],
+  ex:[['Do you have a pencil? Yes, I do.','יש לך עיפרון? כן.','✏️'],["Do you have a ruler? No, I don't.",'יש לך סרגל? לא.','📏'],['Do you have a notebook?','יש לך מחברת?','📓']],
+  p:[{s:'___ you have a pencil?',e:'✏️',o:['Do','Is','Can'],x:'שאלה עם '+L('have')+' מתחילה ב־'+L('<b>Do</b>')+'.'},
+     {s:'Do you have a ruler?',e:'📏👍',o:['Yes, I do.',"No, I don't."],x:'האגודל למעלה, יש: '+L('<b>Yes</b>, I do')+'.'},
+     {s:'Do you have a notebook?',e:'📓❌',o:["No, I don't.",'Yes, I do.'],x:'יש איקס, אין: '+L("<b>No</b>, I don't")+'.'},
+     {s:'Do you have a ___?',e:'✏️',o:['pencil','ruler','notebook'],x:'בתמונה עיפרון: '+L('<b>pencil</b>')+'.'}],
+  c:[{s:'___ you have a book?',e:'📖',o:['Do','Are','Can'],x:L('<b>Do</b> you have a book?')+' = יש לך ספר?'},
+     {s:'Do you have a pen?',e:'🖊️👍',o:['Yes, I do.',"No, I don't."],x:'יש: '+L('<b>Yes</b>, I do')+'.'},
+     {s:'Do you have a dog?',e:'🐶❌',o:["No, I don't.",'Yes, I do.'],x:'אין כלב: '+L("<b>No</b>, I don't")+'.'}]},
+ read:[{s:'I have a pencil and a ruler.',e:'✏️',o:['🌃','📓']},{s:'It is night.',e:'🌃',o:['☀️','💡']},{s:'Turn on the light.',e:'💡',o:['🌃','✏️']}]}];
+const SHORT5={es:'אחרי '+L('s, x, sh, ch')+' מוסיפים '+L('<b>es</b>')+': '+L('box<b>es</b>, bus<b>es</b>')+'.',
+ irr:'רבים מיוחדים: '+['men','women','children','feet','teeth','mice'].map(L).join(', ')+'. ו־'+L('fish, sheep')+' לא משתנות.',
+ have:L('I, you, we, they <b>have</b>')+'. '+L('he, she, it <b>has</b>')+'.',
+ there:L('<b>There is</b>')+' על אחד. '+L('<b>There are</b>')+' על כמה.',
+ doq:L('<b>Do</b> you have …?')+' עונים '+L('Yes, I do.')+' או '+L("No, I don't.")};
+S5.forEach(l=>{l.gram.short=SHORT5[l.gram.id];l.gram.ex.forEach(([en,he])=>{if(!SENT_HE[en])SENT_HE[en]=he});LESSONS.push(l)});
+Object.assign(SENT_HE,{'I see two boxes.':'אני רואה שתי קופסאות.','I see three buses.':'אני רואה שלושה אוטובוסים.','I see two cats.':'אני רואה שני חתולים.','I see two foxes.':'אני רואה שני שועלים.','I see two dishes.':'אני רואה שתי צלחות.','I see two dresses.':'אני רואה שתי שמלות.','I see three dogs.':'אני רואה שלושה כלבים.','I like my dress.':'אני אוהבת את השמלה שלי.',
+ 'I see two men.':'אני רואה שני אנשים.','I see three children.':'אני רואה שלושה ילדים.','I see two fish.':'אני רואה שני דגים.','I see two mice.':'אני רואה שני עכברים.','I see two women.':'אני רואה שתי נשים.','I see three sheep.':'אני רואה שלוש כבשים.','The children can play.':'הילדים יכולים לשחק.',
+ 'I have a dog.':'יש לי כלב.','She has a doll.':'יש לה בובה.','He has a robot.':'יש לו רובוט.','We have a gift.':'יש לנו מתנה.','They have a cat.':'יש להם חתול.','Dad has a boat.':'לאבא יש סירה.','I have a coat.':'יש לי מעיל.','I have a doll.':'יש לי בובה.','He has a boat.':'יש לו סירה.','She has a gift.':'יש לה מתנה.',
+ 'There is a cloud in the sky.':'יש ענן בשמיים.','There are three chairs.':'יש שלושה כיסאות.','There is a mouse in the house.':'יש עכבר בבית.','There are two windows.':'יש שני חלונות.','There is a sofa.':'יש ספה.','There is a mouse.':'יש עכבר.','There are two chairs.':'יש שני כיסאות.','There is a cloud.':'יש ענן.',
+ 'Do you have a pencil?':'יש לך עיפרון?','Do you have a ruler? Yes, I do.':'יש לך סרגל? כן.',"Do you have a notebook? No, I don't.":'יש לך מחברת? לא.','Do you have a book?':'יש לך ספר?','Do you have a pen? Yes, I do.':'יש לך עט? כן.',"Do you have a dog? No, I don't.":'יש לך כלב? לא.','I have a pencil and a ruler.':'יש לי עיפרון וסרגל.','It is night.':'עכשיו לילה.','Turn on the light.':'תדליקו את האור.'});
 
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
 const UNITS=[];
