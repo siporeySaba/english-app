@@ -27,6 +27,10 @@ const pairs=[...C.CHEER,...Object.values(C.STREAK)];
 pairs.forEach(([en])=>add(en));
 [...pairs.map(x=>x[1]),C.LESSON_END_HE,...C.HE_SAY].forEach(t=>add('he:'+t,t));
 
+/* 1000 המילים (js/words1000.js): המפתח הוא המילה כפי שהיא כתובה ברשימה */
+vm.runInContext(fs.readFileSync(path.join(root,'js/words1000.js'),'utf8'),ctx);
+ctx.window.WORDS1000.LIST.forEach(w=>{if(!items.has(w.en.toLowerCase()))add(w.en)});
+
 const dir=path.join(root,'audio'),index={},needed=[];
 for(const it of items.values()){if(fs.existsSync(path.join(dir,it.file)))index[it.key]=it.file;else needed.push(it)}
 fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify(index,null,0));
