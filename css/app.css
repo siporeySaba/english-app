@@ -118,7 +118,19 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .stage1{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 0}
 .stage1.in{animation:in .3s}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
-.lfoot{position:sticky;bottom:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#fff0,#fff 30%);display:flex;justify-content:center;min-height:20px}
+.lfoot{position:sticky;bottom:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#fff0,#fff 18%);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:20px}
+.fb{scroll-margin-bottom:170px}
+/* התרמילון: המילים והמשפטים שעל המסך */
+.bag{width:100%;display:flex;align-items:stretch;gap:6px;background:var(--sand);border:2px solid var(--ink);border-radius:12px;padding:5px}
+.bagt{display:grid;place-items:center;align-content:center;flex:none;font-size:20px;line-height:1;padding:0 2px}
+.bagt small{font:800 10px var(--body);color:var(--ink2);margin-top:2px}
+.bagi{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+.bw{display:flex;align-items:center;gap:5px;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:2px 7px;min-height:36px;max-width:100%}
+.bw i{display:grid}.bw i svg{width:16px;height:16px}
+.bw .emo{font-size:20px}
+.bw b{font:700 17px var(--en);white-space:nowrap}
+.bw small{font:600 14px var(--body);color:var(--ink2);white-space:nowrap}
+.bw.s{background:var(--sun);flex-wrap:wrap;column-gap:6px;row-gap:0}.bw.s b{font-size:15px;white-space:normal}.bw.s small{color:var(--ink);white-space:normal}
 .go{min-width:200px}
 .card{background:var(--paper);border:var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px 16px;text-align:center}
 .card h3{font-size:42px;margin-bottom:6px}.card h3 small{display:block;font:600 16px var(--body);color:var(--ink2);margin-top:4px}
@@ -149,6 +161,18 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .rule p [dir=ltr],.ex [dir=ltr],.prompt [dir=ltr],.note [dir=ltr]{white-space:nowrap}
 .exl i svg{width:22px;height:22px}
 .pulse{animation:bump .5s}
+/* דף סיכום */
+.card.sum{text-align:start}
+.sumt{text-align:center}.sumt h3{font-size:38px;line-height:1;margin:0}.sumt h3 .emo{font-size:30px}.sumt small{color:var(--ink2);font-size:15px}
+.srow{margin-top:14px}
+.sh{display:block;font-weight:800;color:var(--red);font-size:15px;margin-bottom:4px}
+.card.sum .chips{justify-content:flex-start;margin-top:4px}
+.chipw small{font:600 13px var(--body);color:var(--ink2)}
+.short{margin:2px 0 4px;font-size:17px;line-height:1.55}
+.short [dir=ltr]{white-space:nowrap}
+.wrule{border-top:1.5px dashed #23201c55;padding-top:8px;margin-top:8px}
+.wrule>b{font-size:18px}.wrule>small{color:var(--ink2)}
+.wrule .exl{margin-top:4px}
 .checkcard .emo{display:block}
 
 .qhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -219,6 +243,48 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .prog{width:100%;border-collapse:collapse;font-size:15px}
 .prog td{border-bottom:1.5px dashed #23201c44;padding:4px}
 .mbox .btn.sm{margin:4px 0}
+/* חלון אישור */
+.askm .mbox{max-width:360px;text-align:center}
+.ask .bun{width:92px;display:block;margin:0 auto 4px}
+.ask h3{font-size:40px;line-height:1}
+.ask p{color:var(--ink2);font-size:17px;margin:8px 0 0}
+.askb{display:grid;gap:8px;margin-top:16px}
+.askb .btn.big{width:100%}
+.askb .btn.sm{justify-self:center;min-width:150px}
+
+/* משחקי חזרה */
+.gbtn{margin-top:10px;background:var(--leaf)}
+.games{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.gtop{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.gtop .back{position:static;flex:none}
+.gtop h2{font-size:46px;line-height:.9}
+.gsub{color:var(--ink2);margin:6px 0 16px;font-size:17px}
+.glist{display:grid;gap:14px;margin-bottom:20px}
+.gcard{display:flex;align-items:center;gap:14px;border:var(--line);background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;text-align:start;transition:transform .08s,box-shadow .08s}
+.gcard:active{transform:translate(4px,4px);box-shadow:none}
+.gic{width:62px;height:62px;flex:none;display:grid;place-items:center;font-size:36px;background:var(--sun);border:var(--line);border-radius:14px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.gtx b{display:block;font:700 34px/1 var(--display)}
+.gtx small{color:var(--ink2);font-size:15px}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc{height:80px;border:var(--line);border-radius:12px;background:var(--orange);box-shadow:var(--sh2);padding:2px;display:grid;place-items:center}
+.mc .cb{font:700 40px/1 var(--display);color:#fff;-webkit-text-stroke:1.5px var(--ink)}
+.mc .cf{display:none;place-items:center}
+.mc.up{background:#fff;animation:flip .25s}.mc.up .cb{display:none}.mc.up .cf{display:grid}
+.mc.ok{background:var(--okbg);box-shadow:none}
+.mc .emo{font-size:38px}
+.mc .cf b{font:700 15px var(--en);overflow-wrap:anywhere}
+@keyframes flip{from{transform:rotateY(90deg)}}
+.line{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:50px;margin:0 0 14px}
+.slot{min-width:50px;height:46px;border-bottom:3px solid var(--ink);display:grid;place-items:center;font:700 24px var(--en);padding:0 4px}
+.slot.in{color:var(--green);animation:bump .3s}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{border:var(--line);background:var(--paper);border-radius:12px;box-shadow:var(--sh2);font:700 24px var(--en);padding:6px 14px;min-height:54px}
+.tile:active{transform:translate(3px,3px);box-shadow:none}
+.tile.used{visibility:hidden}
+.tile.hint{background:var(--sun);animation:bump .6s 2}
+.tfb{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt.tf{font:800 22px var(--body)}
 
 @media (max-height:680px){.emo.xxl{font-size:78px}.lt,.lt1{font-size:84px}.hearbig{width:90px;height:90px}.opts.pics .opt{min-height:78px}.opts.pics .emo{font-size:44px}.word{font-size:40px}.card{padding:14px 12px}.hero .bun{width:110px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sum .exl{padding:5px 9px}.sum .exl>span{font-size:17px}.sum .exl .emo{font-size:26px}.sum .exs{gap:6px;margin-top:6px}

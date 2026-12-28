@@ -228,6 +228,32 @@ const LESSONS=[
  read:[{s:'It is a bus.',e:'🚌',o:['☕','🦆']},{s:'Is it a duck? Yes, it is.',e:'🦆',o:['🐛','☀️']},{s:'The sun is hot.',e:'☀️',o:['🌙','☂️']}]}
 ];
 
+/* הכלל בשורה אחת, לדף הסיכום של סוף השיעור */
+const SHORT={
+ this:'מראים דבר אחד ואומרים מה הוא: '+L('<b>This is a</b>')+' ואחריו המילה.',
+ aan:'לפני מילה שמתחילה בתנועה ('+L('a e i o u')+') אומרים '+L('<b>an</b>')+'. לפני כל אות אחרת: '+L('<b>a</b>')+'.',
+ iyou:L('<b>I am</b>')+' = אני. '+L('<b>You are</b>')+' = אתה / את.',
+ heshe:L('<b>He is</b>')+' = הוא. '+L('<b>She is</b>')+' = היא.',
+ it:'לחפץ או לחיה אומרים '+L('<b>It is</b>')+' (זה / זו).',
+ plural:'יותר מאחד: מוסיפים '+L('<b>s</b>')+' בסוף המילה. '+L('a cat → two cats'),
+ wethey:L('<b>We are</b>')+' = אנחנו. '+L('<b>They are</b>')+' = הם / הן.',
+ be:L('I → <b>am</b>')+' · '+L('He / She / It → <b>is</b>')+' · '+L('We / You / They → <b>are</b>'),
+ not:'כדי לומר "לא" מוסיפים '+L('<b>not</b>')+' אחרי '+L('is')+'. בקיצור: '+L("<b>isn't</b>")+'.',
+ q:'בשאלה '+L('<b>Is</b>')+' עובר להתחלה. עונים '+L('Yes, it is.')+' או '+L("No, it isn't.")};
+LESSONS.forEach(l=>{l.gram.short=SHORT[l.gram.id]});
+
+/* פירוש בעברית לכל משפט מוקלט (לתרמילון ולדפי הסיכום) */
+const SENT_HE={'This is a cat.':'זה חתול.','This is a dog.':'זה כלב.','This is a ball.':'זה כדור.','This is an apple.':'זה תפוח.','This is a hat.':'זה כובע.','This is an egg.':'זאת ביצה.','This is a fish.':'זה דג.','This is an insect.':'זה חרק.',
+ 'I am Dana.':'אני דנה.','You are Tom.':'אתה תום.','I am a lion!':'אני אריה!','You are a kite!':'אתה עפיפון!','I am a fish!':'אני דג!','You are Dana.':'את דנה.','I am Tom.':'אני תום.',
+ 'He is Tom.':'הוא תום.','She is Dana.':'היא דנה.','She is a queen.':'היא מלכה.','It is a zebra.':'זו זברה.','It is a box.':'זו קופסה.','It is an umbrella.':'זו מטרייה.','It is a kite.':'זה עפיפון.','It is an egg.':'זו ביצה.',
+ 'two cats':'שני חתולים','a bag':'תיק אחד','three maps':'שלוש מפות','an ant':'נמלה אחת','two hats':'שני כובעים','a van':'טנדר אחד','three ants':'שלוש נמלים','a map':'מפה אחת',
+ 'They are hens.':'הן תרנגולות.','We are friends.':'אנחנו חברים.','We are ten.':'אנחנו בני עשר.','They are beds.':'אלה מיטות.','They are red.':'הם אדומים.','It is a bed.':'זו מיטה.','It is a red hen.':'זו תרנגולת אדומה.','ten eggs':'עשר ביצים',
+ 'I am six.':'אני בן / בת שש.','She is a kid.':'היא ילדה.','They are fish.':'הם דגים.','It is milk.':'זה חלב.','You are six.':'אתה בן שש.','He is a kid.':'הוא ילד.','We are kids.':'אנחנו ילדים.','A pig is pink.':'חזיר הוא ורוד.',
+ 'It is not a dog.':'זה לא כלב.','It is a sock.':'זה גרב.',"It isn't a fox.":'זה לא שועל.','It is not a box.':'זו לא קופסה.','It is a dog.':'זה כלב.','It is not a fox.':'זה לא שועל.',"It isn't a sock.":'זה לא גרב.','It is a fox.':'זה שועל.','It is a red sock.':'זה גרב אדום.','The frog is not hot.':'לצפרדע לא חם.',
+ 'Is it a duck? Yes, it is.':'זה ברווז? כן.',"Is it a bus? No, it isn't.":'זה אוטובוס? לא.','Is it a cup?':'זה ספל?','Is it a hat? Yes, it is.':'זה כובע? כן.',"Is it a bug? No, it isn't.":'זה חרק? לא.','Is it a bus?':'זה אוטובוס?','Is it an umbrella? Yes, it is.':'זו מטרייה? כן.','It is a bus.':'זה אוטובוס.','The sun is hot.':'השמש חמה.',
+ 'This is the moon.':'זה הירח.','This is a kite.':'זה עפיפון.','This is a pig.':'זה חזיר.','This is a tree.':'זה עץ.','This is a bag.':'זה תיק.'};
+LESSONS.forEach(l=>l.gram.ex.forEach(([en,he])=>{if(!SENT_HE[en])SENT_HE[en]=he}));
+
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
 const UNITS=[];
 LESSONS.forEach((l,i)=>{UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,lesson:l});if((i+1)%5===0)UNITS.push({kind:'summary',id:'S'+(i+1)/5,n:(i+1)/5,lessons:LESSONS.slice(i-4,i+1)})});
@@ -235,5 +261,5 @@ LESSONS.forEach((l,i)=>{UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,lesson:l});
 const PRAISE=['Great job!','Well done!','Excellent!','Super!','You did it!','Amazing!'];
 const LESSON_END='You finished the lesson!';
 
-window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L};
+window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE};
 })();

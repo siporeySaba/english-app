@@ -1,6 +1,6 @@
 /* המנוע: פרופילים, מפת השיעורים, פתיחה יומית, והרצת שיעור צעד אחרי צעד */
 (function(){
-const C=window.CONTENT,{W,LETTER_SAY,LETTER_WORD,UNITS,STAGES,L}=C;
+const C=window.CONTENT,{W,LETTER_SAY,LETTER_WORD,UNITS,STAGES,L,SENT_HE}=C;
 const {BUN,STAR,STAR0,FLAME,SPK,SFX,confetti,cannons,fireworks,praise,toast,mood,flyStar,MEDAL,CHEERS,pick}=FX;
 const $=s=>document.querySelector(s);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -64,7 +64,8 @@ function screenMap(){const p=PR();if(!p)return screenProfiles();ticking=false;AU
   const tag=st.s==='done'?`<span class="tag ok">${STAR.repeat(st.stars)}${STAR0.repeat(3-st.stars)}</span>`:cur?'<span class="tag go">היום</span>':st.s==='open'?'<span class="tag">פתוח</span>':st.s==='wait'?'<span class="tag miss">מחר</span>':'<span class="tag miss">נעול</span>';
   return `<button class="tix ${st.s} k-${u.kind} ${cur?'cur':''}" data-u="${i}"><span class="stub"><small>${S?'סיכום':'שיעור'}</small><b>${S?'★':u.n}</b></span><span class="tb"><b class="tt">${S?'סיכום שבוע '+u.n:u.lesson.title}</b><small>${S?'יום שישי · חוזרים על כל השבוע':'דקדוק: '+u.lesson.gram.title}</small></span><span class="ta">${tag}</span></button>`};
  const stageHTML=STAGES.map(s=>{const us=UNITS.map((u,i)=>[u,i]).filter(([u])=>(u.kind==='lesson'?u.lesson.stage:u.lessons[0].stage)===s.id);
-  return `<section class="stage" style="--sc:${s.col}"><div class="shead"><span class="snum">שלב ${s.id}</span><h2>${s.name}</h2><p>${s.about}</p></div>
+  const gd=us.length&&stageData(p,s.id);
+  return `<section class="stage" style="--sc:${s.col}"><div class="shead"><span class="snum">שלב ${s.id}</span><h2>${s.name}</h2><p>${s.about}</p>${gd?`<button class="btn sm gbtn" data-games="${s.id}">🎲 משחקי חזרה</button>`:''}</div>
   ${us.length?`<div class="path">${us.map(([u,i])=>node(u,i)).join('')}</div>`:`<div class="soon">בקרוב! השלב ייפתח אחרי שלב ${s.id-1}.</div>`}</section>`}).join('');
  const lw=learnedWords(p).length,sk=streak(p);
  app.innerHTML=`<div class="screen map"><header class="mtop"><button class="who" id="who">${BUN('',p.color,false)}<b>${esc(p.name)}</b></button>
@@ -78,6 +79,7 @@ function screenMap(){const p=PR();if(!p)return screenProfiles();ticking=false;AU
   if(n){const i=+n.dataset.u,st=status(p,i);if(st.s==='open'||st.s==='done'){SFX.pop();runUnit(i)}else{SFX.bad();toast(st.why)}return}
   if(e.target.closest('#who'))screenProfiles();
   if(e.target.closest('#parent'))parentGate();
+  const gb=e.target.closest('[data-games]');if(gb){SFX.pop();return screenGames(+gb.dataset.games)}
   if(e.target.closest('#prac'))runPractice()}}
 
 /* ---------- אזור ההורים ---------- */
@@ -93,11 +95,15 @@ function parentPanel(){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
  <div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
   if(e.target.closest('#early')){p.early=nu.id;save();closeModal();screenMap();toast('נפתח!')}
   if(e.target.id==='all'){p.unlockAll=e.target.checked;save();screenMap();parentPanel()}
-  if(e.target.closest('#reset')&&confirm(`לאפס את כל ההתקדמות של ${p.name}?`)){Object.assign(p,{done:{},time:{},stars:0,early:null});save();closeModal();screenMap()}
-  if(e.target.closest('#del')&&confirm(`למחוק את הפרופיל של ${p.name}?`)){profiles=profiles.filter(x=>x!==p);save();closeModal();screenProfiles()}
+  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null});save();screenMap()},onStay:parentPanel});
+  if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);save();screenProfiles()},onStay:parentPanel});
   if(e.target.closest('#cls'))closeModal()})}
 function modal(html,on){closeModal();const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal();else on(e)};document.body.appendChild(d)}
 function closeModal(){document.querySelector('.modal')?.remove()}
+/* חלון אישור בעיצוב של האפליקציה (במקום החלון של הדפדפן) */
+function ask({q,sub,stay,go,onGo,onStay}){const p=PR();
+ modal(`<div class="ask">${BUN('',p?p.color:'white',false)}<h3>${q}</h3>${sub?`<p>${sub}</p>`:''}<div class="askb"><button class="btn big" data-a="stay">${stay}</button><button class="btn sm alt" data-a="go">${go}</button></div></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;closeModal();if(b.dataset.a==='go')onGo();else onStay&&onStay()});
+ const m=document.querySelector('.modal');m.classList.add('askm');m.querySelector('[data-a=stay]').focus({preventScroll:true})}
 
 /* =====================================================================
    הרצת שיעור: רשימת צעדים. כל צעד הוא כרטיס לימוד או שאלה.
@@ -120,8 +126,48 @@ const startQ=(c,lets)=>{const w=LETTER_WORD[c],kw=c==='X'?'X is in box.':`${c} i
  return{kind:'q',prompt:c==='X'?'באיזו מילה יש את האות הזאת?':'איזו תמונה מתחילה באות הזאת?',big:`<span class="lt1" dir="ltr">${c}${c.toLowerCase()}</span>`,cls:'pics',opts:o.map(x=>({h:`<span class="emo">${W[LETTER_WORD[x]].e}</span>`,v:x})),a:c,after:[kw],ex:`${E(kw)}<br>${E(w)} = ${W[w].he} ${W[w].e}.${c==='X'?' ה־'+E('x')+' נמצאת בסוף המילה.':' היא מתחילה בצליל של '+E(c)+'.'}`,re:true}};
 /* שומעים משפט ובוחרים תמונה */
 const hearSentQ=(en,e,he,others)=>({kind:'q',prompt:'מקשיבים למשפט ובוחרים תמונה',hear:en,big:`<button class="hearbig" data-say="${esc(en)}">${SPK}</button>`,cls:'pics',opts:shuf([e,...shuf(others.filter(x=>x!==e)).slice(0,2)]).map(x=>({h:`<span class="emo">${x}</span>`,v:x})),a:e,after:[en],ex:`שמעתם: ${E(en)}${he?'<br>פירוש: <b>'+he+'</b>':''}`,re:true});
-const READ_HE={'This is a dog.':'זה כלב.','This is a cat.':'זה חתול.','This is a ball.':'זה כדור.','This is a fish.':'זה דג.','This is an apple.':'זה תפוח.','This is a hat.':'זה כובע.','I am a lion!':'אני אריה!','This is the moon.':'זה הירח.','This is a kite.':'זה עפיפון.','This is a pig.':'זה חזיר.','This is a tree.':'זה עץ.','She is a queen.':'היא מלכה.','It is a zebra.':'זו זברה.','It is a box.':'זו קופסה.','It is an umbrella.':'זו מטרייה.','two cats':'שני חתולים','a map':'מפה אחת','This is a bag.':'זה תיק.','It is a red hen.':'זו תרנגולת אדומה.','They are beds.':'אלה מיטות.','ten eggs':'עשר ביצים','I am six.':'אני בן / בת שש.','It is milk.':'זה חלב.','A pig is pink.':'חזיר הוא ורוד.','It is a fox.':'זה שועל.','It is a red sock.':'זה גרב אדום.','The frog is not hot.':'לצפרדע לא חם.','It is a bus.':'זה אוטובוס.','Is it a duck? Yes, it is.':'זה ברווז? כן.','The sun is hot.':'השמש חמה.'};
+const READ_HE=SENT_HE;
 const readHe=s=>READ_HE[s]?'פירוש: <b>'+READ_HE[s]+'</b>':'';
+
+/* ---------- מה הילד כבר מכיר ---------- */
+/* כל המילים שנלמדו עד שיעור id (כולל): מילים חדשות, חזרה, מילות התנועה ומילות האותיות */
+function taughtUpTo(id){const s=new Set();C.LESSONS.filter(l=>l.id<=id).forEach(l=>{[...l.words.new,...l.words.rev,...(l.vwords||[])].forEach(w=>s.add(w));if(l.letters)[...l.letters].forEach(c=>s.add(LETTER_WORD[c]))});return s}
+const FUNC=new Set("this is a an i am you are he she it we they not isn't yes no the one two three ten six dana tom".split(' '));
+const baseW=t=>{t=t.toLowerCase();return W[t]?t:(t.endsWith('s')&&W[t.slice(0,-1)])?t.slice(0,-1):null};
+/* משפט שכל המילים בו מוכרות, יש לו הקלטה ויש לו פירוש */
+const sentOK=(en,known)=>AU.has(en)&&SENT_HE[en]&&(en.match(/[A-Za-z][A-Za-z'-]*/g)||[]).every(t=>FUNC.has(t.toLowerCase())||known.has(baseW(t)));
+/* כל המשפטים המוקלטים של שיעור, עם תמונה */
+function lessonSents(l){const o=[],seen=new Set(),add=(en,e)=>{if(!seen.has(en)){seen.add(en);o.push({en,he:SENT_HE[en],e})}};
+ l.gram.ex.forEach(([en,,e])=>add(en,e));
+ [...l.gram.p,...l.gram.c].forEach(it=>add(it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0],it.e));
+ l.read.forEach(r=>add(r.s,r.e));return o}
+
+/* ---------- התרמילון: המילים והמשפטים שעל המסך, עם פירוש וכפתור השמעה ---------- */
+function bagItems(s,known,withEx){
+ const keys=[...(s.after||[]),...(s.play||[]),...(s.btns||[]).map(b=>b[0]),...(s.bag||[])].filter(k=>k&&!k.startsWith('letter:'));
+ const txt=[s.html||'',s.big||'',...(s.opts||[]).map(o=>o.h),withEx?s.ex||'':'',keys.join(' ')].join(' ').replace(/<[^>]+>/g,' ').replace(/&#39;|&apos;/g,"'");
+ const sents=[],words=[],seen=new Set();
+ /* בכרטיס לימוד המשפטים כבר מופיעים עם פירוש וכפתור, אז בתרמילון רק המילים */
+ if(s.kind!=='card')keys.forEach(k=>{if(/\s/.test(k)&&SENT_HE[k]&&!seen.has(k)){seen.add(k);sents.push({k,en:k,he:SENT_HE[k]})}});
+ /* קודם המילה של התשובה, אחר כך שאר המילים שעל המסך */
+ ((keys.filter(k=>!/\s/.test(k)).join(' ')+' '+txt).match(/[A-Za-z][A-Za-z'-]*/g)||[]).forEach(t=>{const w=baseW(t);if(w&&known.has(w)&&!seen.has(w)){seen.add(w);words.push({k:w,en:w,he:W[w].he,e:W[w].e})}});
+ return[...sents.slice(0,2),...words.slice(0,sents.length?3:4)]}
+function bagHTML(items){if(!items.length)return'';
+ return `<div class="bag" aria-label="התרמילון"><span class="bagt">🎒<small>תרמילון</small></span><div class="bagi">${items.map(x=>{const a=AU.has(x.k);return `<button class="bw${x.e?'':' s'}" ${a?`data-say="${esc(x.k)}"`:''}>${a?`<i>${SPK}</i>`:''}${x.e?`<span class="emo">${x.e}</span>`:''}<b dir="ltr">${esc(x.en)}</b><small>${x.he}</small></button>`}).join('')}</div></div>`}
+
+/* ---------- דף סיכום קצר: מה למדנו, הכלל ודוגמאות רק ממילים שנלמדו ---------- */
+const exRow=x=>`<button class="exl" data-say="${esc(x.en)}"><span class="emo">${x.e}</span><span>${E(x.en)}<small>${x.he}</small></span><i>${SPK}</i></button>`;
+function sumExamples(l,known,n){return lessonSents(l).filter(x=>sentOK(x.en,known)).slice(0,n)}
+function lessonSumCard(l){const known=taughtUpTo(l.id),g=l.gram;
+ const lets=l.letters?`<div class="srow"><b class="sh">אותיות</b><div class="chips sm">${[...l.letters].map(c=>`<button class="chipw" data-say="letter:${c}"><span dir="ltr">${c}${c.toLowerCase()}</span></button>`).join('')}</div></div>`:'';
+ const vow=l.vowel?`<div class="srow"><b class="sh">התנועה ${E(l.vowel)}</b><div class="chips sm">${l.vwords.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${w.replace(l.vowel,'<b class="hl">'+l.vowel+'</b>')}</span><small>${W[w].he}</small></button>`).join('')}</div></div>`:'';
+ const words=`<div class="srow"><b class="sh">מילים חדשות</b><div class="chips sm">${l.words.new.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div></div>`;
+ const rule=`<div class="srow"><b class="sh">הכלל: ${g.title}</b><p class="short">${g.short}</p><div class="exs">${sumExamples(l,known,3).map(exRow).join('')}</div></div>`;
+ return{kind:'card',cls:'sum',html:`<div class="sumt"><h3><span class="emo">📒</span> דף סיכום</h3><small>מה למדנו היום. נוגעים בכל מילה כדי לשמוע אותה.</small></div>${lets}${vow}${words}${rule}`,play:[],nobag:true}}
+function weekSumCard(u){const ls=u.lessons,known=taughtUpTo(ls[ls.length-1].id),words=[...new Set(ls.flatMap(l=>l.words.new))];
+ return{kind:'card',cls:'sum',html:`<div class="sumt"><h3><span class="emo">📒</span> סיכום שבוע ${u.n}</h3><small>כל מה שלמדנו השבוע. נוגעים בכל מילה כדי לשמוע אותה.</small></div>
+ <div class="srow"><b class="sh">${words.length} המילים של השבוע</b><div class="chips sm">${words.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div></div>
+ <div class="srow"><b class="sh">${ls.length} הכללים של השבוע</b>${ls.map(l=>{const x=sumExamples(l,known,1)[0];return `<div class="wrule"><b>${l.gram.title}</b> <small>${l.gram.he}</small><p class="short">${l.gram.short}</p>${x?exRow(x):''}</div>`}).join('')}</div>`,play:[],last:true}}
 
 function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  const nw=l.words.new,rv=l.words.rev,all=[...nw,...rv];
@@ -165,6 +211,7 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  if(prev.length){sec('חוזרים על מה שלמדנו');const pw=shuf([...new Set(prev.flatMap(x=>x.words.new))].filter(w=>!all.includes(w))).slice(0,4),pp=[...new Set([...pw,...pool])];
   S.push(...pw.map((w,i)=>[wordQ.hear,wordQ.read,wordQ.pic,wordQ.hear][i](w,pp)));
   shuf(prev).slice(0,2).forEach(x=>S.push({...gramQ(shuf([...x.gram.p,...x.gram.c])[0],false),tag:x.gram.title}))}
+ sec('דף סיכום');S.push(lessonSumCard(l));
  return S}
 /* לא שתי שאלות על אותה מילה ברצף */
 function spread(qs){const o=[],rest=shuf(qs);while(rest.length){const i=rest.findIndex(q=>!o.length||q.a!==o[o.length-1].a);o.push(...rest.splice(i<0?0:i,1))}return o}
@@ -176,6 +223,7 @@ function summarySteps(u,p){const S=[],ls=u.lessons;const words=[...new Set(ls.fl
  if(ls[0].letters){const lets=ls.map(l=>l.letters).join('');S.push({kind:'match',prompt:'מחברים אות גדולה לאות קטנה',pairs:shuf([...lets]).slice(0,5).map(c=>[c,c.toLowerCase()])})}
  S.push({kind:'sec',n:'כללי השבוע'});
  ls.forEach(l=>{const it=shuf([...l.gram.p,...l.gram.c]).slice(0,3);S.push(...it.map(x=>({...gramQ(x,true),tag:l.gram.title})))});
+ S.push({kind:'sec',n:'דף סיכום'});S.push(weekSumCard(u));
  return S}
 
 function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
@@ -185,8 +233,9 @@ function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
 
 /* ---------- הנגן: מציג צעד אחרי צעד ---------- */
 function runUnit(i){const p=PR(),u=UNITS[i];const steps=u.kind==='lesson'?lessonSteps(u.lesson,p):summarySteps(u,p);
- play(steps,{title:u.kind==='lesson'?`שיעור ${u.n}: ${u.lesson.title}`:`סיכום שבוע ${u.n}`,onEnd:r=>finishUnit(i,r)})}
-function runPractice(){const p=PR();play(practiceSteps(p),{title:'תרגול נוסף',practice:true,onEnd:r=>finishPractice(r)})}
+ play(steps,{known:taughtUpTo(u.kind==='lesson'?u.lesson.id:u.lessons[u.lessons.length-1].id),title:u.kind==='lesson'?`שיעור ${u.n}: ${u.lesson.title}`:`סיכום שבוע ${u.n}`,onEnd:r=>finishUnit(i,r)})}
+const maxDone=p=>Math.max(0,...C.LESSONS.filter(l=>p.done['L'+l.id]).map(l=>l.id));
+function runPractice(){const p=PR();play(practiceSteps(p),{known:taughtUpTo(maxDone(p)),title:'תרגול נוסף',practice:true,onEnd:r=>finishPractice(r)})}
 
 function play(steps,o){const p=PR();ticking=true;document.body.classList.add('inlesson');
  let k=0,right=0,total=0,chkR=0,chkN=0,streakN=0,earned=0;const requeued=new Set();
@@ -194,7 +243,9 @@ function play(steps,o){const p=PR();ticking=true;document.body.classList.add('in
  app.innerHTML=`<div class="screen lesson"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span></header>
  <div class="ltitle" id="ltitle">${o.title}</div><main class="stage1" id="st"></main><footer class="lfoot" id="ft"></footer></div>`;
  const st=$('#st'),ft=$('#ft');
- $('#quit').onclick=()=>{if(confirm('לצאת מהשיעור? ההתקדמות בשיעור הזה לא תישמר.'))screenMap()};
+ $('#quit').onclick=()=>ask({q:o.practice?'לצאת מהתרגול?':'לצאת מהשיעור?',sub:o.practice?'אפשר לחזור לתרגל מתי שרוצים.':'מה שעשיתם בשיעור הזה לא יישמר, ובפעם הבאה מתחילים אותו מההתחלה.',stay:'ממשיכים ללמוד',go:'יוצאים',onGo:screenMap});
+ const known=o.known||new Set();
+ const foot=(s,withEx)=>{ft.innerHTML=`${s.nobag?'':bagHTML(bagItems(s,known,withEx))}<button class="btn big go" id="nx">${k>=steps.length-1?'סיימתי!':'הבא ←'}</button>`;sayBtns(ft);$('#nx').onclick=next};
  const bar=()=>{const done=steps.slice(0,k).filter(s=>s.kind!=='sec').length;$('#barI').style.width=(100*done/Math.max(1,qCount()))+'%'};
  const star=(el,n=1)=>{p.stars+=n;earned+=n;save();flyStar(el,$('#starChip'));setTimeout(()=>{const s=$('#starN');if(s)s.textContent=p.stars},800)};
  function next(){AU.stop();k++;show()}
@@ -207,8 +258,8 @@ function play(steps,o){const p=PR();ticking=true;document.body.classList.add('in
   if(s.kind==='match')return match(s);
   return question(s)}
  function sayBtns(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})}
- function card(s){st.innerHTML=`<div class="card ${s.cls||''}">${s.html}${s.btns?`<div class="row">${s.btns.map(([k,t])=>`<button class="btn sm alt" data-say="${esc(k)}">${SPK} ${esc(t)}</button>`).join('')}</div>`:''}</div>`;
-  sayBtns(st);ft.innerHTML=`<button class="btn big go" id="nx">הבא ←</button>`;$('#nx').onclick=next;if(s.play?.length)AU.seq(s.play,500)}
+ function card(s){st.innerHTML=`<div class="card ${s.cls||''}">${s.html}${s.btns?`<div class="row">${s.btns.map(([k,t])=>`<button class="btn sm alt" data-say="${esc(k)}">${SPK} ${/[A-Za-z]/.test(t)?E(t):esc(t)}</button>`).join('')}</div>`:''}</div>`;
+  sayBtns(st);foot(s,true);if(s.play?.length)AU.seq(s.play,500)}
  function question(s){
   st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.tag?`<small class="tag">${s.tag}</small>`:''}${s.prompt}</div></div><div class="qbig">${s.big}</div><div class="opts ${s.cls}" id="op">${s.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
   sayBtns(st);if(s.hear)setTimeout(()=>AU.say(s.hear),250);
@@ -219,14 +270,14 @@ function play(steps,o){const p=PR();ticking=true;document.body.classList.add('in
    if(ok){if(first){right++;if(s.check)chkR++}streakN++;SFX.ok();confetti(Math.min(50+streakN*10,120),b);b.classList.add('boom');mood(bn,streakN>=3?'dance':'happy');star(b);
     const msg=pick(CHEERS);praise(msg);
     if(streakN===3||streakN%5===0)setTimeout(()=>{praise(`${streakN} ברצף! 🔥`,true);SFX.streak();cannons(2,40)},500);
-    const after=[...s.after];if(Math.random()<.35)after.push(pick(C.PRAISE));
-    setTimeout(()=>AU.seq(after,400),350);
+    /* בתשובה נכונה לא חוזרים על המילה: רק לפעמים מילת עידוד */
+    if(Math.random()<.3)setTimeout(()=>AU.say(pick(C.PRAISE)),350);
     $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">${s.ex}</div>`}
    else{streakN=0;SFX.bad();mood(bn,'sad');
     setTimeout(()=>AU.seq(s.after,400),500);
     $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div><div class="ex">${s.ex}</div>${s.re?'<div class="again">נתרגל את זה שוב עוד מעט 💪</div>':''}`;
     if(s.re&&!requeued.has(s)){requeued.add(s);const copy={...s,retry:true,opts:shuf(s.opts)};steps.splice(Math.min(steps.length,k+3),0,copy)}}
-   ft.innerHTML=`<button class="btn big go" id="nx">הבא ←</button>`;$('#nx').onclick=next;$('#nx').focus({preventScroll:true});
+   foot(s,true);$('#nx').focus({preventScroll:true});
    $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function match(s){const big=shuf(s.pairs.map(x=>x[0])),small=shuf(s.pairs.map(x=>x[1]));let sel=null,left=s.pairs.length,miss=0;
   st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.prompt}</div></div><div class="match"><div class="mcol">${big.map(c=>`<button class="mt" data-b="${c}" dir="ltr">${c}</button>`).join('')}</div><div class="mcol">${small.map(c=>`<button class="mt" data-s="${c}" dir="ltr">${c}</button>`).join('')}</div></div><div class="fb" id="fb"></div>`;
@@ -253,6 +304,107 @@ function celebrate(t,st,r,more){const p=PR();ticking=false;document.body.classLi
  <div class="row"><button class="btn big" id="home">למפה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
  SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>AU.seq([C.LESSON_END,pick(C.PRAISE)],400),600);
  $('#home').onclick=screenMap;const pr=$('#prac');if(pr)pr.onclick=runPractice}
+
+/* =====================================================================
+   משחקי חזרה לכל שלב: זוגות, בונים משפט, נכון או לא.
+   רק מילים וכללים מהשיעורים שהילד כבר סיים בשלב.
+   ===================================================================== */
+function stageData(p,sid){const ls=C.LESSONS.filter(l=>l.stage===sid&&(DEV||p.unlockAll||p.done['L'+l.id]));if(!ls.length)return null;
+ const known=taughtUpTo(Math.max(...ls.map(l=>l.id)));
+ const words=[...new Set(ls.flatMap(l=>[...l.words.new,...l.words.rev]))];
+ const sents=ls.flatMap(l=>lessonSents(l).filter(x=>sentOK(x.en,known)));
+ const gram=ls.flatMap(l=>[...l.gram.p,...l.gram.c].map(it=>({...it,tag:l.gram.title})));
+ return{ls,known,words,sents,gram}}
+function screenGames(sid){const p=PR(),d=stageData(p,sid),S=STAGES.find(x=>x.id===sid);ticking=false;AU.stop();document.body.classList.remove('inlesson');
+ if(!d)return screenMap();
+ const G=[['mem','🃏','זוגות','הופכים קלפים ומוצאים תמונה והמילה שלה',d.words.length>=3],['build','🧩','בונים משפט','מסדרים את המילים למשפט נכון',d.sents.length>=2],['tf','✔️','נכון או לא?','האם המילה או המשפט מתאימים לתמונה?',d.words.length>=3]];
+ app.innerHTML=`<div class="screen games"><header class="gtop"><button class="back" id="bk" aria-label="חזרה למפה">→</button><div><span class="snum">שלב ${sid} · ${S.name}</span><h2>משחקי חזרה</h2></div></header>
+ <p class="gsub">משחקים רק עם מה שכבר למדתם: <b>${d.words.length}</b> מילים ${d.ls.length===1?'וכלל אחד':'ו־<b>'+d.ls.length+'</b> כללים'}.</p>
+ <div class="glist">${G.filter(g=>g[4]).map(([id,ic,t,ab])=>`<button class="gcard" data-game="${id}"><span class="gic">${ic}</span><span class="gtx"><b>${t}</b><small>${ab}</small></span></button>`).join('')}</div>${HILLS}</div>`;
+ app.onclick=e=>{if(e.target.closest('#bk'))return screenMap();const g=e.target.closest('[data-game]');if(g){SFX.pop();({mem:gameMem,build:gameBuild,tf:gameTF})[g.dataset.game](sid)}}}
+function gameShell(title,sid){const p=PR();ticking=true;document.body.classList.add('inlesson');app.onclick=null;
+ app.innerHTML=`<div class="screen lesson game"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span></header><div class="ltitle">${title}</div><main class="stage1 in" id="st"></main><footer class="lfoot" id="ft"></footer></div>`;
+ $('#quit').onclick=()=>ask({q:'לצאת מהמשחק?',sub:'אפשר לחזור לשחק מתי שרוצים.',stay:'ממשיכים לשחק',go:'יוצאים',onGo:()=>screenGames(sid)});
+ const G={st:$('#st'),ft:$('#ft'),p,earned:0,
+  bar(f){$('#barI').style.width=(100*f)+'%'},
+  star(el){p.stars++;G.earned++;save();flyStar(el,$('#starChip'));setTimeout(()=>{const s=$('#starN');if(s)s.textContent=p.stars},800)},
+  says(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})},
+  foot(items,label,fn){G.ft.innerHTML=`${bagHTML(items)}${label?`<button class="btn big go" id="nx">${label}</button>`:''}`;G.says(G.ft);if(label){$('#nx').onclick=()=>{AU.stop();fn()}}},
+  head(prompt){return `<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${prompt}</div></div>`},
+  bn(){return G.st.querySelector('.qch .bun')}};
+ return G}
+const wItem=w=>({k:w,en:w,he:W[w].he,e:W[w].e});
+function gameWin(t,st,line,earned,sid,again){const p=PR();ticking=false;document.body.classList.remove('inlesson');
+ app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
+ <p class="big">${line} · <span class="plus">${STAR}+${earned}</span></p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${GOAL_MIN} דקות.</p>
+ <div class="row"><button class="btn big" id="again">עוד סיבוב</button><button class="btn big alt" id="gback">למשחקים</button></div></div>`;
+ SFX.win();cannons(st+1,60);setTimeout(()=>AU.say(pick(C.PRAISE)),600);
+ $('#again').onclick=again;$('#gback').onclick=()=>screenGames(sid)}
+
+/* זוגות: קלף תמונה וקלף מילה */
+function gameMem(sid){const d=stageData(PR(),sid),G=gameShell('🃏 זוגות',sid);
+ const ws=shuf(d.words).slice(0,6),cards=shuf([...ws.map(w=>({w,t:'p'})),...ws.map(w=>({w,t:'w'}))]);
+ let open=[],found=0,moves=0,lock=false;const got=[];
+ G.st.innerHTML=`${G.head('הופכים שני קלפים: תמונה והמילה שלה')}<div class="mem">${cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="קלף"><span class="cb">?</span><span class="cf">${c.t==='p'?`<span class="emo">${W[c.w].e}</span>`:`<b dir="ltr">${c.w}</b>`}</span></button>`).join('')}</div><div class="fb" id="fb"></div>`;
+ G.bar(0);
+ G.st.onclick=e=>{const b=e.target.closest('.mc');if(!b||lock||b.classList.contains('up'))return;const c=cards[+b.dataset.i];b.classList.add('up');if(c.t==='w')AU.say(c.w);else SFX.pop();open.push([b,c]);
+  if(open.length<2)return;moves++;const [[b1,c1],[b2,c2]]=open;open=[];const bn=G.bn();
+  if(c1.w===c2.w){b1.classList.add('ok');b2.classList.add('ok');found++;got.unshift(c1.w);SFX.ok();confetti(40,b2);mood(bn,'happy');G.star(b2);
+   $('#fb').innerHTML=`<div class="ex">זוג! ${W[c1.w].e} = ${E(c1.w)} (${W[c1.w].he})</div>`;G.bar(found/ws.length);
+   const done=found===ws.length,st=moves<=ws.length*1.5?3:moves<=ws.length*2.2?2:1;
+   G.foot(got.slice(0,6).map(wItem),done?'סיימתי!':'',()=>gameWin('מצאתם את כל הזוגות!',st,`${ws.length} זוגות ב־${moves} ניסיונות`,G.earned,sid,()=>gameMem(sid)));
+   if(done)mood(bn,'dance')}
+  else{lock=true;SFX.bad();mood(bn,'sad');
+   const pw=c1.t==='w'?c1:c2.t==='w'?c2:null,pp=c1.t==='p'?c1:c2.t==='p'?c2:null;
+   $('#fb').innerHTML=`<div class="ex">${pw&&pp?`${E(pw.w)} זה ${W[pw.w].he}, ובתמונה ${W[pp.w].e} יש ${W[pp.w].he}. זה לא זוג.`:'זוג הוא תמונה אחת ומילה אחת שמתאימות.'}</div>`;
+   setTimeout(()=>{b1.classList.remove('up');b2.classList.remove('up');lock=false},1100)}}}
+
+/* בונים משפט: מקישים על המילים לפי הסדר */
+function buildHint(toks,pos){const x=toks[pos],prev=toks[pos-1],c=x.replace(/[.!?,]/g,'');
+ if(pos===0)return /^[A-Z]/.test(x)?'משפט באנגלית מתחיל באות גדולה. חפשו את המילה שמתחילה באות גדולה.':'קודם בא המספר או '+E('a')+', ואחר כך המילה.';
+ const pv=prev.replace(/[.!?,]/g,'');
+ if(c==='am')return 'אחרי '+E('I')+' תמיד בא '+E('am')+'.';
+ if(c==='is'&&/^(He|She|It|This|it)$/.test(pv))return 'אחרי '+E(pv)+' בא '+E('is')+'.';
+ if(c==='are')return 'אחרי '+E(pv)+' בא '+E('are')+'.';
+ if(c==='a'||c==='an')return 'לפני מילה אחת בא '+E(c)+'.';
+ if(c==='not')return E('not')+' בא אחרי '+E('is')+'.';
+ if(pos===toks.length-1&&/[.!?]$/.test(x))return 'זו המילה האחרונה: יש אחריה סימן סוף.';
+ return 'אחרי '+E(prev)+' באה מילה אחרת. תסתכלו על הפירוש בעברית.'}
+function gameBuild(sid){const d=stageData(PR(),sid),G=gameShell('🧩 בונים משפט',sid);
+ const rounds=shuf(d.sents.filter(x=>{const n=x.en.split(' ').length;return n>=2&&n<=6})).slice(0,5);let r=0,right=0;
+ function round(){if(r>=rounds.length){const st=right>=rounds.length?3:right>=rounds.length-1?2:1;return gameWin('בניתם את כל המשפטים!',st,`${right} / ${rounds.length} בלי טעות`,G.earned,sid,()=>gameBuild(sid))}
+  const x=rounds[r],toks=x.en.split(' ');let tiles=shuf(toks.map((t,i)=>({t,i})));if(tiles.every((t,i)=>t.t===toks[i]))tiles.reverse();
+  let pos=0,miss=0;G.bar(r/rounds.length);G.ft.innerHTML='';G.st.className='stage1';void G.st.offsetWidth;G.st.className='stage1 in';
+  G.st.innerHTML=`${G.head('מסדרים את המילים למשפט: <b>'+x.he+'</b>')}<div class="qbig"><span class="emo lg">${x.e}</span></div><div class="line" dir="ltr">${toks.map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles" dir="ltr">${tiles.map((t,j)=>`<button class="tile" data-j="${j}">${esc(t.t)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+  G.st.onclick=e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;const t=tiles[+b.dataset.j],bn=G.bn();
+   if(t.t===toks[pos]){b.disabled=true;b.classList.add('used');b.classList.remove('hint');const sl=G.st.querySelectorAll('.slot')[pos];sl.textContent=t.t;sl.classList.add('in');pos++;SFX.pop();
+    if(pos===toks.length){if(!miss)right++;r++;SFX.ok();confetti(60,sl);mood(bn,'happy');G.star(sl);AU.say(x.en);const msg=pick(CHEERS);praise(msg);
+     $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">${E(x.en)}<br>פירוש: <b>${x.he}</b></div>`;
+     G.foot(bagItems({after:[x.en],html:x.en},d.known,false),r>=rounds.length?'סיימתי!':'הבא ←',round)}}
+   else{miss++;SFX.bad();mood(bn,'sad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
+    $('#fb').innerHTML=`<div class="ex">${buildHint(toks,pos)}${miss>=2?' המילה הנכונה מסומנת.':''}</div>`;
+    if(miss>=2){const h=[...G.st.querySelectorAll('.tile')].find(z=>!z.disabled&&tiles[+z.dataset.j].t===toks[pos]);if(h)h.classList.add('hint')}}}}
+ round()}
+
+/* נכון או לא: מילה או משפט מול תמונה */
+function gameTF(sid){const d=stageData(PR(),sid),G=gameShell('✔️ נכון או לא?',sid);
+ const items=[],ws=d.words;
+ shuf(ws).slice(0,5).forEach(w=>{const others=ws.filter(x=>x!==w&&W[x].e!==W[w].e),yes=Math.random()<.5||!others.length,o=yes?w:pick(others);
+  items.push({e:W[w].e,en:o,yes,ex:yes?`נכון: ${W[w].e} = ${E(w)} (${W[w].he}).`:`${E(o)} זה ${W[o].he}. בתמונה ${W[w].e} יש ${W[w].he}, ובאנגלית ${E(w)}.`,bag:[w,o],fix:w})});
+ shuf(d.gram).slice(0,5).forEach(it=>{const fill=o=>it.s?(it.s.includes('___')?it.s.replace('___',o):it.s+' '+o):o,good=fill(it.o[0]),yes=Math.random()<.5,en=yes?good:fill(pick(it.o.slice(1)));
+  items.push({e:it.e,en,yes,tag:it.tag,ex:(yes?'':'המשפט הנכון: '+E(good)+'<br>')+it.x,bag:[good],fix:good})});
+ const list=shuf(items);let r=0,right=0,streakN=0;
+ function round(){if(r>=list.length){const st=stars3({right,total:list.length});return gameWin('סיימתם את המשחק!',st,`${right} / ${list.length} נכונות`,G.earned,sid,()=>gameTF(sid))}
+  const x=list[r];G.bar(r/list.length);G.ft.innerHTML='';G.st.className='stage1';void G.st.offsetWidth;G.st.className='stage1 in';
+  G.st.innerHTML=`${G.head(`${x.tag?`<small class="tag">${x.tag}</small>`:''}מתאים לתמונה?`)}<div class="qbig"><span class="emo xl">${x.e}</span><div class="sent">${E(x.en)}</div></div><div class="tfb"><button class="opt tf" data-v="1">✓ נכון</button><button class="opt tf" data-v="0">✗ לא נכון</button></div><div class="fb" id="fb"></div>`;
+  G.st.onclick=e=>{const b=e.target.closest('.tf');if(!b||b.disabled)return;const ok=(b.dataset.v==='1')===x.yes,bn=G.bn();
+   G.st.querySelectorAll('.tf').forEach(z=>{z.disabled=true;if((z.dataset.v==='1')===x.yes)z.classList.add('ok');else if(z===b)z.classList.add('no')});r++;
+   if(ok){right++;streakN++;SFX.ok();confetti(Math.min(40+streakN*10,100),b);mood(bn,streakN>=3?'dance':'happy');G.star(b);const msg=pick(CHEERS);praise(msg);
+    $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">${x.ex}</div>`}
+   else{streakN=0;SFX.bad();mood(bn,'sad');if(AU.has(x.fix))setTimeout(()=>AU.say(x.fix),500);
+    $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div><div class="ex">${x.ex}</div>`}
+   G.foot(bagItems({after:x.bag,html:x.en},d.known,false),r>=list.length?'סיימתי!':'הבא ←',round);$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+ round()}
 
 /* ---------- התחלה ---------- */
 AU.load().then(()=>{if(PR())screenMap();else screenProfiles()});
