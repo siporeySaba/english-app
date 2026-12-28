@@ -119,7 +119,7 @@ const wordQ={
 const firstLetter=w=>`המילה מתחילה באות ${E(w[0])}, כמו שהיא נשמעת בהתחלה.`;
 function hint(w,o){const d=o.find(x=>x!==w&&x[0]===w[0]);return d?`שימו לב: גם ${E(d)} מתחילה ב־${E(w[0])}, אבל היא ${W[d].he}.`:firstLetter(w)}
 const gramQ=(it,check)=>{const full=it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0];
- return{kind:'q',check,prompt:it.t||(it.s.includes('___')?'בוחרים את המילה החסרה':'בוחרים את התשובה'),big:`<span class="emo lg">${it.e}</span>${it.s?`<div class="sent">${E(it.s).replace('___','<u>___</u>')}</div>`:''}`,cls:it.o.some(x=>x.length>8)?'lines':'words',opts:shuf(it.o).map(x=>({h:E(x),v:x})),a:it.o[0],after:[full],ex:it.x,re:!check}};
+ return{kind:'q',check,prompt:it.t||(it.s.includes('___')?'בוחרים את המילה החסרה':'בוחרים את התשובה'),big:`<span class="emo lg">${it.e}</span>${it.s?`<div class="sent">${E(it.s).replace('___','<u>___</u>')}</div>`:''}`,cls:it.o.some(x=>x.length>8)?'lines':'words',opts:shuf(it.o).map(x=>({h:E(x),v:x})),a:it.o[0],after:[full],ex:it.x,re:!check,gram:true,pre:it.s||''}};
 const readQ=it=>({kind:'q',prompt:'קוראים ובוחרים את התמונה',big:`<div class="sent rd">${E(it.s)}</div>`,cls:'pics',opts:shuf([it.e,...it.o]).map(x=>({h:`<span class="emo">${x}</span>`,v:x})),a:it.e,after:[it.s],ex:`קראתם: ${E(it.s)}<br>${readHe(it.s)}`});
 /* רואים אות ובוחרים תמונה שמתחילה בה */
 const startQ=(c,lets)=>{const w=LETTER_WORD[c],kw=c==='X'?'X is in box.':`${c} is for ${w}.`,o=shuf([c,...shuf(lets.filter(x=>x!==c&&c!=='X'&&x!=='X')).slice(0,2)]);
@@ -142,7 +142,9 @@ function lessonSents(l){const o=[],seen=new Set(),add=(en,e)=>{if(!seen.has(en))
  [...l.gram.p,...l.gram.c].forEach(it=>add(it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0],it.e));
  l.read.forEach(r=>add(r.s,r.e));return o}
 
-/* ---------- התרמילון: המילים והמשפטים שעל המסך, עם פירוש וכפתור השמעה ---------- */
+/* ---------- התרמילון: המילים והמשפטים שעל המסך, עם פירוש וכפתור השמעה ----------
+   בדקדוק מציגים כל מילה שיש לה פירוש, גם אם עוד לא נלמדה, כדי שלא תעצור את הילד */
+const ALLW=new Set(Object.keys(W));
 function bagItems(s,known,withEx){
  const keys=[...(s.after||[]),...(s.play||[]),...(s.btns||[]).map(b=>b[0]),...(s.bag||[])].filter(k=>k&&!k.startsWith('letter:'));
  const txt=[s.html||'',s.big||'',...(s.opts||[]).map(o=>o.h),withEx?s.ex||'':'',keys.join(' ')].join(' ').replace(/<[^>]+>/g,' ').replace(/&#39;|&apos;/g,"'");
@@ -245,7 +247,8 @@ function play(steps,o){const p=PR();ticking=true;document.body.classList.add('in
  const st=$('#st'),ft=$('#ft');
  $('#quit').onclick=()=>ask({q:o.practice?'לצאת מהתרגול?':'לצאת מהשיעור?',sub:o.practice?'אפשר לחזור לתרגל מתי שרוצים.':'מה שעשיתם בשיעור הזה לא יישמר, ובפעם הבאה מתחילים אותו מההתחלה.',stay:'ממשיכים ללמוד',go:'יוצאים',onGo:screenMap});
  const known=o.known||new Set();
- const foot=(s,withEx)=>{ft.innerHTML=`${s.nobag?'':bagHTML(bagItems(s,known,withEx))}<button class="btn big go" id="nx">${k>=steps.length-1?'סיימתי!':'הבא ←'}</button>`;sayBtns(ft);$('#nx').onclick=next};
+ /* תרמילון רק בתרגול דקדוק: שם יש משפט שלם, ושאר המילים לא צריכות לעצור את הילד */
+ const foot=(s,withEx)=>{ft.innerHTML=`${s.gram?bagHTML(bagItems(s,ALLW,withEx)):''}<button class="btn big go" id="nx">${k>=steps.length-1?'סיימתי!':'הבא ←'}</button>`;sayBtns(ft);$('#nx').onclick=next};
  const bar=()=>{const done=steps.slice(0,k).filter(s=>s.kind!=='sec').length;$('#barI').style.width=(100*done/Math.max(1,qCount()))+'%'};
  const star=(el,n=1)=>{p.stars+=n;earned+=n;save();flyStar(el,$('#starChip'));setTimeout(()=>{const s=$('#starN');if(s)s.textContent=p.stars},800)};
  function next(){AU.stop();k++;show()}
@@ -263,6 +266,11 @@ function play(steps,o){const p=PR();ticking=true;document.body.classList.add('in
  function question(s){
   st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.tag?`<small class="tag">${s.tag}</small>`:''}${s.prompt}</div></div><div class="qbig">${s.big}</div><div class="opts ${s.cls}" id="op">${s.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
   sayBtns(st);if(s.hear)setTimeout(()=>AU.say(s.hear),250);
+  /* בדקדוק התרמילון גלוי כבר לפני התשובה: מילות המשפט, ומילים שמופיעות בכל האפשרויות.
+     מילה שמופיעה רק בחלק מהאפשרויות לא נכנסת, כדי לא לגלות את התשובה */
+  if(s.gram){const ws=t=>new Set((t.match(/[A-Za-z][A-Za-z'-]*/g)||[]).map(baseW).filter(Boolean)),os=s.opts.map(x=>ws(x.v)),inAll=w=>os.every(o=>o.has(w));
+   const ban=new Set(os.flatMap(o=>[...o]).filter(w=>!inAll(w)));
+   ft.innerHTML=bagHTML(bagItems({kind:'q',html:[s.pre,...s.opts.map(x=>x.v)].join(' ')},ALLW,false).filter(x=>!ban.has(x.k)));sayBtns(ft)}
   const bn=st.querySelector('.qch .bun');
   $('#op').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ch=s.opts[+b.dataset.i].v,ok=ch===s.a;
    st.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const v=s.opts[+x.dataset.i].v;if(v===s.a)x.classList.add('ok');else if(x===b)x.classList.add('no')});
@@ -352,7 +360,7 @@ function gameMem(sid){const d=stageData(PR(),sid),G=gameShell('🃏 זוגות',
   if(c1.w===c2.w){b1.classList.add('ok');b2.classList.add('ok');found++;got.unshift(c1.w);SFX.ok();confetti(40,b2);mood(bn,'happy');G.star(b2);
    $('#fb').innerHTML=`<div class="ex">זוג! ${W[c1.w].e} = ${E(c1.w)} (${W[c1.w].he})</div>`;G.bar(found/ws.length);
    const done=found===ws.length,st=moves<=ws.length*1.5?3:moves<=ws.length*2.2?2:1;
-   G.foot(got.slice(0,6).map(wItem),done?'סיימתי!':'',()=>gameWin('מצאתם את כל הזוגות!',st,`${ws.length} זוגות ב־${moves} ניסיונות`,G.earned,sid,()=>gameMem(sid)));
+   G.foot([],done?'סיימתי!':'',()=>gameWin('מצאתם את כל הזוגות!',st,`${ws.length} זוגות ב־${moves} ניסיונות`,G.earned,sid,()=>gameMem(sid)));
    if(done)mood(bn,'dance')}
   else{lock=true;SFX.bad();mood(bn,'sad');
    const pw=c1.t==='w'?c1:c2.t==='w'?c2:null,pp=c1.t==='p'?c1:c2.t==='p'?c2:null;
@@ -392,7 +400,7 @@ function gameTF(sid){const d=stageData(PR(),sid),G=gameShell('✔️ נכון א
  shuf(ws).slice(0,5).forEach(w=>{const others=ws.filter(x=>x!==w&&W[x].e!==W[w].e),yes=Math.random()<.5||!others.length,o=yes?w:pick(others);
   items.push({e:W[w].e,en:o,yes,ex:yes?`נכון: ${W[w].e} = ${E(w)} (${W[w].he}).`:`${E(o)} זה ${W[o].he}. בתמונה ${W[w].e} יש ${W[w].he}, ובאנגלית ${E(w)}.`,bag:[w,o],fix:w})});
  shuf(d.gram).slice(0,5).forEach(it=>{const fill=o=>it.s?(it.s.includes('___')?it.s.replace('___',o):it.s+' '+o):o,good=fill(it.o[0]),yes=Math.random()<.5,en=yes?good:fill(pick(it.o.slice(1)));
-  items.push({e:it.e,en,yes,tag:it.tag,ex:(yes?'':'המשפט הנכון: '+E(good)+'<br>')+it.x,bag:[good],fix:good})});
+  items.push({e:it.e,en,yes,gram:true,tag:it.tag,ex:(yes?'':'המשפט הנכון: '+E(good)+'<br>')+it.x,bag:[good],fix:good})});
  const list=shuf(items);let r=0,right=0,streakN=0;
  function round(){if(r>=list.length){const st=stars3({right,total:list.length});return gameWin('סיימתם את המשחק!',st,`${right} / ${list.length} נכונות`,G.earned,sid,()=>gameTF(sid))}
   const x=list[r];G.bar(r/list.length);G.ft.innerHTML='';G.st.className='stage1';void G.st.offsetWidth;G.st.className='stage1 in';
@@ -403,7 +411,7 @@ function gameTF(sid){const d=stageData(PR(),sid),G=gameShell('✔️ נכון א
     $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">${x.ex}</div>`}
    else{streakN=0;SFX.bad();mood(bn,'sad');if(AU.has(x.fix))setTimeout(()=>AU.say(x.fix),500);
     $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div><div class="ex">${x.ex}</div>`}
-   G.foot(bagItems({after:x.bag,html:x.en},d.known,false),r>=list.length?'סיימתי!':'הבא ←',round);$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+   G.foot(x.gram?bagItems({after:x.bag,html:x.en},ALLW,false):[],r>=list.length?'סיימתי!':'הבא ←',round);$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  round()}
 
 /* ---------- התחלה ---------- */

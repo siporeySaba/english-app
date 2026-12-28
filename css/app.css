@@ -131,7 +131,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .bw b{font:700 17px var(--en);white-space:nowrap}
 .bw small{font:600 14px var(--body);color:var(--ink2);white-space:nowrap}
 .bw.s{background:var(--sun);flex-wrap:wrap;column-gap:6px;row-gap:0}.bw.s b{font-size:15px;white-space:normal}.bw.s small{color:var(--ink);white-space:normal}
-.go{min-width:200px}
+.btn.go{min-width:200px}
 .card{background:var(--paper);border:var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px 16px;text-align:center}
 .card h3{font-size:42px;margin-bottom:6px}.card h3 small{display:block;font:600 16px var(--body);color:var(--ink2);margin-top:4px}
 .card h3 .en{font-size:30px}
