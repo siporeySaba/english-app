@@ -47,7 +47,7 @@ function screenProfiles(){ticking=false;AU.stop();
  app.innerHTML=`<div class="screen home"><div class="hero">${BUN('dance','white')}<h1>אנגלית <span>עם שושו</span></h1><span class="pill">שיעור אחד בכל יום · 10 דקות</span><p>מתחילים מאפס: אותיות, צלילים, מילים, ואז קוראים ומדברים.</p></div>
  <h2 class="h2">מי לומד עכשיו?</h2><div class="profs">${profiles.map(p=>`<button class="prof" data-p="${p.id}"><span class="po">${BUN('',p.color,false)}</span><b>${esc(p.name)}</b></button>`).join('')}
  <button class="prof add" id="addP"><span class="po plus">+</span><b>ילד או ילדה חדשים</b></button></div>${HILLS}</div>`;
- app.onclick=e=>{const b=e.target.closest('[data-p]');if(b){curId=b.dataset.p;store.set('ea-cur',curId);SFX.pop();screenMap()}else if(e.target.closest('#addP'))newProfile()}}
+ app.onclick=e=>{const b=e.target.closest('[data-p]');if(b){curId=b.dataset.p;store.set('ea-cur',curId);SFX.pop();screenHome()}else if(e.target.closest('#addP'))newProfile()}}
 function newProfile(){let col=COLORS[profiles.length%COLORS.length];
  app.innerHTML=`<div class="screen home newp"><button class="back" id="bk" aria-label="חזרה">→</button><h2 class="h2">פרופיל חדש</h2>
  <label class="fld">איך קוראים לך? (בעברית)<input id="nm" maxlength="14" autocomplete="off"></label>
@@ -55,10 +55,51 @@ function newProfile(){let col=COLORS[profiles.length%COLORS.length];
  <button class="btn big" id="ok">יוצאים לדרך!</button>${HILLS}</div>`;
  app.onclick=e=>{const c=e.target.closest('[data-c]');if(c){col=c.dataset.c;app.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x===c));SFX.pop()}
   if(e.target.closest('#bk'))screenProfiles();
-  if(e.target.closest('#ok')){const n=$('#nm').value.trim();if(!n){$('#nm').focus();return}const p={id:'p'+Date.now().toString(36),name:n,color:col,done:{},time:{},stars:0,early:null,unlockAll:false};profiles.push(p);save();curId=p.id;store.set('ea-cur',curId);screenMap()}}}
+  if(e.target.closest('#ok')){const n=$('#nm').value.trim();if(!n){$('#nm').focus();return}const p={id:'p'+Date.now().toString(36),name:n,color:col,done:{},time:{},stars:0,early:null,unlockAll:false};profiles.push(p);save();curId=p.id;store.set('ea-cur',curId);screenHome()}}}
+
+/* ---------- מסך הבית: הסבר קצר, השיעור של היום, וכניסה לשיעורים, לתרגול ולמשחקים ---------- */
+let backTo=()=>screenHome(),gBack=()=>screenHome();
+const topBar=p=>`<header class="mtop"><button class="who" id="who">${BUN('',p.color,false)}<b>${esc(p.name)}</b></button>
+  <span class="chip" title="ימים ברצף">${FLAME}${streak(p)}</span><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span><span class="ring" id="ring"></span><button class="gear" id="parent" aria-label="אזור ההורים">${GEAR}</button></header>`;
+const stageOf=u=>u.kind==='lesson'?u.lesson.stage:u.lessons[0].stage;
+const DAYS=['א','ב','ג','ד','ה','ו','ש'];
+function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();document.body.classList.remove('inlesson');backTo=screenHome;
+ const ni=nextIdx(p),u=UNITS[ni],st=u&&status(p,ni),lw=learnedWords(p).length,gs=STAGES.filter(s=>stageData(p,s.id)),wd=new Date().getDay();
+ const S=u&&STAGES.find(s=>s.id===stageOf(u));
+ const name=u?(u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n+': '+u.lesson.title):'';
+ const sub=u?(u.kind==='summary'?'חוזרים על כל מה שלמדנו השבוע':'דקדוק: '+u.lesson.gram.title):'';
+ const todayCard=!u?`<div class="today done"><span class="emo lg">🎉</span><div><b>סיימתם את כל השיעורים שיש כרגע!</b><small>שלבים חדשים בדרך. בינתיים אפשר לתרגל ולשחק.</small></div></div>`
+  :st.s==='open'?`<button class="today go" data-u="${ni}"><span class="tdl">${u.kind==='summary'?'הסיכום של היום':'השיעור של היום'}${S?` · שלב ${S.id}, ${S.name}`:''}</span><b class="tdn">${name}</b><small>${sub}</small><span class="btn big tdb">מתחילים ▶</span></button>`
+  :`<div class="today wait"><span class="emo lg">${wd===6?'🕯️':'🌙'}</span><div><b>${st.why}</b><small>בינתיים אפשר לתרגל ולשחק.</small></div></div>`;
+ const intro=lw?`כבר למדתם <b>${lw}</b> מילים! אחרי השיעור של היום אפשר לתרגל ולשחק.`
+  :`לומדים כאן אנגלית מההתחלה. כל יום שיעור קצר של 10 דקות, ורק נוגעים ומקשיבים.`;
+ const tile=(id,ic,t,ab,on,off)=>`<button class="gcard tile2 ${on?'':'off'}" id="${id}"><span class="gic">${ic}</span><span class="gtx"><b>${t}</b><small>${on?ab:off}</small></span></button>`;
+ app.innerHTML=`<div class="screen hm">${topBar(p)}
+  <div class="hhero">${BUN('happy',p.color)}<div class="bub"><b>שלום ${esc(p.name)}!</b><p>${intro}</p></div></div>
+  ${todayCard}
+  <div class="tiles2">
+   ${tile('tl','🗺️','השיעורים','כל השלבים והשיעורים במפה',true)}
+   ${tile('tp','💪','תרגול','חוזרים על מילים וכללים שלמדנו',lw,'נפתח אחרי השיעור הראשון')}
+   ${tile('tg','🎲','משחקים','זוגות, בונים משפט, נכון או לא',gs.length,'נפתחים אחרי השיעור הראשון')}
+  </div>
+  <div class="week" aria-label="השבוע">${DAYS.map((d,i)=>`<span class="${i===wd?'now':''} ${i===6?'rest':i===5?'sum':''}"><b>${d}</b><small>${i===6?'מנוחה':i===5?'סיכום':'שיעור'}</small></span>`).join('')}</div>
+  ${HILLS}</div>`;
+ drawRing($('#ring'),p);
+ app.onclick=e=>{const n=e.target.closest('[data-u]');if(n){SFX.pop();return runUnit(+n.dataset.u)}
+  if(e.target.closest('#who'))return screenProfiles();
+  if(e.target.closest('#parent'))return parentGate();
+  if(e.target.closest('#tl')){SFX.pop();return screenMap()}
+  if(e.target.closest('#tp')){if(!lw){SFX.bad();return toast('התרגול נפתח אחרי השיעור הראשון.')}SFX.pop();return runPractice()}
+  if(e.target.closest('#tg')){if(!gs.length){SFX.bad();return toast('המשחקים נפתחים אחרי השיעור הראשון.')}SFX.pop();gBack=screenHome;return gs.length===1?screenGames(gs[0].id):screenGamesHub(gs)}}}
+/* כשיש משחקים ביותר משלב אחד: בוחרים שלב */
+function screenGamesHub(gs){const p=PR();ticking=false;AU.stop();
+ app.innerHTML=`<div class="screen games"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">משחקי חזרה</span><h2>באיזה שלב?</h2></div></header>
+ <p class="gsub">בוחרים שלב, ומשחקים עם המילים והכללים שלמדנו בו.</p>
+ <div class="glist">${gs.map(s=>{const d=stageData(p,s.id);return `<button class="gcard" data-st="${s.id}" style="--sc:${s.col}"><span class="gic">${s.ic}</span><span class="gtx"><b>שלב ${s.id}: ${s.name}</b><small>${d.words.length} מילים ${d.ls.length===1?'וכלל אחד':'ו־'+d.ls.length+' כללים'}</small></span></button>`}).join('')}</div>${HILLS}</div>`;
+ app.onclick=e=>{if(e.target.closest('#bk'))return screenHome();const b=e.target.closest('[data-st]');if(b){SFX.pop();gBack=()=>screenGamesHub(gs);screenGames(+b.dataset.st)}}}
 
 /* ---------- המפה ---------- */
-function screenMap(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();document.body.classList.remove('inlesson');
+function screenMap(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();document.body.classList.remove('inlesson');backTo=screenMap;
  const ni=nextIdx(p);
  const node=(u,i)=>{const st=status(p,i),cur=i===ni&&st.s==='open',S=u.kind==='summary';
   const tag=st.s==='done'?`<span class="tag ok">${STAR.repeat(st.stars)}${STAR0.repeat(3-st.stars)}</span>`:cur?'<span class="tag go">היום</span>':st.s==='open'?'<span class="tag">פתוח</span>':st.s==='wait'?'<span class="tag miss">מחר</span>':'<span class="tag miss">נעול</span>';
@@ -66,10 +107,10 @@ function screenMap(){const p=PR();if(!p)return screenProfiles();ticking=false;AU
  const stageHTML=STAGES.map(s=>{const us=UNITS.map((u,i)=>[u,i]).filter(([u])=>(u.kind==='lesson'?u.lesson.stage:u.lessons[0].stage)===s.id);
   const gd=us.length&&stageData(p,s.id);
   return `<section class="stage" style="--sc:${s.col}"><div class="shead"><span class="snum">שלב ${s.id}</span><h2>${s.name}</h2><p>${s.about}</p>${gd?`<button class="btn sm gbtn" data-games="${s.id}">🎲 משחקי חזרה</button>`:''}</div>
-  ${us.length?`<div class="path">${us.map(([u,i])=>node(u,i)).join('')}</div>`:`<div class="soon">בקרוב! השלב ייפתח אחרי שלב ${s.id-1}.</div>`}</section>`}).join('');
- const lw=learnedWords(p).length,sk=streak(p);
- app.innerHTML=`<div class="screen map"><header class="mtop"><button class="who" id="who">${BUN('',p.color,false)}<b>${esc(p.name)}</b></button>
-  <span class="chip" title="ימים ברצף">${FLAME}${sk}</span><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span><span class="ring" id="ring"></span><button class="gear" id="parent" aria-label="אזור ההורים">${GEAR}</button></header>
+  ${us.length?`<div class="path">${us.map(([u,i])=>node(u,i)).join('')}</div>`:`<div class="soon"><b>בקרוב!</b> השלב ייפתח אחרי שלב ${s.id-1}.${s.topics?`<div class="tops">${s.topics.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div>`}</section>`}).join('');
+ const lw=learnedWords(p).length;
+ app.innerHTML=`<div class="screen map">${topBar(p)}
+  <div class="gtop mback"><button class="back" id="bk" aria-label="חזרה למסך הבית">→</button><h2>השיעורים</h2></div>
   <div class="goal">המטרה היומית: <b>${GOAL_MIN} דקות</b> · ${lw?`למדתם <b>${lw}</b> מילים`:'השיעור הראשון מחכה!'}</div>
   ${stageHTML}
   ${lw?`<button class="btn practice" id="prac">תרגול נוסף, להשלמת ${GOAL_MIN} הדקות</button>`:''}</div>`;
@@ -77,9 +118,10 @@ function screenMap(){const p=PR();if(!p)return screenProfiles();ticking=false;AU
  setTimeout(()=>app.querySelector('.tix.cur')?.scrollIntoView({block:'center',behavior:'smooth'}),80);
  app.onclick=e=>{const n=e.target.closest('[data-u]');
   if(n){const i=+n.dataset.u,st=status(p,i);if(st.s==='open'||st.s==='done'){SFX.pop();runUnit(i)}else{SFX.bad();toast(st.why)}return}
+  if(e.target.closest('#bk'))return screenHome();
   if(e.target.closest('#who'))screenProfiles();
   if(e.target.closest('#parent'))parentGate();
-  const gb=e.target.closest('[data-games]');if(gb){SFX.pop();return screenGames(+gb.dataset.games)}
+  const gb=e.target.closest('[data-games]');if(gb){SFX.pop();gBack=screenMap;return screenGames(+gb.dataset.games)}
   if(e.target.closest('#prac'))runPractice()}}
 
 /* ---------- אזור ההורים ---------- */
@@ -93,9 +135,9 @@ function parentPanel(){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
  <label class="sw"><input type="checkbox" id="all" ${p.unlockAll?'checked':''}> לפתוח את כל השיעורים (מצב בדיקה)</label>
  <table class="prog">${rows}</table>
  <div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
-  if(e.target.closest('#early')){p.early=nu.id;save();closeModal();screenMap();toast('נפתח!')}
-  if(e.target.id==='all'){p.unlockAll=e.target.checked;save();screenMap();parentPanel()}
-  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null});save();screenMap()},onStay:parentPanel});
+  if(e.target.closest('#early')){p.early=nu.id;save();closeModal();backTo();toast('נפתח!')}
+  if(e.target.id==='all'){p.unlockAll=e.target.checked;save();backTo();parentPanel()}
+  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null});save();backTo()},onStay:parentPanel});
   if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);save();screenProfiles()},onStay:parentPanel});
   if(e.target.closest('#cls'))closeModal()})}
 function modal(html,on){closeModal();const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal();else on(e)};document.body.appendChild(d)}
@@ -245,7 +287,7 @@ function play(steps,o){const p=PR();ticking=true;document.body.classList.add('in
  app.innerHTML=`<div class="screen lesson"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span></header>
  <div class="ltitle" id="ltitle">${o.title}</div><main class="stage1" id="st"></main><footer class="lfoot" id="ft"></footer></div>`;
  const st=$('#st'),ft=$('#ft');
- $('#quit').onclick=()=>ask({q:o.practice?'לצאת מהתרגול?':'לצאת מהשיעור?',sub:o.practice?'אפשר לחזור לתרגל מתי שרוצים.':'מה שעשיתם בשיעור הזה לא יישמר, ובפעם הבאה מתחילים אותו מההתחלה.',stay:'ממשיכים ללמוד',go:'יוצאים',onGo:screenMap});
+ $('#quit').onclick=()=>ask({q:o.practice?'לצאת מהתרגול?':'לצאת מהשיעור?',sub:o.practice?'אפשר לחזור לתרגל מתי שרוצים.':'מה שעשיתם בשיעור הזה לא יישמר, ובפעם הבאה מתחילים אותו מההתחלה.',stay:'ממשיכים ללמוד',go:'יוצאים',onGo:()=>backTo()});
  const known=o.known||new Set();
  /* תרמילון רק בתרגול דקדוק: שם יש משפט שלם, ושאר המילים לא צריכות לעצור את הילד */
  const foot=(s,withEx)=>{ft.innerHTML=`${s.gram?bagHTML(bagItems(s,ALLW,withEx)):''}<button class="btn big go" id="nx">${k>=steps.length-1?'סיימתי!':'הבא ←'}</button>`;sayBtns(ft);$('#nx').onclick=next};
@@ -309,9 +351,9 @@ function finishPractice(r){celebrate('כל הכבוד על התרגול!',stars3
 function celebrate(t,st,r,more){const p=PR();ticking=false;document.body.classList.remove('inlesson');
  app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
  <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}+${r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${GOAL_MIN} דקות.</p>
- <div class="row"><button class="btn big" id="home">למפה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
+ <div class="row"><button class="btn big" id="home">הביתה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
  SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>AU.seq([C.LESSON_END,pick(C.PRAISE)],400),600);
- $('#home').onclick=screenMap;const pr=$('#prac');if(pr)pr.onclick=runPractice}
+ $('#home').onclick=screenHome;const pr=$('#prac');if(pr)pr.onclick=runPractice}
 
 /* =====================================================================
    משחקי חזרה לכל שלב: זוגות, בונים משפט, נכון או לא.
@@ -324,12 +366,12 @@ function stageData(p,sid){const ls=C.LESSONS.filter(l=>l.stage===sid&&(DEV||p.un
  const gram=ls.flatMap(l=>[...l.gram.p,...l.gram.c].map(it=>({...it,tag:l.gram.title})));
  return{ls,known,words,sents,gram}}
 function screenGames(sid){const p=PR(),d=stageData(p,sid),S=STAGES.find(x=>x.id===sid);ticking=false;AU.stop();document.body.classList.remove('inlesson');
- if(!d)return screenMap();
+ if(!d)return screenHome();
  const G=[['mem','🃏','זוגות','הופכים קלפים ומוצאים תמונה והמילה שלה',d.words.length>=3],['build','🧩','בונים משפט','מסדרים את המילים למשפט נכון',d.sents.length>=2],['tf','✔️','נכון או לא?','האם המילה או המשפט מתאימים לתמונה?',d.words.length>=3]];
- app.innerHTML=`<div class="screen games"><header class="gtop"><button class="back" id="bk" aria-label="חזרה למפה">→</button><div><span class="snum">שלב ${sid} · ${S.name}</span><h2>משחקי חזרה</h2></div></header>
+ app.innerHTML=`<div class="screen games"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">שלב ${sid} · ${S.name}</span><h2>משחקי חזרה</h2></div></header>
  <p class="gsub">משחקים רק עם מה שכבר למדתם: <b>${d.words.length}</b> מילים ${d.ls.length===1?'וכלל אחד':'ו־<b>'+d.ls.length+'</b> כללים'}.</p>
  <div class="glist">${G.filter(g=>g[4]).map(([id,ic,t,ab])=>`<button class="gcard" data-game="${id}"><span class="gic">${ic}</span><span class="gtx"><b>${t}</b><small>${ab}</small></span></button>`).join('')}</div>${HILLS}</div>`;
- app.onclick=e=>{if(e.target.closest('#bk'))return screenMap();const g=e.target.closest('[data-game]');if(g){SFX.pop();({mem:gameMem,build:gameBuild,tf:gameTF})[g.dataset.game](sid)}}}
+ app.onclick=e=>{if(e.target.closest('#bk'))return gBack();const g=e.target.closest('[data-game]');if(g){SFX.pop();({mem:gameMem,build:gameBuild,tf:gameTF})[g.dataset.game](sid)}}}
 function gameShell(title,sid){const p=PR();ticking=true;document.body.classList.add('inlesson');app.onclick=null;
  app.innerHTML=`<div class="screen lesson game"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span></header><div class="ltitle">${title}</div><main class="stage1 in" id="st"></main><footer class="lfoot" id="ft"></footer></div>`;
  $('#quit').onclick=()=>ask({q:'לצאת מהמשחק?',sub:'אפשר לחזור לשחק מתי שרוצים.',stay:'ממשיכים לשחק',go:'יוצאים',onGo:()=>screenGames(sid)});
@@ -415,6 +457,6 @@ function gameTF(sid){const d=stageData(PR(),sid),G=gameShell('✔️ נכון א
  round()}
 
 /* ---------- התחלה ---------- */
-AU.load().then(()=>{if(PR())screenMap();else screenProfiles()});
+AU.load().then(()=>{if(PR())screenHome();else screenProfiles()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

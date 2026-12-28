@@ -63,8 +63,14 @@ const STAGES=[
  {id:1,name:'האותיות',en:'Letters',ic:'🔤',col:'#7b5cff',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ומילה ראשונה לכל אות.'},
  {id:2,name:'תנועות קצרות',en:'Short vowels',ic:'🎵',col:'#ff9a2e',about:''+L('a, e, i, o, u')+' בתוך מילים קצרות, כמו '+L('cat, bed, pig, dog, sun')+'. מתחילים לקרוא מילים לבד.'},
  {id:3,name:'כללי תנועות',en:'Vowel rules',ic:'✨',col:'#22c7a0',soon:true,about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
- {id:4,name:'מילים ודקדוק',en:'Words & grammar',ic:'📚',col:'#2f7bff',soon:true,about:'103 המילים של הכיתה, '+L('am / is / are')+', '+L('have / has')+', '+L('there is / are')+', יחיד ורבים, וקריאת משפטים כמו במבחן.'}
+ {id:4,name:'פעולות',en:'Actions',ic:'🏃',col:'#2f7bff',soon:true,about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
+  topics:['פעלים ראשונים',L("I can / I can't"),L('I like'),'הוראות: '+L('sit, stand, open')]},
+ {id:5,name:'רבים, יש ואין',en:'Plurals & more',ic:'🧺',col:'#e0457b',soon:true,about:'כל הכללים של רבים, ואיך אומרים שיש למישהו משהו ושיש משהו במקום.',
+  topics:['רבים עם '+L('s')+' ועם '+L('es'),'רבים מיוחדים: '+L('fish, sheep, men'),L('have / has'),L('there is / there are')]},
+ {id:6,name:'זמנים',en:'Tenses',ic:'⏰',col:'#8a5a2b',soon:true,about:'מה קורה תמיד, מה קורה עכשיו, ומה קרה אתמול.',
+  topics:['הווה פשוט: '+L('I eat / he eats'),'הווה מתמשך: '+L('I am eating'),'עבר: '+L('was / were'),'עבר עם '+L('-ed')]}
 ];
+/* 103 מילות הבסיס נלמדות ברקע לאורך כל השלבים: כמה מהן בכל שיעור, כמילים חדשות וכמילות חזרה. */
 
 /* ---------- שיעורים ----------
  words: 3 חדשות ועוד 2 לחזרה (בשיעור הראשון 5 חדשות)
