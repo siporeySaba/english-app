@@ -12,7 +12,16 @@ const app=$('#app');
 /* ---------- שמירה על המכשיר ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let profiles=store.get('ea-profiles',[]),curId=store.get('ea-cur',null);
-const PR=()=>profiles.find(p=>p.id===curId);
+const PR=()=>{const p=profiles.find(p=>p.id===curId);if(p)applyWords(p);return p};
+/* כמה מילים חדשות בכל שיעור: ההורה בוחר 3, 5 או 7 (ברירת המחדל 5).
+   לכל שיעור יש מילים קבועות (3, ובשיעור הראשון 5). מה שחסר נלקח לפי הסדר מ־EXTRA.
+   המילים הנוספות של שיעור נשמרות בפרופיל (p.wx) כשמתחילים אותו, כך ששינוי ההגדרה משנה רק שיעורים שעוד לא התחילו */
+const PER_DAY=[3,5,7],perDay=p=>p.perDay||5;
+let BASE=null;
+function applyWords(p){const L=window.CONTENT.LESSONS;if(!BASE)BASE=new Map(L.map(l=>[l.id,[...l.words.new]]));
+ const wx=p.wx||{},taken=new Set([...BASE.values(),...Object.values(wx)].flat());
+ const q=window.CONTENT.EXTRA.filter(w=>!taken.has(w)&&AU.has(w));
+ for(const l of L){const base=BASE.get(l.id),ex=wx[l.id]||(p.done['L'+l.id]?[]:q.splice(0,Math.max(0,perDay(p)-base.length)));l.words.new=[...base,...ex]}}
 const save=()=>store.set('ea-profiles',profiles);
 const today=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
 const DEV=/[?&]dev=1/.test(location.search);
@@ -178,12 +187,14 @@ function parentPanel(){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
  modal(`<h3>אזור ההורים: ${esc(p.name)}</h3>
  <p class="small">היום: ${minutesToday(p)} דקות תרגול. ${learnedWords(p).length} מילים נלמדו.</p>
  ${nu?`<button class="btn sm" id="early">לפתוח עכשיו את ${nu.kind==='summary'?'סיכום שבוע '+nu.n:'שיעור '+nu.n}</button>`:''}
+ <div class="pd"><b>מילים חדשות בכל שיעור</b><div class="seg">${PER_DAY.map(n=>`<button class="${perDay(p)===n?'on':''}" data-pd="${n}">${n}</button>`).join('')}</div><small>השינוי חל על שיעורים שעוד לא התחילו. מילים שכבר נלמדו נשארות.</small></div>
  <label class="sw"><input type="checkbox" id="all" ${p.unlockAll?'checked':''}> לפתוח את כל השיעורים (מצב בדיקה)</label>
  <table class="prog">${rows}</table>
  <div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
   if(e.target.closest('#early')){p.early=nu.id;save();closeModal();backTo();toast('נפתח!')}
+  const pd=e.target.closest('[data-pd]');if(pd){p.perDay=+pd.dataset.pd;save();applyWords(p);backTo();parentPanel();toast(`${p.perDay} מילים חדשות בכל שיעור`)}
   if(e.target.id==='all'){p.unlockAll=e.target.checked;save();backTo();parentPanel()}
-  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null});save();backTo()},onStay:parentPanel});
+  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null,wx:{}});save();backTo()},onStay:parentPanel});
   if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);save();screenProfiles()},onStay:parentPanel});
   if(e.target.closest('#cls'))closeModal()})}
 function modal(html,on){closeModal();const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal();else on(e)};document.body.appendChild(d)}
@@ -287,7 +298,9 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  sec('מילים');
  nw.forEach(w=>S.push({kind:'card',cls:'wordcard',html:`<div class="new">מילה חדשה</div><span class="emo xxl">${W[w].e}</span><div class="word">${E(w)}</div><div class="he">${W[w].he}</div>`,play:[w,w],btns:[[w,'עוד פעם']]}));
  if(rv.length)S.push({kind:'card',html:`<h3>חוזרים על מילים שלמדנו</h3><div class="chips">${rv.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}</button>`).join('')}</div>`,play:rv});
- const wq=[...nw.map(w=>wordQ.hear(w,pool)),...nw.map(w=>wordQ.pic(w,pool)),...nw.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.hear(w,pool))];
+ /* עד 5 מילים: שלוש שאלות לכל מילה. מעל 5: שתיים, ושאלת קריאה רק לחצי מהן, כדי שהשיעור לא יתארך מדי */
+ const rd=nw.length>5?shuf(nw).slice(0,Math.ceil(nw.length/2)):nw;
+ const wq=[...nw.map(w=>wordQ.hear(w,pool)),...nw.map(w=>wordQ.pic(w,pool)),...rd.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.hear(w,pool))];
  S.push(...spread(wq));
  const g=l.gram;if(g){sec('דקדוק');
  S.push({kind:'card',cls:'rule',html:`<h3>${g.title} <small>${g.he}</small></h3>${g.explain.map(x=>`<p>${x}</p>`).join('')}<div class="exs">${g.ex.map(([en,he,e])=>`<button class="exl" data-say="${esc(en)}"><span class="emo">${e}</span><span>${E(en)}<small>${he}</small></span><i>${SPK}</i></button>`).join('')}</div>`,play:g.ex.map(x=>x[0])});
@@ -327,7 +340,8 @@ function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
  return S}
 
 /* ---------- הנגן: מציג צעד אחרי צעד ---------- */
-function runUnit(i){const p=PR(),u=UNITS[i];const steps=u.kind==='lesson'?lessonSteps(u.lesson,p):summarySteps(u,p);
+function runUnit(i){const p=PR(),u=UNITS[i];
+ if(u.kind==='lesson'){const l=u.lesson,b=BASE.get(l.id);p.wx=p.wx||{};if(!p.wx[l.id]){p.wx[l.id]=l.words.new.slice(b.length);save()}}const steps=u.kind==='lesson'?lessonSteps(u.lesson,p):summarySteps(u,p);
  play(steps,{known:taughtUpTo(u.kind==='lesson'?u.lesson.id:u.lessons[u.lessons.length-1].id),title:u.kind==='lesson'?`שיעור ${u.n}: ${u.lesson.title}`:`סיכום שבוע ${u.n}`,onEnd:r=>finishUnit(i,r)})}
 const maxDone=p=>Math.max(0,...C.LESSONS.filter(l=>p.done['L'+l.id]).map(l=>l.id));
 function runPractice(){const p=PR();play(practiceSteps(p),{known:taughtUpTo(maxDone(p)),title:'תרגול נוסף',practice:true,onEnd:r=>finishPractice(r)})}

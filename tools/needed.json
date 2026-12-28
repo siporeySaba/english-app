@@ -1,1 +1,132 @@
-[]
+[
+ {
+  "key": "bird",
+  "text": "bird",
+  "file": "bird-160pn.mp3"
+ },
+ {
+  "key": "cow",
+  "text": "cow",
+  "file": "cow-1woqz.mp3"
+ },
+ {
+  "key": "horse",
+  "text": "horse",
+  "file": "horse-175ly.mp3"
+ },
+ {
+  "key": "bear",
+  "text": "bear",
+  "file": "bear-12dnk.mp3"
+ },
+ {
+  "key": "monkey",
+  "text": "monkey",
+  "file": "monkey-tfoao.mp3"
+ },
+ {
+  "key": "mouse",
+  "text": "mouse",
+  "file": "mouse-oqd5t.mp3"
+ },
+ {
+  "key": "car",
+  "text": "car",
+  "file": "car-18hsy.mp3"
+ },
+ {
+  "key": "star",
+  "text": "star",
+  "file": "star-1m1y9.mp3"
+ },
+ {
+  "key": "book",
+  "text": "book",
+  "file": "book-1hpma.mp3"
+ },
+ {
+  "key": "house",
+  "text": "house",
+  "file": "house-3lo2u.mp3"
+ },
+ {
+  "key": "flower",
+  "text": "flower",
+  "file": "flower-1m8d2.mp3"
+ },
+ {
+  "key": "banana",
+  "text": "banana",
+  "file": "banana-1ocvs.mp3"
+ },
+ {
+  "key": "cake",
+  "text": "cake",
+  "file": "cake-12jle.mp3"
+ },
+ {
+  "key": "bread",
+  "text": "bread",
+  "file": "bread-1jlny.mp3"
+ },
+ {
+  "key": "water",
+  "text": "water",
+  "file": "water-kgxbt.mp3"
+ },
+ {
+  "key": "shoe",
+  "text": "shoe",
+  "file": "shoe-1731w.mp3"
+ },
+ {
+  "key": "hand",
+  "text": "hand",
+  "file": "hand-1il1x.mp3"
+ },
+ {
+  "key": "eye",
+  "text": "eye",
+  "file": "eye-12r0u.mp3"
+ },
+ {
+  "key": "nose",
+  "text": "nose",
+  "file": "nose-14dvj.mp3"
+ },
+ {
+  "key": "ear",
+  "text": "ear",
+  "file": "ear-sf58z.mp3"
+ },
+ {
+  "key": "boy",
+  "text": "boy",
+  "file": "boy-vkgxx.mp3"
+ },
+ {
+  "key": "girl",
+  "text": "girl",
+  "file": "girl-191hw.mp3"
+ },
+ {
+  "key": "baby",
+  "text": "baby",
+  "file": "baby-jc5nx.mp3"
+ },
+ {
+  "key": "bike",
+  "text": "bike",
+  "file": "bike-1ihjh.mp3"
+ },
+ {
+  "key": "train",
+  "text": "train",
+  "file": "train-xdz9m.mp3"
+ },
+ {
+  "key": "door",
+  "text": "door",
+  "file": "door-9f7qy.mp3"
+ }
+]

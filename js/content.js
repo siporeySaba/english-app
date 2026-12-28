@@ -51,7 +51,33 @@ hot|חם|🔥
 bus|אוטובוס|🚌
 cup|ספל|☕
 duck|ברווז|🦆
-bug|חרק קטן|🐛`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
+bug|חרק קטן|🐛
+bird|ציפור|🐦
+cow|פרה|🐄
+horse|סוס|🐴
+bear|דוב|🐻
+monkey|קוף|🐒
+mouse|עכבר|🐭
+car|מכונית|🚗
+star|כוכב|⭐
+book|ספר|📖
+house|בית|🏠
+flower|פרח|🌸
+banana|בננה|🍌
+cake|עוגה|🍰
+bread|לחם|🍞
+water|מים|💧
+shoe|נעל|👟
+hand|יד|✋
+eye|עין|👁️
+nose|אף|👃
+ear|אוזן|👂
+boy|ילד|👦
+girl|ילדה|👧
+baby|תינוק|👶
+bike|אופניים|🚲
+train|רכבת|🚂
+door|דלת|🚪`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
 
 /* ---------- אותיות: שם האות (איך מבטאים אותה לבד) ומילה לדוגמה ---------- */
 const LETTER_SAY={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'ef',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zee'};
@@ -71,6 +97,11 @@ const STAGES=[
   topics:['הווה פשוט: '+L('I eat / he eats'),'הווה מתמשך: '+L('I am eating'),'עבר: '+L('was / were'),'עבר עם '+L('-ed')]}
 ];
 /* 103 מילות הבסיס נלמדות ברקע לאורך כל השלבים: כמה מהן בכל שיעור, כמילים חדשות וכמילות חזרה. */
+
+/* מילים נוספות לשיעורים, לפי הסדר. ההורה בוחר כמה מילים חדשות בכל שיעור (3, 5 או 7),
+   ומה שחסר מעל המילים הקבועות של השיעור נלקח מכאן. מילה בלי הקלטה מדלגים עליה. */
+const EXTRA=['goat','rabbit','bird','car','star','cow','book','house','queen','horse','banana','nest','bear','cake','van','monkey','flower','watch','mouse','shoe',
+ 'octopus','bread','hand','eye','insect','water','nose','ear','yo-yo','boy','girl','baby','bike','train','door','red','pen','sit','hot','bug'];
 
 /* ---------- שיעורים ----------
  words: 3 חדשות ועוד 2 לחזרה (בשיעור הראשון 5 חדשות)
@@ -290,5 +321,5 @@ const HE_SAY=['מקשיבים ובוחרים את התמונה','איזו מיל
  'מתחילים בנקודה הירוקה, ועוברים עם האצבע על הנקודות.','מתחילים שוב בנקודה הירוקה','כותבים לבד עם האצבע, בין הקווים, כמו בדוגמה.'];
 const LESSON_END='You finished the lesson!';
 
-window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY};
+window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY,EXTRA};
 })();

@@ -471,3 +471,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .psay{display:inline-grid;place-items:center;width:30px;height:30px;margin-inline-start:6px;vertical-align:middle;border-radius:50%;background:var(--paper);border:var(--line);box-shadow:var(--sh2);padding:0}
 .psay svg{width:16px;height:16px}
 .praise.bi{width:max-content;max-width:90vw;white-space:normal;text-align:center}.praise.bi b{font-size:clamp(28px,9vw,40px)}.praise.bi.big b{font-size:clamp(30px,10vw,46px)}
+
+/* אזור ההורים: כמה מילים בכל שיעור */
+.pd{display:grid;gap:6px;margin:10px 0;text-align:start}
+.pd small{opacity:.7;font-size:13px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:8px 0;border-radius:12px;border:var(--line);background:var(--paper);font:700 20px var(--display)}
+.seg button.on{background:var(--ink);color:var(--paper)}
