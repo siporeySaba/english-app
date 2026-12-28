@@ -86,7 +86,7 @@ function navClick(e){const p=PR();
 /* ---------- מסך הבית: מה לומדים היום, כמה כבר למדנו, ומה למדנו ---------- */
 function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');backTo=screenHome;onBack=null;
  const ni=nextIdx(p),u=UNITS[ni],st=u?status(p,ni):null,lw=learnedWords(p),nl=new Set(learnedLetters(p)).size,S=u?STAGES.find(s=>s.id===stageOf(u)):STAGES.filter(s=>UNITS.some(x=>stageOf(x)===s.id)).pop();
- const doneL=C.LESSONS.filter(l=>p.done['L'+l.id]);
+ const doneL=C.LESSONS.filter(l=>p.done['L'+l.id]&&l.gram);
  const chip=w=>`<button class="tw" data-say="${esc(w)}"><span class="emo">${W[w].e}</span>${E(w)}</button>`;
  /* השיעור של היום (או הבא) ומה לומדים בו */
  let today;
@@ -96,8 +96,9 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
   if(L){if(L.letters)rows+=`<div class="trow"><span class="tl">אותיות</span><span class="tv lets" dir="ltr">${[...L.letters].map(c=>`<i>${c}${c.toLowerCase()}</i>`).join('')}</span></div>`;
    if(L.vowel)rows+=`<div class="trow"><span class="tl">צליל</span><span class="tv">התנועה ${E(L.vowel)} כמו ב־${E(L.vwords[0])}</span></div>`;
    rows+=`<div class="trow"><span class="tl">מילים</span><span class="tv tws">${L.words.new.map(chip).join('')}</span></div>`;
-   rows+=`<div class="trow"><span class="tl">דקדוק</span><span class="tv"><span class="gt">${L.gram.title}</span>${L.gram.short?`<small>${L.gram.short}</small>`:''}</span></div>`}
-  else{const ls=u.lessons;rows=`<div class="trow"><span class="tl">חוזרים</span><span class="tv">על כל השבוע: ${[...new Set(ls.flatMap(l=>l.words.new))].length} מילים, ו־${ls.length} כללים</span></div><div class="trow"><span class="tl">כללים</span><span class="tv">${ls.map(l=>l.gram.title).join(' · ')}</span></div>`}
+   if(L.letters)rows+=`<div class="trow"><span class="tl">כתיבה</span><span class="tv">כותבים כל אות, גדולה וקטנה: קודם רואים איך, אחר כך מחברים נקודות, ובסוף כותבים לבד.</span></div>`;
+   if(L.gram)rows+=`<div class="trow"><span class="tl">דקדוק</span><span class="tv"><span class="gt">${L.gram.title}</span>${L.gram.short?`<small>${L.gram.short}</small>`:''}</span></div>`}
+  else{const ls=u.lessons.filter(l=>l.gram);rows=ls.length?`<div class="trow"><span class="tl">חוזרים</span><span class="tv">על כל השבוע: ${[...new Set(ls.flatMap(l=>l.words.new))].length} מילים, ו־${ls.length} כללים</span></div><div class="trow"><span class="tl">כללים</span><span class="tv">${ls.map(l=>l.gram.title).join(' · ')}</span></div>`:`<div class="trow"><span class="tl">חוזרים</span><span class="tv">על כל האותיות והמילים של השבוע, וכותבים אותיות לבד.</span></div>`}
   today=`<section class="tcard ${open?'':'wait'}"><small class="tk">${open?(u.kind==='summary'?'הסיכום של היום':'השיעור של היום'):(u.kind==='summary'?'הסיכום הבא':'השיעור הבא')} · שלב ${S.id}: ${S.name}</small>
    <h3>${u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n+': '+u.lesson.title}</h3>${rows}
    ${open?`<button class="btn big tgo" data-u="${ni}">מתחילים ▶</button>`:`<p class="twait">${st.why} בינתיים אפשר לתרגל ולשחק.</p>`}</section>`}
@@ -136,12 +137,12 @@ function screenPath(){const p=PR();if(!p)return screenProfiles();ticking=false;A
  const H=y+10,ci=ni>=0?pts.findIndex(q=>q.i===ni):pts.length-1,walk=pathCurve(pts.slice(0,ci+1));
  const svg=`<svg class="trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="tr0" d="${pathCurve(pts)}"/><path class="tr1" d="${walk}"/><path class="tr2" d="${walk}"/></svg>`;
  let trees='';for(let ty=150,j=0;ty<H-60;ty+=150,j++){const L=j%2===0;trees+=`<span class="tree" style="left:${L?7:93}%;top:${ty}px">${TREE(...TREES[j%3])}</span><span class="tree sm" style="left:${L?93:7}%;top:${ty+72}px">${TREE(...TREES[(j+1)%3])}</span>`}
- const items=pts.map(q=>{if(q.t==='b'){const s=q.s,rules=q.us.filter(([u])=>u.kind==='lesson').map(([u])=>u.lesson.gram.title);
+ const items=pts.map(q=>{if(q.t==='b'){const s=q.s,rules=q.us.filter(([u])=>u.kind==='lesson'&&u.lesson.gram).map(([u])=>u.lesson.gram.title);
    return `<div class="sign ${q.off?'off':''}${q.soon?' ss':''}" style="top:${q.y}px"><small>שלב ${s.id}</small><h3>${s.name}</h3>${s.learn?`<span class="what">${s.learn}</span>`:''}${rules.length?`<div class="rules"><small>דקדוק</small><div class="tops">${rules.map(t=>`<span>${t}</span>`).join('')}</div></div>`:''}${q.soon?`<span class="why">בקרוב! נפתח אחרי שלב ${s.id-1}</span>${s.topics?`<div class="tops">${s.topics.map(t=>`<span>${t}</span>`).join('')}</div>`:''}`:q.off?`<span class="why">נפתח אחרי שלב ${s.id-1}</span>`:''}</div>`}
   const {u,i,st,cur}=q,S=u.kind==='summary',lab=nodeLab(u);
   const cls=st.s==='done'?'done':cur&&st.s==='open'?'cur':cur?'next':st.s==='open'?'open':'lock';
   const face=cls==='done'?'✓':S?'<span class="emo">🏆</span>':cls==='lock'?LOCK:u.n;
-  const lab2=S?'<span class="nl1">סיכום השבוע</span>':`<span class="nl1" ${/[A-Za-z]/.test(lab)?'dir="ltr"':''}>${lab}</span><span class="nl2">${u.lesson.gram.title}</span>`;
+  const lab2=S?'<span class="nl1">סיכום השבוע</span>':`<span class="nl1" ${/[A-Za-z]/.test(lab)?'dir="ltr"':''}>${lab}</span>${u.lesson.gram?`<span class="nl2">${u.lesson.gram.title}</span>`:''}`;
   const below=cls==='cur'?`<span class="nbel"><span class="ngo">מתחילים ▶</span></span>`:`<span class="nbel">${cls==='done'?`<span class="nst">${'★'.repeat(st.stars)}${'☆'.repeat(3-st.stars)}</span>`:''}${lab2}</span>`;
   return `<button class="stone ${cls}${S?' sum':''}" data-u="${i}" style="left:${q.x}%;top:${q.y}px" aria-label="${S?'סיכום שבוע '+u.n:'שיעור '+u.n}">${cls==='cur'?'<i class="halo"></i>':''}<b>${face}</b>${below}</button>`}).join('');
  /* שושו עומדת על האבן של היום, והבועה לידה */
@@ -225,9 +226,9 @@ const baseW=t=>{t=t.toLowerCase();return W[t]?t:(t.endsWith('s')&&W[t.slice(0,-1
 const sentOK=(en,known)=>AU.has(en)&&SENT_HE[en]&&(en.match(/[A-Za-z][A-Za-z'-]*/g)||[]).every(t=>FUNC.has(t.toLowerCase())||known.has(baseW(t)));
 /* כל המשפטים המוקלטים של שיעור, עם תמונה */
 function lessonSents(l){const o=[],seen=new Set(),add=(en,e)=>{if(!seen.has(en)){seen.add(en);o.push({en,he:SENT_HE[en],e})}};
- l.gram.ex.forEach(([en,,e])=>add(en,e));
- [...l.gram.p,...l.gram.c].forEach(it=>add(it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0],it.e));
- l.read.forEach(r=>add(r.s,r.e));return o}
+ if(l.gram){l.gram.ex.forEach(([en,,e])=>add(en,e));
+ [...l.gram.p,...l.gram.c].forEach(it=>add(it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0],it.e))}
+ (l.read||[]).forEach(r=>add(r.s,r.e));return o}
 
 /* ---------- התרמילון: המילים והמשפטים שעל המסך, עם פירוש וכפתור השמעה ----------
    בדקדוק מציגים כל מילה שיש לה פירוש, גם אם עוד לא נלמדה, כדי שלא תעצור את הילד */
@@ -251,12 +252,12 @@ function lessonSumCard(l){const known=taughtUpTo(l.id),g=l.gram;
  const lets=l.letters?`<div class="srow"><b class="sh">אותיות</b><div class="chips sm">${[...l.letters].map(c=>`<button class="chipw" data-say="letter:${c}"><span dir="ltr">${c}${c.toLowerCase()}</span></button>`).join('')}</div></div>`:'';
  const vow=l.vowel?`<div class="srow"><b class="sh">התנועה ${E(l.vowel)}</b><div class="chips sm">${l.vwords.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${w.replace(l.vowel,'<b class="hl">'+l.vowel+'</b>')}</span><small>${W[w].he}</small></button>`).join('')}</div></div>`:'';
  const words=`<div class="srow"><b class="sh">מילים חדשות</b><div class="chips sm">${l.words.new.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div></div>`;
- const rule=`<div class="srow"><b class="sh">הכלל: ${g.title}</b><p class="short">${g.short}</p><div class="exs">${sumExamples(l,known,3).map(exRow).join('')}</div></div>`;
+ const rule=!g?`<div class="srow"><b class="sh">כתבנו</b><div class="wsum">${[...l.letters].flatMap(c=>[c,c.toLowerCase()]).map(c=>WR.guideSVG(c)).join('')}</div></div>`:`<div class="srow"><b class="sh">הכלל: ${g.title}</b><p class="short">${g.short}</p><div class="exs">${sumExamples(l,known,3).map(exRow).join('')}</div></div>`;
  return{kind:'card',cls:'sum',html:`<div class="sumt"><h3><span class="emo">📒</span> דף סיכום</h3><small>מה למדנו היום. נוגעים בכל מילה כדי לשמוע אותה.</small></div>${lets}${vow}${words}${rule}`,play:[],nobag:true}}
 function weekSumCard(u){const ls=u.lessons,known=taughtUpTo(ls[ls.length-1].id),words=[...new Set(ls.flatMap(l=>l.words.new))];
  return{kind:'card',cls:'sum',html:`<div class="sumt"><h3><span class="emo">📒</span> סיכום שבוע ${u.n}</h3><small>כל מה שלמדנו השבוע. נוגעים בכל מילה כדי לשמוע אותה.</small></div>
  <div class="srow"><b class="sh">${words.length} המילים של השבוע</b><div class="chips sm">${words.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div></div>
- <div class="srow"><b class="sh">${ls.length} הכללים של השבוע</b>${ls.map(l=>{const x=sumExamples(l,known,1)[0];return `<div class="wrule"><b>${l.gram.title}</b> <small>${l.gram.he}</small><p class="short">${l.gram.short}</p>${x?exRow(x):''}</div>`}).join('')}</div>`,play:[],last:true}}
+ ${!ls.some(l=>l.gram)?`<div class="srow"><b class="sh">${ls.map(l=>l.letters).join('').length} האותיות של השבוע</b><div class="chips sm">${[...ls.map(l=>l.letters).join('')].map(c=>`<button class="chipw" data-say="letter:${c}"><span dir="ltr">${c}${c.toLowerCase()}</span></button>`).join('')}</div></div>`:''}<div class="srow" ${ls.some(l=>l.gram)?'':'hidden'}><b class="sh">${ls.filter(l=>l.gram).length} הכללים של השבוע</b>${ls.filter(l=>l.gram).map(l=>{const x=sumExamples(l,known,1)[0];return `<div class="wrule"><b>${l.gram.title}</b> <small>${l.gram.he}</small><p class="short">${l.gram.short}</p>${x?exRow(x):''}</div>`}).join('')}</div>`,play:[],last:true}}
 
 function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  const nw=l.words.new,rv=l.words.rev,all=[...nw,...rv];
@@ -271,6 +272,9 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
   shuf(lets).slice(0,3).forEach(c=>{const near=conf[c]&&!lets.includes(conf[c])?conf[c]:null,o=shuf([c,...(near?[near]:[]),...shuf(lets.filter(x=>x!==c)).slice(0,near?1:2)]);
    S.push({kind:'q',prompt:'מה האות הקטנה של האות הגדולה?',big:`<span class="lt1" dir="ltr">${c}</span>`,cls:'letters',opts:o.map(x=>({h:`<span dir="ltr">${x.toLowerCase()}</span>`,v:x})),a:c,after:['letter:'+c],ex:`${E(c)} גדולה = ${E(c.toLowerCase())} קטנה.${near?` שימו לב: ${E(near.toLowerCase())} דומה, אבל היא האות ${E(near)}.`:''}`,re:true})})}
  if(l.letters)shuf([...l.letters]).slice(0,3).forEach(c=>S.push(startQ(c,[...l.letters])));
+ /* כתיבה: לכל אות, גדולה וקטנה, הדגמה ומילוי נקודות. בסוף שלוש אותיות לבד */
+ if(l.letters){sec('כותבים');for(const c of l.letters){S.push({kind:'write',mode:'trace',c});S.push({kind:'write',mode:'trace',c:c.toLowerCase()})}
+  sec('כותבים לבד');shuf([...l.letters]).slice(0,3).forEach((c,i)=>S.push({kind:'write',mode:'free',c:i%2?c.toLowerCase():c}))}
  if(l.vowel){const v=l.vowel;sec('התנועה '+E(v));
   S.push({kind:'card',html:`<div class="vbig" dir="ltr">${v}</div>${l.vintro.map(x=>`<p>${x}</p>`).join('')}<div class="chips">${l.vwords.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${w.replace(v,'<b class="hl">'+v+'</b>')}</span></button>`).join('')}</div>`,play:l.vwords});
   l.vpairs.forEach(([w,...d])=>{S.push({kind:'q',prompt:'מקשיבים: איזו מילה שמעתם?',hear:w,big:`<button class="hearbig" data-say="${w}">${SPK}</button>`,cls:'words',opts:shuf([w,...d]).map(x=>({h:E(x),v:x})),a:w,after:[w],ex:`שמעתם ${E(w)} ${W[w].e}: באמצע יש את הצליל של ${E(v)}. ${E(d[0])} ו־${E(d[1])} נשמעות אחרת, עם ${E(d[0].replace(/[^aeiou]/g,''))} ו־${E(d[1].replace(/[^aeiou]/g,''))}.`,re:true})});
@@ -285,21 +289,21 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  if(rv.length)S.push({kind:'card',html:`<h3>חוזרים על מילים שלמדנו</h3><div class="chips">${rv.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span>${E(w)}</button>`).join('')}</div>`,play:rv});
  const wq=[...nw.map(w=>wordQ.hear(w,pool)),...nw.map(w=>wordQ.pic(w,pool)),...nw.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.hear(w,pool))];
  S.push(...spread(wq));
- const g=l.gram;sec('דקדוק');
+ const g=l.gram;if(g){sec('דקדוק');
  S.push({kind:'card',cls:'rule',html:`<h3>${g.title} <small>${g.he}</small></h3>${g.explain.map(x=>`<p>${x}</p>`).join('')}<div class="exs">${g.ex.map(([en,he,e])=>`<button class="exl" data-say="${esc(en)}"><span class="emo">${e}</span><span>${E(en)}<small>${he}</small></span><i>${SPK}</i></button>`).join('')}</div>`,play:g.ex.map(x=>x[0])});
- const exE=[...new Set([...g.ex.map(x=>x[2]),...l.read.map(r=>r.e),...all.map(w=>W[w].e)])];
+ const exE=[...new Set([...g.ex.map(x=>x[2]),...(l.read||[]).map(r=>r.e),...all.map(w=>W[w].e)])];
  S.push(...g.ex.map(([en,he,e])=>hearSentQ(en,e,he,exE)));
  S.push(...g.p.map(it=>gramQ(it,false)));
  S.push({kind:'card',cls:'checkcard',html:`<span class="emo xl">📝</span><h3>בדיקה קטנה</h3><p>שלוש שאלות על הכלל ${g.title}. בהצלחה!</p>`,play:[]});
- S.push(...g.c.map(it=>gramQ(it,true)));
- sec('קוראים');
+ S.push(...g.c.map(it=>gramQ(it,true)))}
+ if(l.read){sec('קוראים');
  S.push(...l.read.map(readQ));
- const rdE=[...new Set([...l.read.flatMap(r=>[r.e,...r.o]),...exE])];
- S.push(...shuf(l.read).map(r=>hearSentQ(r.s,r.e,READ_HE[r.s],rdE)));
+ const rdE=[...new Set([...l.read.flatMap(r=>[r.e,...r.o]),...(g?g.ex.map(x=>x[2]):[]),...all.map(w=>W[w].e)])];
+ S.push(...shuf(l.read).map(r=>hearSentQ(r.s,r.e,READ_HE[r.s],rdE)))}
  const prev=C.LESSONS.filter(x=>x.id<l.id);
  if(prev.length){sec('חוזרים על מה שלמדנו');const pw=shuf([...new Set(prev.flatMap(x=>x.words.new))].filter(w=>!all.includes(w))).slice(0,4),pp=[...new Set([...pw,...pool])];
   S.push(...pw.map((w,i)=>[wordQ.hear,wordQ.read,wordQ.pic,wordQ.hear][i](w,pp)));
-  shuf(prev).slice(0,2).forEach(x=>S.push({...gramQ(shuf([...x.gram.p,...x.gram.c])[0],false),tag:x.gram.title}))}
+  shuf(prev.filter(x=>x.gram)).slice(0,2).forEach(x=>S.push({...gramQ(shuf([...x.gram.p,...x.gram.c])[0],false),tag:x.gram.title}))}
  sec('דף סיכום');S.push(lessonSumCard(l));
  return S}
 /* לא שתי שאלות על אותה מילה ברצף */
@@ -310,13 +314,15 @@ function summarySteps(u,p){const S=[],ls=u.lessons;const words=[...new Set(ls.fl
  S.push({kind:'sec',n:'מילות השבוע'});
  S.push(...spread([...shuf(words),...shuf(words)].slice(0,22).map((w,i)=>i%3===0?wordQ.hear(w,pool):i%3===1?wordQ.read(w,pool):wordQ.pic(w,pool)).map(q=>({...q,re:false}))));
  if(ls[0].letters){const lets=ls.map(l=>l.letters).join('');S.push({kind:'match',prompt:'מחברים אות גדולה לאות קטנה',pairs:shuf([...lets]).slice(0,5).map(c=>[c,c.toLowerCase()])})}
- S.push({kind:'sec',n:'כללי השבוע'});
- ls.forEach(l=>{const it=shuf([...l.gram.p,...l.gram.c]).slice(0,3);S.push(...it.map(x=>({...gramQ(x,true),tag:l.gram.title})))});
+ if(ls[0].letters){S.push({kind:'sec',n:'כותבים לבד'});shuf([...ls.map(l=>l.letters).join('')]).slice(0,4).forEach((c,i)=>S.push({kind:'write',mode:'free',c:i%2?c.toLowerCase():c}))}
+ if(ls.some(l=>l.gram))S.push({kind:'sec',n:'כללי השבוע'});
+ ls.filter(l=>l.gram).forEach(l=>{const it=shuf([...l.gram.p,...l.gram.c]).slice(0,3);S.push(...it.map(x=>({...gramQ(x,true),tag:l.gram.title})))});
  S.push({kind:'sec',n:'דף סיכום'});S.push(weekSumCard(u));
  return S}
 
 function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
  S.push(...spread(shuf(ws).slice(0,10).map((w,i)=>[wordQ.hear,wordQ.pic,wordQ.read][i%3](w,ws.length>3?ws:Object.keys(W)))));
+ if(lets.length){const ls=shuf([...lets]);S.push({kind:'write',mode:'trace',c:ls[0].toLowerCase()},{kind:'write',mode:'free',c:ls[1%ls.length]},{kind:'write',mode:'free',c:ls[2%ls.length].toLowerCase()})}
  if(lets.length>=4)S.push({kind:'match',prompt:'מחברים אות גדולה לאות קטנה',pairs:shuf([...lets]).slice(0,5).map(c=>[c,c.toLowerCase()])});
  return S}
 
@@ -346,6 +352,7 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
   st.className='stage1 in';void st.offsetWidth;
   if(s.kind==='card')return card(s);
   if(s.kind==='match')return match(s);
+  if(s.kind==='write')return writeStep({st,ft,p,c:s.c,mode:s.mode,star,label:k>=steps.length-1?'סיימתי!':'הבא ←',next,score:(ok,first)=>{if(first){total++;if(ok)right++}}});
   return question(s)}
  function sayBtns(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})}
  function card(s){st.innerHTML=`<div class="card ${s.cls||''}">${s.html}${s.btns?`<div class="row">${s.btns.map(([k,t])=>`<button class="btn sm alt" data-say="${esc(k)}">${SPK} ${/[A-Za-z]/.test(t)?E(t):esc(t)}</button>`).join('')}</div>`:''}</div>`;
@@ -408,16 +415,17 @@ function stageData(p,sid){const ls=C.LESSONS.filter(l=>l.stage===sid&&(DEV||p.un
  const known=taughtUpTo(Math.max(...ls.map(l=>l.id)));
  const words=[...new Set(ls.flatMap(l=>[...l.words.new,...l.words.rev]))];
  const sents=ls.flatMap(l=>lessonSents(l).filter(x=>sentOK(x.en,known)));
- const gram=ls.flatMap(l=>[...l.gram.p,...l.gram.c].map(it=>({...it,tag:l.gram.title})));
- return{ls,known,words,sents,gram}}
+ const gram=ls.filter(l=>l.gram).flatMap(l=>[...l.gram.p,...l.gram.c].map(it=>({...it,tag:l.gram.title})));
+ const lets=ls.map(l=>l.letters||'').join('');
+ return{ls,known,words,sents,gram,lets}}
 function screenGames(sid){const p=PR(),d=stageData(p,sid),S=STAGES.find(x=>x.id===sid);onBack=()=>gBack();ticking=false;AU.stop();document.body.classList.remove('inlesson');
  if(!d)return screenHome();
- const GI={mem:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="7" width="14" height="19" rx="3" transform="rotate(-8 12 16)"/><rect x="13" y="6" width="14" height="19" rx="3" transform="rotate(8 20 15)" fill="#fffdf8"/><path d="M20 12.5l1.3 2.6 2.7.4-2 1.9.5 2.7-2.5-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="currentColor" stroke="none"/></svg>',build:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="9" width="9" height="9" rx="2"/><rect x="16" y="9" width="12" height="9" rx="2"/><path d="M6 23h20" stroke-linecap="round" stroke-dasharray="3 3"/></svg>',tf:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><path d="M11 16.5l3.5 3.5 6.5-7"/></svg>'};
- const G=[['mem',GI.mem,'זוגות','הופכים קלפים ומוצאים תמונה והמילה שלה',d.words.length>=3],['build',GI.build,'בונים משפט','מסדרים את המילים למשפט נכון',d.sents.length>=2],['tf',GI.tf,'נכון או לא?','האם המילה או המשפט מתאימים לתמונה?',d.words.length>=3]];
+ const GI={mem:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="7" width="14" height="19" rx="3" transform="rotate(-8 12 16)"/><rect x="13" y="6" width="14" height="19" rx="3" transform="rotate(8 20 15)" fill="#fffdf8"/><path d="M20 12.5l1.3 2.6 2.7.4-2 1.9.5 2.7-2.5-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="currentColor" stroke="none"/></svg>',build:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="9" width="9" height="9" rx="2"/><rect x="16" y="9" width="12" height="9" rx="2"/><path d="M6 23h20" stroke-linecap="round" stroke-dasharray="3 3"/></svg>',write:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25l2-6L21 7l4 4-12 12z"/><path d="M18 10l4 4"/><path d="M5 28h22" stroke-dasharray="2 3"/></svg>',tf:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><path d="M11 16.5l3.5 3.5 6.5-7"/></svg>'};
+ const G=[['write',GI.write,'כותבים אותיות','בוחרים אות, רואים איך כותבים אותה, ומנסים לבד',d.lets.length>0],['mem',GI.mem,'זוגות','הופכים קלפים ומוצאים תמונה והמילה שלה',d.words.length>=3],['build',GI.build,'בונים משפט','מסדרים את המילים למשפט נכון',d.sents.length>=2],['tf',GI.tf,'נכון או לא?','האם המילה או המשפט מתאימים לתמונה?',d.words.length>=3]];
  app.innerHTML=`<div class="screen games"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">שלב ${sid} · ${S.name}</span><h2>משחקי חזרה</h2></div></header>
  <p class="gsub">משחקים רק עם מה שכבר למדתם: <b>${d.words.length}</b> מילים ${d.ls.length===1?'וכלל אחד':'ו־<b>'+d.ls.length+'</b> כללים'}.</p>
  <div class="glist">${G.filter(g=>g[4]).map(([id,ic,t,ab])=>`<button class="gcard" data-game="${id}"><span class="gic">${ic}</span><span class="gtx"><b>${t}</b><small>${ab}</small></span></button>`).join('')}</div>${navBar("games")}</div>`;
- app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return gBack();const g=e.target.closest('[data-game]');if(g){SFX.pop();({mem:gameMem,build:gameBuild,tf:gameTF})[g.dataset.game](sid)}}}
+ app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return gBack();const g=e.target.closest('[data-game]');if(g){SFX.pop();({write:gameWrite,mem:gameMem,build:gameBuild,tf:gameTF})[g.dataset.game](sid)}}}
 function gameShell(title,sid){const p=PR();onBack=()=>{const q=document.getElementById('quit');if(q)q.click()};ticking=true;document.body.classList.add('inlesson');app.onclick=null;
  app.innerHTML=`<div class="screen lesson game"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${p.stars}</b></span></header><div class="ltitle">${title}</div><main class="stage1 in" id="st"></main><footer class="lfoot" id="ft"></footer></div>`;
  $('#quit').onclick=()=>ask({q:'לצאת מהמשחק?',sub:'אפשר לחזור לשחק מתי שרוצים.',stay:'ממשיכים לשחק',go:'יוצאים',onGo:()=>screenGames(sid)});
@@ -436,6 +444,47 @@ function gameWin(t,st,line,earned,sid,again){const p=PR();onBack=()=>screenGames
  <div class="row"><button class="btn big" id="again">עוד סיבוב</button><button class="btn big alt" id="gback">למשחקים</button></div></div>`;
  SFX.win();cannons(st+1,60);setTimeout(()=>AU.say(pick(C.PRAISE)),600);
  $('#again').onclick=again;$('#gback').onclick=()=>screenGames(sid)}
+
+/* ---------- כתיבת אות: מילוי נקודות (עם הדגמה) או כתיבה חופשית ----------
+   o: st, ft, p, c (האות), mode, star(el), label (הכפתור בסוף), next(), score(ok,first) */
+function writeStep(o){const {st,ft,p,c}=o,up=c===c.toUpperCase(),nm=`${E(c)} ${up?'גדולה':'קטנה'}`,n=WR.ST[c].length;
+ const go=()=>{ft.innerHTML=`<button class="btn big go" id="nx">${o.label}</button>`;$('#nx').onclick=()=>{AU.stop();o.next()};$('#nx').focus({preventScroll:true})};
+ const head=t=>`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${o.mode==='trace'?'כותבים':'כותבים לבד'} את האות ${nm}<small class="wsub" id="wsub">${t}</small></div></div>`;
+ const sub=t=>{const x=$('#wsub');if(x)x.textContent=t};ft.innerHTML='';
+ if(o.mode==='trace'){st.innerHTML=`${head('קודם מסתכלים איך כותבים אותה')}<div class="wwrap"><div class="wpad" id="wpad"></div><button class="btn sm alt wre" id="wre">▶ להראות שוב</button></div><div class="fb" id="fb"></div>`;
+  const bn=st.querySelector('.qch .bun');let miss=0;
+  const ctl=WR.trace($('#wpad'),c,{
+   ready(){sub(n>1?`קו 1 מתוך ${n}: מתחילים בנקודה הירוקה ועוברים על הנקודות`:'מתחילים בנקודה הירוקה ועוברים עם האצבע על הנקודות')},
+   step(k){if(k>0)sub(`קו ${k+1} מתוך ${n}: מתחילים שוב בנקודה הירוקה`)},
+   stroke(){SFX.pop()},
+   miss(){if(++miss%2)$('#fb').innerHTML='<div class="ex">מתחילים בנקודה הירוקה, וממשיכים מנקודה לנקודה לפי הסדר.</div>'},
+   done(){SFX.ok();confetti(50,$('#wpad'));mood(bn,'happy');o.star($('#wpad'));o.score(true,true);AU.say('letter:'+c.toUpperCase());const msg=pick(CHEERS);praise(msg);sub('');
+    $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">כתבתם את האות ${nm}${n>1?` ב־${n} קווים, לפי הסדר`:' בקו אחד'}.</div>`;$('#wre').remove();go()}});
+  $('#wre').onclick=()=>{$('#fb').innerHTML='';ctl.replay()};if(DEV)window.__wr=ctl;return}
+ st.innerHTML=`${head('כותבים עם האצבע בין הקווים, כמו בדוגמה')}<div class="wfree"><div class="wex">${WR.guideSVG(c)}<small>דוגמה</small></div><div class="wpad" id="wpad"></div></div><div class="fb" id="fb"></div>`;
+ const bn=st.querySelector('.qch .bun'),ctl=WR.free($('#wpad'),c);let tries=0;if(DEV)window.__wr=ctl;
+ const tools=()=>{ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="wclr">מוחקים</button><button class="btn big go" id="wchk">בודקים ✓</button></div>`;$('#wclr').onclick=()=>{ctl.clear();$('#fb').innerHTML=''};$('#wchk').onclick=chk};
+ function chk(){if(ctl.empty()){$('#fb').innerHTML='<div class="ex">קודם כותבים את האות עם האצבע בתוך המסגרת.</div>';return}
+  const r=ctl.check();tries++;ctl.show();
+  if(r.ok){SFX.ok();confetti(60,$('#wpad'));mood(bn,'dance');o.star($('#wpad'));o.score(true,tries===1);AU.say('letter:'+c.toUpperCase());const msg=pick(CHEERS);praise(msg);
+   $('#fb').innerHTML=`<div class="good">${msg}</div><div class="ex">כתבתם לבד את האות ${nm}! בירוק רואים את האות מעל מה שכתבתם.</div>`;go()}
+  else{SFX.bad();mood(bn,'sad');if(tries===1)o.score(false,true);
+   $('#fb').innerHTML=`<div class="bad">כמעט!</div><div class="ex">${r.why}</div>`;
+   ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="wag">עוד ניסיון</button><button class="btn big go" id="nx">${o.label}</button></div>`;
+   $('#wag').onclick=()=>{ctl.clear();$('#fb').innerHTML='';tools()};$('#nx').onclick=()=>{AU.stop();o.next()}}
+  $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ tools()}
+
+/* כותבים אותיות: בוחרים אות, ואז הדגמה, נקודות וכתיבה לבד, בגדולה ובקטנה */
+function gameWrite(sid){const d=stageData(PR(),sid),G=gameShell('כותבים אותיות',sid),lets=[...d.lets],did=new Set();
+ function grid(){G.bar(did.size/lets.length);G.st.className='stage1 in';
+  G.st.innerHTML=`${G.head('בוחרים אות ומתרגלים לכתוב אותה')}<div class="wgrid" dir="ltr">${lets.map(c=>`<button class="wg${did.has(c)?' ok':''}" data-c="${c}" dir="ltr">${c}${c.toLowerCase()}</button>`).join('')}</div>`;
+  G.foot([],did.size?'סיימתי!':'',()=>{const n=did.size;gameWin('כל הכבוד על הכתיבה!',n>=4?3:n>=2?2:1,`תרגלתם ${n} ${n===1?'אות':'אותיות'}`,G.earned,sid,()=>gameWrite(sid))});
+  G.st.onclick=e=>{const b=e.target.closest('[data-c]');if(b){G.st.onclick=null;SFX.pop();one(b.dataset.c)}}}
+ function one(c){const list=[['trace',c],['trace',c.toLowerCase()],['free',c],['free',c.toLowerCase()]];let i=0;
+  const nx=()=>{if(i>=list.length){did.add(c);return grid()}const [m,x]=list[i++];G.st.className='stage1';void G.st.offsetWidth;G.st.className='stage1 in';
+   writeStep({st:G.st,ft:G.ft,p:G.p,c:x,mode:m,star:G.star,label:i>=list.length?'לאותיות':'הבא ←',next:nx,score(){}})};nx()}
+ grid()}
 
 /* זוגות: קלף תמונה וקלף מילה */
 function gameMem(sid){const d=stageData(PR(),sid),G=gameShell('זוגות',sid);

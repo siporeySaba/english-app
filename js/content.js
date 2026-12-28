@@ -60,7 +60,7 @@ const VOWELS='AEIOU';
 
 /* ---------- שלבים ---------- */
 const STAGES=[
- {id:1,name:'אותיות ומילים ראשונות',en:'Letters',learn:'26 האותיות: אות גדולה וקטנה, איך קוראים לה, ומילה ראשונה לכל אות.',ic:'🔤',col:'#7b5cff',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ומילה ראשונה לכל אות.'},
+ {id:1,name:'אותיות ומילים ראשונות',en:'Letters',learn:'26 האותיות: אות גדולה וקטנה, איך קוראים לה, איך כותבים אותה צעד אחרי צעד, ומילה ראשונה לכל אות.',ic:'🔤',col:'#7b5cff',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ומילה ראשונה לכל אות.'},
  {id:2,name:'קוראים מילים קצרות',en:'Short vowels',learn:'הצליל הקצר של '+L('a, e, i, o, u')+', וקריאה של מילים כמו '+L('cat, bed, pig')+'.',ic:'🎵',col:'#ff9a2e',about:''+L('a, e, i, o, u')+' בתוך מילים קצרות, כמו '+L('cat, bed, pig, dog, sun')+'. מתחילים לקרוא מילים לבד.'},
  {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.',ic:'✨',col:'#22c7a0',soon:true,about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
  {id:4,name:'פעולות: מה עושים',en:'Actions',learn:'פעלים ראשונים, ומשפטים על מה שעושים, אוהבים ויודעים.',ic:'🏃',col:'#2f7bff',soon:true,about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
@@ -260,6 +260,10 @@ const SENT_HE={'This is a cat.':'זה חתול.','This is a dog.':'זה כלב.'
  'This is the moon.':'זה הירח.','This is a kite.':'זה עפיפון.','This is a pig.':'זה חזיר.','This is a tree.':'זה עץ.','This is a bag.':'זה תיק.'};
 LESSONS.forEach(l=>l.gram.ex.forEach(([en,he])=>{if(!SENT_HE[en])SENT_HE[en]=he}));
 
+/* בשלב האותיות אין דקדוק: לומדים לזהות, לשמוע ולכתוב כל אות, ומילה ראשונה לכל אות.
+   חמשת הכללים הבסיסיים (This is a, a / an, I am, He is, It is) שמורים כאן עד שנחליט באיזה שלב ללמד אותם. */
+const BASIC=LESSONS.filter(l=>l.stage===1).map(l=>{const b={id:l.id,gram:l.gram,read:l.read};delete l.gram;delete l.read;return b});
+
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
 const UNITS=[];
 LESSONS.forEach((l,i)=>{UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,lesson:l});if((i+1)%5===0)UNITS.push({kind:'summary',id:'S'+(i+1)/5,n:(i+1)/5,lessons:LESSONS.slice(i-4,i+1)})});
@@ -267,5 +271,5 @@ LESSONS.forEach((l,i)=>{UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,lesson:l});
 const PRAISE=['Great job!','Well done!','Excellent!','Super!','You did it!','Amazing!'];
 const LESSON_END='You finished the lesson!';
 
-window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE};
+window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,BASIC};
 })();
