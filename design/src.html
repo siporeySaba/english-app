@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אנגלית עם שושו: שלושה כיוונים לעיצוב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Assistant:wght@400;600;700;800&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Assistant,system-ui,sans-serif;background:#f2f0ec;color:#2a2826}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 14px 40px}
+h1{font:700 46px/1 Karantina,sans-serif;margin:0 0 8px}
+.lead{margin:0;font-size:17px;color:#5a554f;max-width:760px;line-height:1.5}
+.same{background:#fff;border-radius:16px;padding:12px 16px;margin:16px 0 20px;font-size:16px;line-height:1.55;border:1px solid #e3ded7;max-width:760px}
+.same b{color:#2a2826}
+.same ul{margin:6px 0 0;padding-inline-start:20px}
+.tabs{display:none;gap:6px;margin:0 0 14px;position:sticky;top:0;z-index:20;background:#f2f0ec;padding:8px 0}
+.tabs button{flex:1;border:0;border-radius:12px;padding:9px 4px;font:700 15px Assistant,sans-serif;background:#fff;color:#5a554f;box-shadow:0 1px 0 #ddd6cc}
+.tabs button.on{background:#2a2826;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+.col h2{font:700 38px/1 Karantina,sans-serif;margin:0}
+.tagl{color:#77706a;font-size:15px;margin:3px 0 12px}
+.desc{font-size:15px;line-height:1.55;margin:14px 0 8px}
+.meta{display:flex;align-items:center;gap:14px;margin-top:10px}
+.sw{display:flex;gap:5px}
+.sw i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #0000001f}
+.icon{width:74px;height:74px;border-radius:20px;overflow:hidden;box-shadow:0 3px 10px #0002;display:grid;place-items:center;flex:none}
+.icon svg{width:56px;margin-top:8px}
+.meta small{display:block;color:#77706a;font-size:13px}
+
+/* הטלפון */
+.phone{width:340px;max-width:100%;height:min(720px,80vh);min-height:560px;margin:0 auto;border-radius:36px;border:9px solid #1d1d21;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 12px 34px #0003;color:var(--ink)}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:80px}
+.scr::-webkit-scrollbar{display:none}
+.top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--topbg);backdrop-filter:blur(6px)}
+.av{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:2px 12px 2px 3px;font-weight:800;margin-inline-end:auto;box-shadow:var(--soft)}
+.av svg{width:30px;height:36px}
+.chip{background:var(--card);border-radius:999px;padding:4px 10px;font-weight:800;font-size:14px;box-shadow:var(--soft);white-space:nowrap}
+.hi{margin:6px 16px 4px;padding:10px 14px;border-radius:18px;background:var(--card);box-shadow:var(--soft);font-size:15px;line-height:1.45}
+.hi b{display:block;font:700 28px/1 Karantina,sans-serif;margin-bottom:2px}
+.track{position:relative}
+.track>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.abs{position:absolute;transform:translate(-50%,-50%)}
+.node{display:grid;place-items:center;font-weight:800;font-size:22px;text-align:center}
+.stars{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:12px;letter-spacing:1px;white-space:nowrap;color:var(--starc)}
+.lab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:7px;font:700 13px Andika,sans-serif;white-space:nowrap;color:var(--ink2)}
+.curwrap .lab{display:none}
+.go{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:10px;white-space:nowrap;border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px;background:var(--gobg);color:var(--gofg);box-shadow:var(--goshadow)}
+.bunny{position:absolute;width:76px;transform:translate(-50%,-62%)}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:var(--card2);color:var(--ink);border-radius:14px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:var(--soft)}
+.nav{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:8px 6px 14px;background:var(--navbg);z-index:9;box-shadow:0 -1px 0 var(--navline)}
+.nav span{display:grid;justify-items:center;font-size:12px;font-weight:700;color:var(--ink2);gap:1px;min-width:70px;padding:3px 0;border-radius:12px}
+.nav span b{font-size:22px;line-height:1.1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.nav span.on{color:var(--ink);background:var(--navon)}.nav span b{display:grid;place-items:center;height:26px}
+.ban{text-align:center}
+.ban small{display:block;font-weight:800;font-size:13px}
+.ban h3{margin:0;font:700 32px/1 Karantina,sans-serif}
+.ban .en{font:400 13px Andika,sans-serif;opacity:.8}
+.ban .why{display:block;font-size:12px;font-weight:700;margin-top:3px}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}
+.ring{position:absolute;inset:0;border-radius:50%;border:4px solid var(--cur);animation:pulse 1.8s ease-out infinite}
+
+/* כיוון 1: שביל ביער */
+.t1{--bg:#f5efe3;--ink:#4a4036;--ink2:#8b7f70;--card:#fffdf8;--card2:#fffdf8;--topbg:#f5efe3e8;--navbg:#fffdf8;--navline:#e7dfd0;--navon:#eef2e8;--soft:0 2px 0 #e3d9c7;--cur:#eea883;--gobg:#eea883;--gofg:#4a4036;--goshadow:0 3px 0 #d38c66;--starc:#d9a25a}
+.t1 .node{width:62px;height:62px;border-radius:50%;position:relative}
+.t1 .done{background:#a3bf9f;box-shadow:0 6px 0 #839f80;color:#fff}
+.t1 .cur{width:78px;height:78px;background:#eea883;box-shadow:0 7px 0 #d38c66;color:#fff;font-size:28px}
+.t1 .lock{background:#ebe5da;box-shadow:0 6px 0 #d6cdbe;color:#b3a898;font-size:18px}
+.t1 .ban{background:#b98d62;color:#fff8ee;border-radius:10px;padding:8px 18px 9px;box-shadow:0 4px 0 #94704c;position:relative;min-width:190px}
+.t1 .ban::before,.t1 .ban::after{content:"";position:absolute;top:100%;width:8px;height:22px;background:#94704c;border-radius:0 0 3px 3px}
+.t1 .ban::before{right:26px}.t1 .ban::after{left:26px}
+.t1 .ban.off{background:#d8cdbd;box-shadow:0 4px 0 #c2b6a4;color:#6f6455}
+.t1 .ban.off::before,.t1 .ban.off::after{background:#c2b6a4}
+
+/* כיוון 2: איים בים */
+.t2{--bg:linear-gradient(180deg,#d6eeee,#b7dedd 55%,#a6d4d3);--ink:#2c4356;--ink2:#5e7688;--card:#ffffffd9;--card2:#fff;--topbg:#d6eeeee8;--navbg:#f6fbfb;--navline:#cfe3e3;--navon:#e2f2f1;--soft:0 2px 0 #9fcbcb;--cur:#ee8a74;--gobg:#2c4356;--gofg:#fff;--goshadow:0 3px 0 #1b2d3c;--starc:#e9a23b}
+.t2 .node{width:64px;height:64px;border-radius:50%;position:relative;background:#f7e9cc;border:6px solid;box-shadow:0 5px 0 #0000001a}
+.t2 .node::after{content:"";position:absolute;left:50%;top:78%;width:96px;height:26px;transform:translateX(-50%);border-radius:50%;background:#ffffff70;z-index:-1}
+.t2 .done{border-color:#5aa7a1;color:#2c4356}
+.t2 .cur{width:80px;height:80px;border-color:#ee8a74;color:#2c4356;font-size:28px;border-width:7px}
+.t2 .lock{border-color:#c4dadb;color:#9bb4b8;background:#eef6f4;font-size:18px}
+.t2 .ban{background:#fff;border-radius:16px;padding:8px 18px 9px;box-shadow:0 4px 0 #8fc1c1;min-width:190px;position:relative}
+.t2 .ban .flag{position:absolute;top:-30px;right:18px;font-size:26px}
+.t2 .ban.off{background:#eaf4f4;color:#6f8796;box-shadow:0 4px 0 #b9d6d6}
+
+/* כיוון 3: מסע בשמיים */
+.t3{--bg:linear-gradient(180deg,#26285a,#3a3676 50%,#544682);--ink:#fdfaff;--ink2:#c3bee6;--card:#ffffff1c;--card2:#fdfaff;--topbg:#26285ae8;--navbg:#1f214b;--navline:#3a3c72;--navon:#34366e;--soft:inset 0 0 0 1px #ffffff2b;--cur:#f6a9c0;--gobg:#f6d98a;--gofg:#26285a;--goshadow:0 3px 0 #c9a95a;--starc:#f6d98a}
+.t3 .bubble{color:#26285a}
+.t3 .node{width:70px;height:70px;position:relative}
+.t3 .node svg.st{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.t3 .node span{position:relative;font-size:20px}
+.t3 .done span{color:#26285a}
+.t3 .cur{width:88px;height:88px}.t3 .cur span{color:#26285a;font-size:26px}
+.t3 .lock span{color:#8f8ac4;font-size:16px;display:grid}
+.t3 .cur svg.st{filter:drop-shadow(0 0 12px #f6a9c0aa)}
+.t3 .ring{border-color:#f6a9c0}
+.t3 .ban{color:#fdfaff;min-width:190px;background:#2b2c62;border-radius:18px;padding:6px 16px 8px;box-shadow:inset 0 0 0 1px #ffffff26}
+.t3 .ban.off{color:#a7a2d4}
+.t3 .hi{color:#fdfaff}
+
+@media (max-width:1040px){.grid{grid-template-columns:1fr}.tabs{display:flex}.col{display:none}.col.on{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>שלושה כיוונים לעיצוב</h1>
+ <p class="lead">בכל אחד מהם הילד רואה מסלול אחד ארוך: כל שיעור הוא תחנה, וכל שלב הוא מקום חדש במסלול. אפשר לגלול בתוך כל טלפון.</p>
+ <div class="same"><b>מה משותף לשלושתם:</b>
+  <ul>
+   <li>המסלול הוא מסך הבית. האפליקציה נפתחת על השיעור של היום, ושושו עומדת לידו.</li>
+   <li>למעלה ברכה קצרה. למטה שלושה כפתורים קבועים: מסלול, תרגול ומשחקים.</li>
+   <li>שיעור שהושלם מקבל ✓ וכוכבים. השיעורים הבאים נעולים ובצבע חלש, וסיכום השבוע הוא תחנה מיוחדת.</li>
+   <li>צבעים רכים יותר, וגם הסמל של האפליקציה מתחלף לפי הכיוון שתבחרו.</li>
+  </ul>
+ </div>
+ <div class="tabs" id="tabs"></div>
+ <div class="grid" id="grid"></div>
+</div>
+<script src="../js/fx.js"></script>
+<script>
+const {BUN}=window.FX;
+const bun=(fur,ink,cls='')=>{FX.FUR._t=fur;return BUN(cls,'_t').replaceAll('#23201c',ink)};
+const LOCK=c=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="${c}"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="${c}" stroke-width="2.4"/></svg>`;
+const IC={map:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',rep:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>',dice:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>'};
+const STAR5=(r,R)=>{let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,q=i%2?r:R;p+=(i?'L':'M')+(50+q*Math.cos(a)).toFixed(1)+' '+(50+q*Math.sin(a)).toFixed(1)}return p+'Z'};
+
+/* המסלול: שלב 1 (חלקו הושלם), ותחילת שלב 2 */
+const STEPS=[
+ {t:'b',n:1,name:'האותיות',en:'A B C'},
+ {t:'n',s:'done',n:1,lab:'A–E',st:3},{t:'n',s:'done',n:2,lab:'F–J',st:3},{t:'n',s:'done',n:3,lab:'K–O',st:2},
+ {t:'n',s:'cur',n:4,lab:'P–T'},{t:'n',s:'lock',n:5,lab:'U–Z'},{t:'n',s:'lock',sum:1,lab:'סיכום'},
+ {t:'b',n:2,name:'תנועות קצרות',en:'cat · bed · pig',off:1},
+ {t:'n',s:'lock',n:6,lab:'cat'},{t:'n',s:'lock',n:7,lab:'bed'},{t:'n',s:'lock',n:8,lab:'pig'}];
+const XS=[.5,.74,.5,.26,.5,.74,.5,.26,.5,.74];
+
+function layout(W){let y=58,k=0;const pts=[];
+ STEPS.forEach(s=>{if(s.t==='b'){y+=30;pts.push({...s,x:W/2,y});y+=96}else{const x=W*XS[k++%XS.length];pts.push({...s,x,y});y+=s.s==='cur'?128:104}});
+ return{pts,H:y+40}}
+const curve=ps=>ps.map((p,i)=>{if(!i)return`M${p.x} ${p.y}`;const a=ps[i-1],m=(p.y-a.y)/2;return`C${a.x} ${a.y+m} ${p.x} ${p.y-m} ${p.x} ${p.y}`}).join('');
+
+const THEMES=[
+{id:1,cls:'t1',name:'שביל ביער',tag:'רך, חמים וטבעי',
+ desc:'שביל עפר מתפתל בין עצים. כל שיעור הוא אבן עגולה על השביל, וכל שלב מתחיל בשלט עץ. צבעי מרווה, אפרסק וחום עץ על רקע קרם. זה הכי קרוב לסגנון הנוכחי, רק שקט יותר: בלי קווים שחורים עבים ובלי צהוב חזק.',
+ sw:['#f5efe3','#a3bf9f','#eea883','#b98d62','#4a4036'],fur:['#fffaf3','#f2b3a0','#f7eddd'],ink:'#4a4036',
+ icon:'linear-gradient(160deg,#c3d6bd,#a3bf9f)',
+ path:(d)=>`<path d="${d.all}" fill="none" stroke="#ebe2d0" stroke-width="30" stroke-linecap="round"/><path d="${d.walk}" fill="none" stroke="#e2cfa8" stroke-width="30" stroke-linecap="round"/><path d="${d.walk}" fill="none" stroke="#cdb487" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>`,
+ deco:(W,H)=>{let o='';for(let y=110;y<H-60;y+=150){const L=(y/150)%2<1;[[L?24:W-26,y],[L?W-30:30,y+70]].forEach(([x,yy],j)=>{const c=['#b4ccae','#9fbd99','#c9dac0'][(yy|0)%3];o+=`<rect x="${x-3}" y="${yy+10}" width="6" height="16" rx="2" fill="#b39373"/><circle cx="${x}" cy="${yy}" r="${16+j*3}" fill="${c}"/><circle cx="${x+9}" cy="${yy-7}" r="${9+j}" fill="${c}" opacity=".8"/>`});o+=`<circle cx="${L?W-60:58}" cy="${y+30}" r="3" fill="#f0b6a4"/><circle cx="${L?W-52:66}" cy="${y+36}" r="2.5" fill="#f3d38a"/>`}return o},
+ node:(s)=>`<div class="node ${s.s}">${s.s==='cur'?'<i class="ring"></i>':''}${s.s==='done'?'✓':s.s==='lock'?(s.sum?'🏆':LOCK('#b8ad9d')):s.n}</div>`,
+ ban:(s)=>`<div class="ban ${s.off?'off':''}"><small>שלב ${s.n}</small><h3>${s.name}</h3><span class="en" dir="ltr">${s.en}</span>${s.off?'<span class="why">נפתח אחרי הסיכום</span>':''}</div>`},
+{id:2,cls:'t2',name:'איים בים',tag:'רגוע, נקי ומרווח',
+ desc:'מסלול שייט מנוקד על מים תכלת. כל שיעור הוא אי קטן, וכל שלב הוא אי גדול עם דגל. טורקיז רך, חול ואלמוג, וטקסט בכחול כהה. מראה נקי ואוורירי עם הרבה מקום, ופחות קישוטים.',
+ sw:['#b7dedd','#5aa7a1','#f7e9cc','#ee8a74','#2c4356'],fur:['#ffffff','#f1ab9e','#f4f7fa'],ink:'#2c4356',
+ icon:'linear-gradient(160deg,#9fd3d1,#5aa7a1)',
+ path:(d)=>`<path d="${d.all}" fill="none" stroke="#ffffff80" stroke-width="5" stroke-dasharray="0 14" stroke-linecap="round"/><path d="${d.walk}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="0 14" stroke-linecap="round"/>`,
+ deco:(W,H)=>{let o='';for(let y=90;y<H-40;y+=120){const L=(y/120)%2<1,x=L?34:W-40;o+=`<path d="M${x-14} ${y}q7 -6 14 0t14 0" fill="none" stroke="#ffffffb3" stroke-width="2.5" stroke-linecap="round"/><path d="M${(L?W-60:50)} ${y+55}q6 -5 12 0t12 0" fill="none" stroke="#ffffff8c" stroke-width="2.5" stroke-linecap="round"/>`}
+  o+=`<g transform="translate(${W-58} 520)"><path d="M0 18h34l-6 9H6z" fill="#fff"/><path d="M16 0v17H4z" fill="#ee8a74"/><path d="M18 3v14h11z" fill="#fff6e6"/></g>`;return o},
+ under:(s)=>s.t==='b'?`<ellipse cx="${s.x}" cy="${s.y+8}" rx="128" ry="52" fill="${s.off?'#e9eee5':'#f6e6c4'}"/><ellipse cx="${s.x}" cy="${s.y+2}" rx="112" ry="40" fill="${s.off?'#dfe8dc':'#cfe2b9'}"/>`:'',
+ node:(s)=>`<div class="node ${s.s}">${s.s==='cur'?'<i class="ring"></i>':''}${s.s==='done'?'✓':s.s==='lock'?(s.sum?'🏝️':LOCK('#a3bcc0')):s.n}</div>`,
+ ban:(s)=>`<div class="ban ${s.off?'off':''}"><span class="flag">${s.off?'🏳️':'🚩'}</span><small>שלב ${s.n}</small><h3>${s.name}</h3><span class="en" dir="ltr">${s.en}</span>${s.off?'<span class="why">נפתח אחרי הסיכום</span>':''}</div>`},
+{id:3,cls:'t3',name:'מסע בשמיים',tag:'קסום, שקט וחלומי',
+ desc:'קו של קבוצת כוכבים בשמי ערב סגולים. כל שיעור הוא כוכב שנדלק כשמסיימים אותו, וכל שלב הוא כוכב לכת חדש. זהב רך וורוד על כחול־סגול עמוק. הכי מיוחד מבין השלושה, ומרגיש כמו הרפתקה.',
+ sw:['#26285a','#544682','#f6d98a','#f6a9c0','#fdfaff'],fur:['#ffffff','#f5b0c2','#efeefe'],ink:'#26285a',
+ icon:'linear-gradient(160deg,#3a3676,#26285a)',
+ path:(d)=>`<path d="${d.all}" fill="none" stroke="#8d88c4" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/><path d="${d.walk}" fill="none" stroke="#f6d98a" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/>`,
+ deco:(W,H)=>{let o='',r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*H,s=rnd();o+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(s*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(.3+s*.5).toFixed(2)}"/>`}
+  o+=`<path d="M${W-40} 70a20 20 0 1 0 14 34a16 16 0 1 1 -14 -34z" fill="#f6d98a" opacity=".9"/>`;
+  [[40,300],[W-50,640],[60,900]].forEach(([x,y])=>{o+=`<path d="M${x} ${y-9}l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#f6d98a" opacity=".8"/>`});
+  o+=`<g opacity=".14" fill="#fff"><ellipse cx="70" cy="560" rx="46" ry="14"/><ellipse cx="92" cy="550" rx="26" ry="14"/><ellipse cx="${W-70}" cy="210" rx="40" ry="12"/></g>`;return o},
+ node:(s)=>{const f=s.s==='done'?'#f6d98a':s.s==='cur'?'#f6a9c0':'#3b3a72',st=s.s==='lock'?'#6f6ba8':'none';
+  const shape=s.sum?`<circle cx="50" cy="50" r="38" fill="${s.s==='lock'?'#3b3a72':'#f6d98a'}" stroke="${st}" stroke-width="3"/><ellipse cx="50" cy="52" rx="56" ry="13" fill="none" stroke="${s.s==='lock'?'#6f6ba8':'#f6d98a'}" stroke-width="3" transform="rotate(-14 50 52)"/>`:`<path d="${STAR5(22,48)}" fill="${f}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>`;
+  return `<div class="node ${s.s}"><svg class="st" viewBox="0 0 100 100">${shape}</svg><span>${s.s==='done'?'✓':s.s==='lock'?(s.sum?'':LOCK('#8f8ac4')):s.n}</span></div>`},
+ under:(s)=>s.t==='b'?`<circle cx="${s.x+112}" cy="${s.y-6}" r="22" fill="${s.off?'#4a4880':'#f6a9c0'}"/><ellipse cx="${s.x+112}" cy="${s.y-4}" rx="34" ry="8" fill="none" stroke="${s.off?'#6f6ba8':'#f6d98a'}" stroke-width="3" transform="rotate(-15 ${s.x+112} ${s.y-4})"/><circle cx="${s.x-112}" cy="${s.y+14}" r="11" fill="${s.off?'#4a4880':'#a9b8f6'}"/>`:'',
+ ban:(s)=>`<div class="ban ${s.off?'off':''}"><small>שלב ${s.n}</small><h3>${s.name}</h3><span class="en" dir="ltr">${s.en}</span>${s.off?'<span class="why">נפתח אחרי הסיכום</span>':''}</div>`}
+];
+
+function phone(T){const W=322,{pts,H}=layout(W);
+ const nodes=pts.filter(p=>p.t==='n'),ci=pts.findIndex(p=>p.s==='cur');
+ const d={all:curve(pts),walk:curve(pts.slice(0,ci+1))};
+ const cur=pts[ci];
+ let svg=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${T.deco(W,H)}${pts.map(p=>T.under?T.under(p):'').join('')}${T.path(d)}</svg>`;
+ const items=pts.map(p=>{if(p.t==='b')return`<div class="abs" style="left:${p.x}px;top:${p.y}px">${T.ban(p)}</div>`;
+  const extra=p.s==='done'?`<span class="stars">${'★'.repeat(p.st)}${'☆'.repeat(3-p.st)}</span>`:p.s==='cur'?'<span class="go">מתחילים ▶</span>':`<span class="lab" ${/[A-Za-z]/.test(p.lab)?'dir="ltr"':''}>${p.lab}</span>`;
+  return`<div class="abs ${p.s==='cur'?'curwrap':''}" style="left:${p.x}px;top:${p.y}px">${T.node(p)}${extra}</div>`}).join('');
+ const bx=cur.x>W/2?cur.x-92:cur.x+92;
+ const bunnyEl=`<div class="bunny" style="left:${bx}px;top:${cur.y}px">${bun(T.fur,T.ink)}</div><div class="bubble" style="left:${bx}px;top:${cur.y-50}px">שיעור 4 · היום!</div>`;
+ return `<div class="phone ${T.cls}"><div class="scr">
+  <div class="top"><span class="av">${bun(T.fur,T.ink)}דני</span><span class="chip">🔥 3</span><span class="chip">⭐ 41</span><span class="chip">⏱ 6/15</span></div>
+  <div class="hi"><b>שלום דני!</b>כל יום שיעור אחד קצר, וכל שיעור מקדם אותך עוד תחנה במסלול.</div>
+  <div class="track" style="height:${H}px">${svg}${items}${bunnyEl}</div>
+ </div><div class="nav"><span class="on"><b>${IC.map}</b>מסלול</span><span><b>${IC.rep}</b>תרגול</span><span><b>${IC.dice}</b>משחקים</span></div></div>`}
+
+const grid=document.getElementById('grid'),tabs=document.getElementById('tabs');
+grid.innerHTML=THEMES.map((T,i)=>`<section class="col ${i?'':'on'}" data-i="${i}"><h2>${T.id}. ${T.name}</h2><p class="tagl">${T.tag}</p>${phone(T)}
+ <p class="desc">${T.desc}</p><div class="meta"><span class="icon" style="background:${T.icon}">${bun(T.fur,T.ink)}</span><div><div class="sw">${T.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div><small>הסמל של האפליקציה והצבעים</small></div></div></section>`).join('');
+tabs.innerHTML=THEMES.map((T,i)=>`<button class="${i?'':'on'}" data-i="${i}">${T.id}. ${T.name}</button>`).join('');
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));grid.querySelectorAll('.col').forEach(c=>c.classList.toggle('on',c.dataset.i===b.dataset.i))};
+/* כל טלפון נפתח על השיעור של היום */
+const toCur=()=>document.querySelectorAll('.scr').forEach(s=>{const c=s.querySelector('.curwrap');if(c&&s.offsetParent&&!s.dataset.done){s.scrollTop=c.getBoundingClientRect().top-s.getBoundingClientRect().top-330;s.dataset.done=1}});
+setTimeout(toCur,300);tabs.addEventListener('click',()=>setTimeout(toCur,30));
+</script>
+</body>
+</html>
