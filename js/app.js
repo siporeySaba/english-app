@@ -242,7 +242,7 @@ function screenWords(cat){const p=PR();if(!p)return screenProfiles();ticking=fal
  const tile=w=>{const k=w.en.toLowerCase(),on=kn.has(k),snd=AU.has(w.en)||AU.has(k),rev=on||wRev.has(k);
   return `<div class="wt${on?' on':''}${rev?' rev':''}"><button class="wsay" data-w="${esc(k)}" ${snd?`data-say="${esc(AU.has(w.en)?w.en:k)}"`:''}>${w.e?`<span class="emo">${w.e}</span>`:''}<b dir="ltr"${w.en.length>9?" class=\"lg\"":""}>${esc(w.en)}</b><small class="whe">${esc(w.he)}</small><small class="wq">מה זה? נוגעים 👆</small>${snd?`<i>${SPK}</i>`:''}</button><button class="wk" data-k="${esc(k)}" aria-label="אני יודע">${on?'✓ יודע':rev?'יודע?':'קודם בודקים'}</button></div>`};
  app.innerHTML=`<div class="screen words"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">סימנתם ${n} מתוך ${WL.LIST.length}</span><h2>1000 המילים</h2></div></header>
- <p class="gsub">חושבים מה פירוש המילה, נוגעים בה ובודקים. מסמנים "יודע" <b>רק</b> אם צדקתם. את המילים האלה נתרגל פחות.</p>
+ <p class="gsub">חושבים מה פירוש המילה, נוגעים בה ורואים תמונה ותרגום. מסמנים "יודע" <b>רק</b> אם צדקתם. את המילים האלה נתרגל פחות.</p>
  <div class="wcats">${WL.CATS.map(x=>{const m=x.words.filter(w=>kn.has(w.en.toLowerCase())).length;return `<button class="${x.id===cat?'on':''}" data-cat="${esc(x.id)}"><span class="emo">${x.ic}</span>${esc(x.title)} <small>${m}/${x.words.length}</small></button>`}).join('')}</div>
  <div class="wrow"><b>${esc(c.title)}</b><button class="btn sm alt" id="wall">${c.words.every(w=>kn.has(w.en.toLowerCase()))?'לבטל את כולן':'יודע את כולן'}</button></div>
  <div class="wgrid">${c.words.map(tile).join('')}</div>${navBar('home')}</div>`;

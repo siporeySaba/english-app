@@ -585,3 +585,4 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .wt .whe{display:none}.wt.rev .whe{display:block}.wt.rev .wq{display:none}
 .wsay .wq{font-size:12px;opacity:.55;font-weight:700}
 .wt:not(.rev) .wk{opacity:.5;font-weight:600}
+.wt:not(.rev) .wsay .emo{display:none}
