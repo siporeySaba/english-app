@@ -238,7 +238,7 @@ function screenWords(cat){const p=PR();if(!p)return screenProfiles();ticking=fal
  cat=cat||wordsCat||WL.CATS[0].id;wordsCat=cat;const kn=new Set(p.known||[]),c=WL.CATS.find(x=>x.id===cat);
  const n=WL.LIST.filter(w=>kn.has(w.en.toLowerCase())).length;
  const tile=w=>{const k=w.en.toLowerCase(),on=kn.has(k),snd=AU.has(w.en)||AU.has(k);
-  return `<div class="wt${on?' on':''}"><button class="wsay" ${snd?`data-say="${esc(AU.has(w.en)?w.en:k)}"`:''}>${w.e?`<span class="emo">${w.e}</span>`:'<span class="emo noe">Aa</span>'}<b dir="ltr"${w.en.length>9?" class=\"lg\"":""}>${esc(w.en)}</b><small>${esc(w.he)}</small>${snd?`<i>${SPK}</i>`:''}</button><button class="wk" data-k="${esc(k)}" aria-label="אני יודע">${on?'✓ יודע':'יודע?'}</button></div>`};
+  return `<div class="wt${on?' on':''}"><button class="wsay" ${snd?`data-say="${esc(AU.has(w.en)?w.en:k)}"`:''}>${w.e?`<span class="emo">${w.e}</span>`:''}<b dir="ltr"${w.en.length>9?" class=\"lg\"":""}>${esc(w.en)}</b><small>${esc(w.he)}</small>${snd?`<i>${SPK}</i>`:''}</button><button class="wk" data-k="${esc(k)}" aria-label="אני יודע">${on?'✓ יודע':'יודע?'}</button></div>`};
  app.innerHTML=`<div class="screen words"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">סימנתם ${n} מתוך ${WL.LIST.length}</span><h2>1000 המילים</h2></div></header>
  <p class="gsub">מסמנים <b>רק</b> מילים שיודעים בוודאות. את המילים האלה נתרגל פחות.</p>
  <div class="wcats">${WL.CATS.map(x=>{const m=x.words.filter(w=>kn.has(w.en.toLowerCase())).length;return `<button class="${x.id===cat?'on':''}" data-cat="${esc(x.id)}"><span class="emo">${x.ic}</span>${esc(x.title)} <small>${m}/${x.words.length}</small></button>`}).join('')}</div>

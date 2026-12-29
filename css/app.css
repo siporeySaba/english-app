@@ -528,7 +528,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding-bottom:90px}
 .wt{display:grid;border:var(--line);border-radius:14px;background:var(--paper);box-shadow:var(--sh2);overflow:hidden}
 .wt.on{border-color:var(--leaf);background:#eef6ea}
-.wsay{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;background:none;border:0;min-height:96px}
+.wsay{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;background:none;border:0;min-height:96px;align-content:center}
 .wsay .emo{font-size:34px;line-height:1.1}.wsay .noe{font:700 22px var(--en);opacity:.35;height:38px;display:grid;place-items:center}
 .wsay b{font:700 19px/1.1 var(--en);max-width:100%;overflow-wrap:anywhere}.wsay b.lg{font-size:15px}.wsay small{font-size:13px;line-height:1.15;opacity:.75;text-align:center}
 .wsay i{position:absolute;top:4px;inset-inline-end:4px;width:18px;opacity:.5}.wsay i svg{width:16px;height:16px}
