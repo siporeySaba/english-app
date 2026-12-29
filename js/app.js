@@ -234,20 +234,25 @@ const screenMap=screenPath;
 /* כשיש משחקים ביותר משלב אחד: בוחרים שלב */
 /* ---------- 1000 המילים: הילד מסמן מה הוא יודע בוודאות ---------- */
 let wordsCat=null;
+/* 1000 המילים: התרגום מוסתר. נוגעים במילה, שומעים אותה ורואים את התרגום, ורק אז אפשר לסמן "יודע" */
+const wRev=new Set();
 function screenWords(cat){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();onBack=screenHome;const WL=window.WORDS1000;
  cat=cat||wordsCat||WL.CATS[0].id;wordsCat=cat;const kn=new Set(p.known||[]),c=WL.CATS.find(x=>x.id===cat);
  const n=WL.LIST.filter(w=>kn.has(w.en.toLowerCase())).length;
- const tile=w=>{const k=w.en.toLowerCase(),on=kn.has(k),snd=AU.has(w.en)||AU.has(k);
-  return `<div class="wt${on?' on':''}"><button class="wsay" ${snd?`data-say="${esc(AU.has(w.en)?w.en:k)}"`:''}>${w.e?`<span class="emo">${w.e}</span>`:''}<b dir="ltr"${w.en.length>9?" class=\"lg\"":""}>${esc(w.en)}</b><small>${esc(w.he)}</small>${snd?`<i>${SPK}</i>`:''}</button><button class="wk" data-k="${esc(k)}" aria-label="אני יודע">${on?'✓ יודע':'יודע?'}</button></div>`};
+ const tile=w=>{const k=w.en.toLowerCase(),on=kn.has(k),snd=AU.has(w.en)||AU.has(k),rev=on||wRev.has(k);
+  return `<div class="wt${on?' on':''}${rev?' rev':''}"><button class="wsay" data-w="${esc(k)}" ${snd?`data-say="${esc(AU.has(w.en)?w.en:k)}"`:''}>${w.e?`<span class="emo">${w.e}</span>`:''}<b dir="ltr"${w.en.length>9?" class=\"lg\"":""}>${esc(w.en)}</b><small class="whe">${esc(w.he)}</small><small class="wq">מה זה? נוגעים 👆</small>${snd?`<i>${SPK}</i>`:''}</button><button class="wk" data-k="${esc(k)}" aria-label="אני יודע">${on?'✓ יודע':rev?'יודע?':'קודם בודקים'}</button></div>`};
  app.innerHTML=`<div class="screen words"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">סימנתם ${n} מתוך ${WL.LIST.length}</span><h2>1000 המילים</h2></div></header>
- <p class="gsub">מסמנים <b>רק</b> מילים שיודעים בוודאות. את המילים האלה נתרגל פחות.</p>
+ <p class="gsub">חושבים מה פירוש המילה, נוגעים בה ובודקים. מסמנים "יודע" <b>רק</b> אם צדקתם. את המילים האלה נתרגל פחות.</p>
  <div class="wcats">${WL.CATS.map(x=>{const m=x.words.filter(w=>kn.has(w.en.toLowerCase())).length;return `<button class="${x.id===cat?'on':''}" data-cat="${esc(x.id)}"><span class="emo">${x.ic}</span>${esc(x.title)} <small>${m}/${x.words.length}</small></button>`}).join('')}</div>
  <div class="wrow"><b>${esc(c.title)}</b><button class="btn sm alt" id="wall">${c.words.every(w=>kn.has(w.en.toLowerCase()))?'לבטל את כולן':'יודע את כולן'}</button></div>
  <div class="wgrid">${c.words.map(tile).join('')}</div>${navBar('home')}</div>`;
- sayBtns(app);const sc=app.querySelector('.wcats .on');if(sc)sc.scrollIntoView({inline:'center',block:'nearest'});
+ sayBtns(app);app.querySelectorAll('.wsay').forEach(b=>{const say=b.onclick;b.onclick=e=>{e.stopPropagation();const k=b.dataset.w,t=b.closest('.wt');
+  if(!t.classList.contains('rev')){wRev.add(k);t.classList.add('rev');const wk=t.querySelector('.wk');if(wk&&!t.classList.contains('on'))wk.textContent='יודע?'}
+  if(say)say(e)}});const sc=app.querySelector('.wcats .on');if(sc)sc.scrollIntoView({inline:'center',block:'nearest'});
  app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();
   const cb=e.target.closest('[data-cat]');if(cb){SFX.pop();window.scrollTo(0,0);return screenWords(cb.dataset.cat)}
-  const kb=e.target.closest('[data-k]');if(kb){const k=kb.dataset.k;p.known=p.known||[];const i=p.known.indexOf(k);if(i>=0)p.known.splice(i,1);else{p.known.push(k);SFX.ok();confetti(18,kb)}save();
+  const kb=e.target.closest('[data-k]');if(kb&&!kb.closest('.wt').classList.contains('rev')){SFX.bad();return toast('קודם נוגעים במילה ובודקים את התרגום 👆')}
+  if(kb){const k=kb.dataset.k;p.known=p.known||[];const i=p.known.indexOf(k);if(i>=0)p.known.splice(i,1);else{p.known.push(k);SFX.ok();confetti(18,kb)}save();
    const t=kb.closest('.wt');t.classList.toggle('on',i<0);kb.textContent=i<0?'✓ יודע':'יודע?';const y=window.scrollY;screenWords(cat);window.scrollTo(0,y);return}
   if(e.target.closest('#wall')){p.known=p.known||[];const all=c.words.every(w=>kn.has(w.en.toLowerCase())),ks=c.words.map(w=>w.en.toLowerCase());
    p.known=all?p.known.filter(k=>!ks.includes(k)):[...new Set([...p.known,...ks])];save();SFX.pop();const y=window.scrollY;screenWords(cat);window.scrollTo(0,y)}}}
