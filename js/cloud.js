@@ -33,6 +33,13 @@ async function start() {
     }
   };
   api.signOut = () => A.signOut(auth);
+  // שחזור קוד ההורים: מתחברים שוב עם אותו חשבון. חשבון אחר נכשל (user-mismatch)
+  api.verify = async () => {
+    const pr = new A.GoogleAuthProvider();
+    pr.setCustomParameters({ prompt: 'select_account' });
+    await A.reauthenticateWithPopup(auth.currentUser, pr);
+    return true;
+  };
   api.pull = async () => {
     if (!api.user) return null;
     const d = await F.getDoc(ref());

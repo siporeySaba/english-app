@@ -24,6 +24,14 @@ function applyWords(p){const L=window.CONTENT.LESSONS;if(!BASE)BASE=new Map(L.ma
  const kn=new Set(p.known||[]),q=window.CONTENT.EXTRA.filter(w=>!taken.has(w)&&AU.has(w)&&!kn.has(w));
  for(const l of L){const base=BASE.get(l.id),ex=wx[l.id]||(p.done['L'+l.id]||UNITS.findIndex(u=>u.id==='L'+l.id)<(p.start||0)?[]:q.splice(0,Math.max(0,perDay(p)-base.length)));l.words.new=[...base,...ex]}}
 const save=()=>{const p=profiles.find(p=>p.id===curId);if(p)p.ts=Date.now();store.set('ea-profiles',profiles);queuePush()};
+/* הגדרות משותפות לכל הילדים: קוד ההורים ושאלת השחזור. נשמרות כגיבוב (לא כטקסט), במכשיר ובענן,
+   כך שהקוד זהה בכל הטלפונים של אותו חשבון */
+let shared=store.get('ea-shared',{});
+const saveShared=()=>{shared.ts=Date.now();store.set('ea-shared',shared);queuePush()};
+async function hashOf(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ea-app|'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const norm=s=>String(s).trim().replace(/[\s]+/g,' ').replace(/["'״׳.,!?]/g,'');
+/* מעבר מהקוד הישן, שנשמר רק במכשיר ובלי גיבוב */
+(async()=>{const old=localStorage.getItem('ea-pin');if(!old)return;if(!shared.pin){shared.pin=await hashOf(old);saveShared()}localStorage.removeItem('ea-pin')})();
 
 /* ---------- חשבון הורה: סנכרון עם הענן (js/cloud.js) ----------
    כל מכשיר שומר אצלו, ואחרי כל שינוי שולח לענן (עד פעם ב־10 שניות).
@@ -32,7 +40,7 @@ const save=()=>{const p=profiles.find(p=>p.id===curId);if(p)p.ts=Date.now();stor
 let deleted=store.get('ea-deleted',[]),pushT=null,syncing=false;
 const CL=()=>window.cloud&&window.cloud.user?window.cloud:null;
 function queuePush(){if(!CL())return;clearTimeout(pushT);pushT=setTimeout(pushNow,10000)}
-function pushNow(){clearTimeout(pushT);pushT=null;const c=CL();if(c)c.push({profiles,deleted}).catch(e=>console.warn('push',e))}
+function pushNow(){clearTimeout(pushT);pushT=null;const c=CL();if(c)c.push({profiles,deleted,shared}).catch(e=>console.warn('push',e))}
 function mergeP(a,b){const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],r=JSON.parse(JSON.stringify(n));
  if((n.resetAt||0)>(o.ts||0))return r;
  r.done={...(o.done||{}),...(n.done||{})};r.wx={...(o.wx||{}),...(n.wx||{})};r.stars=Math.max(n.stars||0,o.stars||0);
@@ -42,14 +50,15 @@ function mergeP(a,b){const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],r=JSON.parse(J
 async function syncNow(){const c=CL();if(!c||syncing)return;syncing=true;
  try{const r=await c.pull()||{profiles:[],deleted:[]};const before=JSON.stringify(profiles);
   deleted=[...new Set([...deleted,...(r.deleted||[])])];
+  if(r.shared&&(r.shared.ts||0)>(shared.ts||0)){shared=r.shared;store.set('ea-shared',shared)}
   const m=new Map();[...(r.profiles||[]),...profiles].forEach(p=>{if(deleted.includes(p.id))return;m.set(p.id,m.has(p.id)?mergeP(m.get(p.id),p):p)});
   profiles=[...m.values()];store.set('ea-profiles',profiles);store.set('ea-deleted',deleted);
   if(curId&&!profiles.some(p=>p.id===curId)){curId=null;store.set('ea-cur',null)}
-  await c.push({profiles,deleted});
+  await c.push({profiles,deleted,shared});
   if(JSON.stringify(profiles)!==before&&!document.body.classList.contains('inlesson')&&!document.querySelector('.modal')){if($('.hm2'))screenHome();else if($('.profs'))screenProfiles()}}
  catch(e){console.warn('sync',e);if(/permission/i.test(e.message||''))toast('השמירה בענן עוד לא מוכנה (חסרים כללי הרשאה)')}
  finally{syncing=false}}
-window.addEventListener('cloud',()=>{if(CL())syncNow();if($('.profs')&&!document.querySelector('.modal'))screenProfiles();if($('#acct'))parentPanel('acct')});
+window.addEventListener('cloud',()=>{if(CL())syncNow();if($('.profs')&&!document.querySelector('.modal'))screenProfiles();if($('#acct'))parentPanel('shared')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pushT)pushNow()}else syncNow()});
 async function signIn(){const c=window.cloud;if(!c||!c.signIn)return toast('ההתחברות עוד נטענת. נסו שוב בעוד רגע.');
  try{await c.signIn()}catch(e){toast('ההתחברות לא הצליחה. נסו שוב.')}}
@@ -99,9 +108,9 @@ const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4a4
 const COLORS=Object.keys(FX.FUR);
 function screenProfiles(){ticking=false;AU.stop();onBack=PR()?screenHome:null;
  app.innerHTML=`<div class="screen home"><div class="hero">${BUN('dance','white')}<h1>אנגלית <span>עם שושו</span></h1><span class="pill">שיעור אחד בכל יום · 10 דקות</span><p>מתחילים מאפס: אותיות, צלילים, מילים, ואז קוראים ומדברים.</p></div>
- <h2 class="h2">מי לומד עכשיו?</h2><div class="profs">${profiles.map(p=>`<button class="prof" data-p="${p.id}"><span class="po">${BUN('',p.color,false)}</span><b>${esc(p.name)}</b></button>`).join('')}
+ <h2 class="h2">מי לומד עכשיו?</h2><div class="profs">${profiles.map(p=>`<button class="prof${p.parent?' ptest':''}" data-p="${p.id}"><span class="po">${BUN('',p.color,false)}</span><b>${p.parent?'🔒 ':''}${esc(p.name)}</b></button>`).join('')}
  <button class="prof add" id="addP"><span class="po plus">+</span><b>ילד או ילדה חדשים</b></button></div>${acctLine()}${HILLS}</div>`;
- app.onclick=e=>{if(e.target.closest('#signin'))return signIn();const b=e.target.closest('[data-p]');if(b){curId=b.dataset.p;store.set('ea-cur',curId);SFX.pop();screenHome()}else if(e.target.closest('#addP'))newProfile()}}
+ app.onclick=e=>{if(e.target.closest('#signin'))return signIn();const b=e.target.closest('[data-p]');if(b){const go=()=>{curId=b.dataset.p;store.set('ea-cur',curId);SFX.pop();closeModal();screenHome()};if(profiles.find(x=>x.id===b.dataset.p)?.parent)return pinCheck('פרופיל הבדיקה',go);go()}else if(e.target.closest('#addP'))newProfile()}}
 function newProfile(){onBack=screenProfiles;let col=COLORS[profiles.length%COLORS.length];
  app.innerHTML=`<div class="screen home newp"><button class="back" id="bk" aria-label="חזרה">→</button><h2 class="h2">פרופיל חדש</h2>
  <label class="fld">איך קוראים לך? (בעברית)<input id="nm" maxlength="14" autocomplete="off"></label>
@@ -261,25 +270,53 @@ function acctBox(){const c=window.cloud;
  if(c.error||!c.signIn)return '<div class="pd" id="acct"><b>חשבון הורה</b><small>אין חיבור לאינטרנט כרגע. ההתקדמות נשמרת במכשיר.</small></div>';
  return c.user?`<div class="pd" id="acct"><b>חשבון הורה</b><small>☁️ מחוברים כ־${esc(c.user.name)} (${esc(c.user.email)}). כל הילדים וההתקדמות נשמרים בענן. בטלפון אחר מתחברים עם אותו חשבון והכול מופיע.</small><button class="btn sm alt" id="signout">התנתקות</button></div>`
  :`<div class="pd" id="acct"><b>חשבון הורה</b><small>מתחברים עם Google כדי לשמור את ההתקדמות בענן ולהמשיך מכל טלפון.</small><button class="btn sm" id="signin">התחברות עם Google</button></div>`}
-const PIN_KEY='ea-pin';
 /* לוח ספרות: אוסף 4 ספרות (או answer עד 3 ספרות לשאלת החשבון) ומחזיר אותן */
-function keypad(title,sub,len,done,extra=''){let v='';
+function keypad(title,sub,len,done,extra='',onForgot){let v='';
  const draw=()=>{$('#kpv').innerHTML=len===4?[0,1,2,3].map(i=>`<i class="${i<v.length?'on':''}"></i>`).join(''):`<span>${v||'&nbsp;'}</span>`};
  modal(`<h3>${title}</h3><p class="kps">${sub}</p><div class="kpv" id="kpv"></div><div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}" class="${k==='✓'?'ok':''}">${k}</button>`).join('')}</div>${extra}`,e=>{
   const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;SFX.pop();
    if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){if(v.length)return done(v)}else if(v.length<len){v+=k;if(len===4&&v.length===4){draw();return setTimeout(()=>done(v),150)}}
    draw();return}
-  if(e.target.closest('#forgot'))return forgotPin();if(e.target.closest('#gx'))closeModal()});draw()}
-function parentGate(){const pin=localStorage.getItem(PIN_KEY);
- if(!pin)return setPin('בוחרים קוד הורים','4 ספרות שרק ההורים יודעים. מבקשים אותו בכל כניסה לאזור ההורים.');
- const ask=(sub)=>keypad('אזור ההורים',sub,4,v=>{if(v===pin)return parentPanel();SFX.bad();ask('הקוד לא נכון. נסו שוב.')},'<div class="row"><button class="btn sm alt" id="forgot">שכחתי את הקוד</button><button class="btn sm alt" id="gx">ביטול</button></div>');
+  if(e.target.closest('#forgot'))return (onForgot||forgotPin)();if(e.target.closest('#gx'))closeModal()});draw()}
+/* בודק את קוד ההורים, ואם הוא נכון ממשיך ל־onOK. בפעם הראשונה בוחרים קוד */
+function pinCheck(title,onOK){
+ if(!shared.pin)return setPin('בוחרים קוד הורים','4 ספרות שרק ההורים יודעים. מבקשים אותו בכניסה לאזור ההורים ולפרופיל הבדיקה.',onOK);
+ const ask=sub=>keypad(title,sub,4,async v=>{if(await hashOf(v)===shared.pin)return onOK();SFX.bad();ask('הקוד לא נכון. נסו שוב.')},'<div class="row"><button class="btn sm alt" id="forgot">שכחתי את הקוד</button><button class="btn sm alt" id="gx">ביטול</button></div>',()=>forgotPin(onOK));
  ask('מקישים את קוד ההורים')}
-function setPin(title,sub){keypad(title,sub,4,a=>keypad('עוד פעם, לאישור','מקישים שוב את אותו קוד',4,b=>{if(a!==b){toast('הקודים לא זהים. מתחילים מחדש');return setPin(title,sub)}localStorage.setItem(PIN_KEY,a);toast('הקוד נשמר 🔒');parentPanel()}))}
-function forgotPin(){const a=12+Math.floor(Math.random()*8),b=6+Math.floor(Math.random()*4),r=a*b;
- keypad('שכחתם את הקוד?',`כדי לבחור קוד חדש, פתרו: <b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${a} × ${b}</b>`,3,v=>{if(+v===r)return setPin('בוחרים קוד חדש','4 ספרות שרק ההורים יודעים.');toast('לא נכון');closeModal()})}
+function parentGate(){pinCheck('אזור ההורים',()=>parentPanel())}
+function setPin(title,sub,then=()=>parentPanel()){keypad(title,sub,4,a=>keypad('עוד פעם, לאישור','מקישים שוב את אותו קוד',4,async b=>{if(a!==b){toast('הקודים לא זהים. מתחילים מחדש');return setPin(title,sub,then)}
+  const first=!shared.pin;shared.pin=await hashOf(a);saveShared();toast('הקוד נשמר 🔒');if(first&&!shared.rq)return setRecovery(then,true);then()}))}
+/* שחזור הקוד בלי תרגיל חשבון: אימות מחדש עם חשבון Google של ההורים, או שאלה אישית שההורים בחרו.
+   התשובה נשמרת כגיבוב. אם אין אף אחד מהם, מקלידים משפט ארוך בעברית */
+const RQ=['באיזו עיר נולדתי?','איך קראו לבית הספר היסודי שלי?','איך קראו לחבר או לחברה הכי טובים שלי בילדות?','איך קראו לחיית המחמד הראשונה שלי?','באיזה רחוב גרתי כשהייתי ילד או ילדה?'];
+const RESET_LINE='אני ההורה ואני רוצה לבחור קוד חדש לאזור ההורים';
+function setRecovery(then=()=>parentPanel('shared'),first=false){
+ modal(`<h3>שאלה לשחזור הקוד</h3><p class="kps">אם תשכחו את הקוד, עונים על השאלה ובוחרים קוד חדש. כדאי לבחור שאלה שהילדים לא יודעים לענות עליה.</p>
+ <div class="rqf"><select id="rqs">${RQ.map(q=>`<option>${q}</option>`).join('')}<option value="">שאלה משלי...</option></select><input id="rqo" maxlength="60" placeholder="כותבים כאן את השאלה" hidden><input id="rqa" maxlength="40" placeholder="התשובה" autocomplete="off"></div>
+ <div class="row"><button class="btn sm" id="rqok">שמירה</button><button class="btn sm alt" id="rqx">${first?'אחר כך':'ביטול'}</button></div>`,async e=>{
+  if(e.target.closest('#rqx'))return then();
+  if(e.target.closest('#rqok')){const s=$('#rqs').value,q=s||$('#rqo').value.trim(),a=norm($('#rqa').value);if(!q)return $('#rqo').focus();if(!a)return $('#rqa').focus();
+   shared.rq={q,a:await hashOf(a)};saveShared();toast('שאלת השחזור נשמרה');then()}});
+ const s=$('#rqs');s.onchange=()=>{$('#rqo').hidden=!!s.value}}
+function forgotPin(then=()=>parentPanel()){const c=CL(),o=[];
+ if(c&&c.verify)o.push(`<b>אימות עם חשבון Google</b><small>מתחברים שוב עם החשבון של ההורים (${esc(c.user.email)}), ובוחרים קוד חדש.</small><button class="btn sm" id="fgg">אימות עם Google</button>`);
+ if(shared.rq)o.push(`<b>${esc(shared.rq.q)}</b><input id="fga" maxlength="40" placeholder="התשובה" autocomplete="off"><button class="btn sm" id="fgq">בדיקה</button>`);
+ if(!o.length)o.push(`<small>עוד לא נקבעה שאלת שחזור, ואין חיבור לחשבון. כדי לבחור קוד חדש, מקלידים בדיוק את המשפט:</small><b>${RESET_LINE}</b><input id="fgl" maxlength="80" autocomplete="off"><button class="btn sm" id="fgt">בדיקה</button>`);
+ modal(`<h3>שכחתם את הקוד?</h3>${o.map(x=>`<div class="pd fg">${x}</div>`).join('')}<div class="row"><button class="btn sm alt" id="gx">ביטול</button></div>`,async e=>{
+  const fresh=()=>setPin('בוחרים קוד חדש','4 ספרות שרק ההורים יודעים.',then);
+  if(e.target.closest('#gx'))return closeModal();
+  if(e.target.closest('#fgg')){try{if(await c.verify())return fresh()}catch(err){console.warn(err)}return toast('האימות לא הצליח. צריך להתחבר עם אותו חשבון.')}
+  if(e.target.closest('#fgq')){if(await hashOf(norm($('#fga').value))===shared.rq.a)return fresh();SFX.bad();toast('התשובה לא נכונה')}
+  if(e.target.closest('#fgt')){if(norm($('#fgl').value)===norm(RESET_LINE))return fresh();SFX.bad();toast('המשפט לא זהה')}})}
 const STICK=['🦄','🦁','🚀','🏆','🌈','🐶','⭐','🍦','🎈','🦋'],NOTES=['כל הכבוד! אנחנו גאים בך','איזה יופי של התמדה!','אתה אלוף!','את אלופה!','עוד קצת ומגיעים לפרס!','אוהבים אותך!'];
-function parentPanel(tab='report'){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
- const T=[['report','📊 דוח'],['level','🎚️ רמה וקצב'],['cheer','💌 עידוד ופרס'],['acct','👤 חשבון']];/* בטלפון הלשוניות בשתי שורות */
+/* אזור ההורים: למעלה בוחרים ילד (בלי לצאת מהמסך), או "משותף לכולם" להגדרות של כל המשפחה.
+   pPid: הילד שמוצג כרגע באזור ההורים. הוא לא משנה מי לומד עכשיו */
+let pPid=null;
+function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===pid))pid=(profiles.find(x=>!x.parent)||profiles[0]||{}).id;pPid=pid;
+ const p=profiles.find(x=>x.id===pid);if(!p)tab='shared';tab=tab||(p.parent?'kid':'report');if(p&&p.parent&&tab!=='shared')tab='kid';
+ const sv=()=>{if(p)p.ts=Date.now();save()};if(p)applyWords(p);const ni=p?nextIdx(p):0,nu=UNITS[ni],tp=profiles.find(x=>x.parent);
+ const T=p&&p.parent?[['kid','🧪 בדיקה']]:[['report','📊 דוח'],['level','🎚️ רמה וקצב'],['cheer','💌 עידוד ופרס'],['kid','👤 הפרופיל']];/* בטלפון הלשוניות בשתי שורות */
+ const kids=`<div class="pkids">${profiles.map(k=>`<button class="pk ${tab!=='shared'&&k.id===pid?'on':''}" data-pk="${k.id}"><span class="po">${BUN('',k.color,false)}</span><b>${k.parent?'🔒 ':''}${esc(k.name)}</b></button>`).join('')}<button class="pk all ${tab==='shared'?'on':''}" data-tab="shared"><span class="po">👨‍👩‍👧</span><b>משותף לכולם</b></button></div>`;
  const seg=(id,vals,cur,fmt=x=>x)=>`<div class="seg">${vals.map(n=>`<button class="${cur===n?'on':''}" data-${id}="${n}">${fmt(n)}</button>`).join('')}</div>`;
  let body='';
  if(tab==='report'){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),g=goal(p);
@@ -295,6 +332,7 @@ function parentPanel(tab='report'){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
   ${nu?`<button class="btn sm" id="early">לפתוח עכשיו את ${nu.kind==='summary'?'סיכום שבוע '+nu.n:'שיעור '+nu.n}</button>`:''}
   <div class="pd"><b>מילים חדשות בכל שיעור</b>${seg('pd',PER_DAY,perDay(p))}<small>השינוי חל על שיעורים שעוד לא התחילו. מילים שכבר נלמדו נשארות.</small></div>
   <div class="pd"><b>מטרה יומית (דקות)</b>${seg('gl',[10,15,20,30],goal(p))}</div>
+  <div class="pd"><b>טעות מורידה כוכב?</b>${seg('pen',[0,1],p.penalty?1:0,x=>x?'כן':'לא')}<small>לילדים קטנים שעוד לומדים: "לא". לילדים גדולים שממהרים ולא קוראים: "כן", כדי שישימו לב. נחשבת רק התשובה הראשונה בכל שאלה.</small></div>
   <label class="sw"><input type="checkbox" id="all" ${p.unlockAll?'checked':''}> לפתוח את כל השיעורים (מצב בדיקה)</label>
   <table class="prog">${rows}</table>`}
  if(tab==='cheer'){const n=p.note,z=p.prize;
@@ -304,28 +342,39 @@ function parentPanel(tab='report'){const p=PR(),ni=nextIdx(p),nu=UNITS[ni];
    ${n?`<small>ההודעה האחרונה: <span class="emo">${n.e}</span> ${esc(n.t)} · ${n.seen?'נקראה ✓':'עוד לא נקראה'}</small>`:''}</div>
   <div class="pd"><b>פרס אמיתי</b>${z?`<small>${esc(z.t)} · ${Math.min(z.n,Math.max(0,p.stars-z.from))} מתוך ${z.n} כוכבים</small><button class="btn sm alt" id="przoff">${p.stars-z.from>=z.n?'הפרס ניתן ✓ (לסיים)':'לבטל את הפרס'}</button>`
    :`<small>למשל: "גלידה", "יציאה לפארק". הילד רואה במסך הבית כמה כוכבים נשארו.</small><input id="prz" maxlength="40" placeholder="מה הפרס?">${seg('pn',[50,100,200,300],100,x=>x+' ⭐')}<button class="btn sm" id="przset">לקבוע פרס 🎁</button>`}</div>`}
- if(tab==='acct')body=`${acctBox()}<div class="pd"><b>הפרופיל של ${esc(p.name)}</b><div class="row"><button class="btn sm alt" id="newpin">החלפת קוד ההורים</button><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button></div></div>`;
- modal(`<h3>אזור ההורים: ${esc(p.name)}</h3><div class="ptabs">${T.map(([k,t])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>${body}
+ if(tab==='kid')body=`${p.parent?`<div class="pd"><b>איך עוברים על שיעור</b>${seg('qk',[1,0],p.quick===false?0:1,x=>x?'מעבר מהיר':'שיעור מלא')}<small>מעבר מהיר: בכל שיעור רואים רק את ההסברים, הכללים והמילים, בלי תרגילים וחזרות, ועוברים על פרק שלם בכמה דקות. שיעור מלא: כמו שהילדים רואים. כל השיעורים פתוחים בפרופיל הזה.</small></div>`:''}
+  <div class="pd"><b>הפרופיל של ${esc(p.name)}</b><div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button></div></div>`;
+ if(tab==='shared')body=`<small class="psub">ההגדרות כאן חלות על כל הילדים ועל כל הטלפונים שמחוברים לחשבון.</small>${acctBox()}
+  <div class="pd"><b>קוד ההורים</b><small>קוד אחד לכל הילדים${CL()?', שמור גם בחשבון ועובד בכל טלפון':''}. מבקשים אותו בכניסה לאזור ההורים ולפרופיל הבדיקה.</small><div class="row"><button class="btn sm alt" id="newpin">החלפת הקוד</button><button class="btn sm alt" id="rq">${shared.rq?'החלפת שאלת השחזור':'קביעת שאלת שחזור'}</button></div>${shared.rq?`<small>שאלת השחזור: ${esc(shared.rq.q)}</small>`:''}${CL()?'<small>אם שוכחים את הקוד, אפשר גם לאמת עם חשבון Google ולבחור קוד חדש.</small>':''}</div>
+  <div class="pd"><b>פרופיל בדיקה להורים</b><small>פרופיל שנכנסים אליו רק עם קוד ההורים. כל השיעורים פתוחים בו, ואפשר לעבור במהירות על כל פרק: רק ההסברים, הכללים והמילים.</small>${tp?`<div class="row"><button class="btn sm" id="tpgo">כניסה לפרופיל הבדיקה</button><button class="btn sm alt" id="tpset">הגדרות הפרופיל</button></div>`:'<button class="btn sm" id="tpnew">יצירת פרופיל בדיקה</button>'}</div>`;
+ modal(`<h3>אזור ההורים${tab==='shared'?'':': '+esc(p.name)}</h3>${kids}${tab==='shared'?'':`<div class="ptabs">${T.map(([k,t])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>`}${body}
  <div class="row"><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
-  const tb=e.target.closest('[data-tab]');if(tb)return parentPanel(tb.dataset.tab);
-  if(e.target.closest('#early')){p.early=nu.id;save();closeModal();backTo();toast('נפתח!')}
-  const pd=e.target.closest('[data-pd]');if(pd){p.perDay=+pd.dataset.pd;save();applyWords(p);backTo();parentPanel(tab);toast(`${p.perDay} מילים חדשות בכל שיעור`)}
-  const dl=e.target.closest('[data-dl]');if(dl){p.daily=+dl.dataset.dl;save();backTo();parentPanel(tab);toast(p.daily===1?'שיעור אחד ביום':`${p.daily} שיעורים ביום`)}
-  const gl=e.target.closest('[data-gl]');if(gl){p.goal=+gl.dataset.gl;save();backTo();parentPanel(tab)}
+  const tb=e.target.closest('[data-tab]');if(tb)return parentPanel(tb.dataset.tab,pid);
+  const pk=e.target.closest('[data-pk]');if(pk){SFX.pop();return parentPanel(tab==='shared'?null:tab,pk.dataset.pk)}
+  const pen=e.target.closest('[data-pen]');if(pen){p.penalty=pen.dataset.pen==='1';sv();parentPanel(tab,pid);return toast(p.penalty?'טעות תוריד כוכב':'טעות לא מורידה כוכב')}
+  const qk=e.target.closest('[data-qk]');if(qk){p.quick=qk.dataset.qk==='1';sv();return parentPanel(tab,pid)}
+  if(e.target.closest('#rq'))return setRecovery();
+  if(e.target.closest('#tpnew')){const t={id:'pt'+Date.now().toString(36),name:'הורה',color:COLORS[2]||COLORS[0],done:{},time:{},stars:0,early:null,unlockAll:true,parent:true,quick:true,ts:Date.now()};profiles.push(t);sv();toast('נוצר פרופיל בדיקה 🧪');return parentPanel('kid',t.id)}
+  if(e.target.closest('#tpset'))return parentPanel('kid',tp.id);
+  if(e.target.closest('#tpgo')){curId=tp.id;store.set('ea-cur',curId);closeModal();return screenHome()}
+  if(e.target.closest('#early')){p.early=nu.id;sv();closeModal();backTo();toast('נפתח!')}
+  const pd=e.target.closest('[data-pd]');if(pd){p.perDay=+pd.dataset.pd;sv();applyWords(p);backTo();parentPanel(tab);toast(`${p.perDay} מילים חדשות בכל שיעור`)}
+  const dl=e.target.closest('[data-dl]');if(dl){p.daily=+dl.dataset.dl;sv();backTo();parentPanel(tab);toast(p.daily===1?'שיעור אחד ביום':`${p.daily} שיעורים ביום`)}
+  const gl=e.target.closest('[data-gl]');if(gl){p.goal=+gl.dataset.gl;sv();backTo();parentPanel(tab)}
   const sk=e.target.closest('[data-st]');if(sk){$('.mbox').querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===sk));SFX.pop()}
   const nt=e.target.closest('[data-nt]');if(nt){$('#ntx').value=nt.dataset.nt;SFX.pop()}
   const pn=e.target.closest('[data-pn]');if(pn)$('.mbox').querySelectorAll('[data-pn]').forEach(x=>x.classList.toggle('on',x===pn));
-  if(e.target.closest('#send')){const t=$('#ntx').value.trim()||'אנחנו גאים בך!',st=$('.mbox [data-st].on');p.note={e:st?st.dataset.st:'⭐',t:t.slice(0,60),at:Date.now(),seen:0};save();SFX.win();toast('ההודעה נשלחה 💌');parentPanel(tab)}
-  if(e.target.closest('#przset')){const t=$('#prz').value.trim();if(!t){$('#prz').focus();return}const on=$('.mbox [data-pn].on');p.prize={t:t.slice(0,40),n:on?+on.dataset.pn:100,from:p.stars};save();backTo();parentPanel(tab);toast('הפרס נקבע 🎁')}
-  if(e.target.closest('#przoff')){delete p.prize;save();backTo();parentPanel(tab)}
-  if(e.target.closest('#newpin'))return setPin('קוד הורים חדש','4 ספרות שרק ההורים יודעים.');
+  if(e.target.closest('#send')){const t=$('#ntx').value.trim()||'אנחנו גאים בך!',st=$('.mbox [data-st].on');p.note={e:st?st.dataset.st:'⭐',t:t.slice(0,60),at:Date.now(),seen:0};sv();SFX.win();toast('ההודעה נשלחה 💌');parentPanel(tab)}
+  if(e.target.closest('#przset')){const t=$('#prz').value.trim();if(!t){$('#prz').focus();return}const on=$('.mbox [data-pn].on');p.prize={t:t.slice(0,40),n:on?+on.dataset.pn:100,from:p.stars};sv();backTo();parentPanel(tab);toast('הפרס נקבע 🎁')}
+  if(e.target.closest('#przoff')){delete p.prize;sv();backTo();parentPanel(tab)}
+  if(e.target.closest('#newpin'))return setPin('קוד הורים חדש','4 ספרות שרק ההורים יודעים.',()=>parentPanel('shared'));
   if(e.target.closest('#signin'))return signIn();
   if(e.target.closest('#signout')){window.cloud.signOut();return}
-  if(e.target.id==='all'){p.unlockAll=e.target.checked;save();backTo();parentPanel(tab)}
-  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null,wx:{},miss:{},start:0,resetAt:Date.now()});delete p.prize;save();backTo()},onStay:()=>parentPanel('acct')});
-  if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);deleted.push(p.id);store.set('ea-deleted',deleted);save();screenProfiles()},onStay:()=>parentPanel('acct')});
+  if(e.target.id==='all'){p.unlockAll=e.target.checked;sv();backTo();parentPanel(tab,pid)}
+  if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,early:null,wx:{},miss:{},start:0,resetAt:Date.now(),ts:Date.now()});delete p.prize;sv();backTo()},onStay:()=>parentPanel('kid',pid)});
+  if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);deleted.push(p.id);store.set('ea-deleted',deleted);sv();if(p.id===curId){curId=null;store.set('ea-cur',null);return screenProfiles()}pPid=null;parentPanel()},onStay:()=>parentPanel('kid',pid)});
   if(e.target.closest('#cls'))closeModal()});
- const se=$('#start');if(se)se.onchange=()=>{p.start=+se.value;p.early=null;save();backTo();parentPanel('level');toast('נקודת ההתחלה עודכנה')}}
+ const se=$('#start');if(se)se.onchange=()=>{p.start=+se.value;p.early=null;sv();backTo();parentPanel('level',pid);toast('נקודת ההתחלה עודכנה')}}
 function modal(html,on){closeModal();const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal();else on(e)};document.body.appendChild(d)}
 function closeModal(){document.querySelector('.modal')?.remove()}
 /* חלון אישור בעיצוב של האפליקציה (במקום החלון של הדפדפן) */
@@ -490,7 +539,9 @@ function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
 
 /* ---------- הנגן: מציג צעד אחרי צעד ---------- */
 function runUnit(i){const p=PR(),u=UNITS[i];
- if(u.kind==='lesson'){const l=u.lesson,b=BASE.get(l.id);p.wx=p.wx||{};if(!p.wx[l.id]){p.wx[l.id]=l.words.new.slice(b.length);save()}}const steps=u.kind==='lesson'?lessonSteps(u.lesson,p):summarySteps(u,p);
+ if(u.kind==='lesson'){const l=u.lesson,b=BASE.get(l.id);p.wx=p.wx||{};if(!p.wx[l.id]){p.wx[l.id]=l.words.new.slice(b.length);save()}}const all=u.kind==='lesson'?lessonSteps(u.lesson,p):summarySteps(u,p);
+ /* פרופיל הבדיקה של ההורים, במעבר מהיר: רק כרטיסי ההסבר, הכללים והמילים, בלי תרגילים */
+ const steps=p.parent&&p.quick!==false?all.filter(s=>s.kind==='card'||s.kind==='sec'):all;
  play(steps,{known:taughtUpTo(u.kind==='lesson'?u.lesson.id:u.lessons[u.lessons.length-1].id),title:u.kind==='lesson'?`שיעור ${u.n}: ${u.lesson.title}`:`סיכום שבוע ${u.n}`,onEnd:r=>finishUnit(i,r)})}
 const maxDone=p=>Math.max(0,...C.LESSONS.filter(l=>p.done['L'+l.id]).map(l=>l.id));
 function runPractice(){const p=PR();play(practiceSteps(p),{known:taughtUpTo(maxDone(p)),title:'תרגול נוסף',practice:true,onEnd:r=>finishPractice(r)})}
@@ -538,9 +589,9 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
     /* בתשובה נכונה לא חוזרים על המילה: רק עידוד, באנגלית ואז בעברית */
     const pr=cheer(streakN);
     $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${s.ex}</div>`}
-   else{streakN=0;SFX.bad();mood(bn,'sad');
+   else{streakN=0;SFX.bad();mood(bn,'sad');const lost=first&&loseStar(p,b);if(lost)earned--;
     setTimeout(()=>AU.seq(s.after,400),500);
-    $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div><div class="ex">${s.ex}</div>${s.re?'<div class="again">נתרגל את זה שוב עוד מעט 💪</div>':''}`;
+    $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div>${lost?LOST:''}<div class="ex">${s.ex}</div>${s.re?'<div class="again">נתרגל את זה שוב עוד מעט 💪</div>':''}`;
     if(s.re&&!requeued.has(s)){requeued.add(s);const copy={...s,retry:true,opts:shuf(s.opts)};steps.splice(Math.min(steps.length,k+3),0,copy)}}
    foot(s,true);$('#nx').focus({preventScroll:true});
    $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -561,6 +612,10 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
    אחרי כל תשובה נכונה. ברצף של 3, 5, 10, 15, 20 (ואחר כך כל 5) יש משפט רצף מיוחד.
    lead: מה להשמיע קודם (למשל שם האות או המשפט שנבנה) */
 let cheerBag=[];
+/* הורדת כוכב על טעות: רק אם ההורה בחר בזה לילד הזה, ורק כשיש כוכבים */
+const LOST='<div class="lost">⭐ ירד כוכב אחד. קוראים לאט ובעיון 🙂</div>';
+function loseStar(p,el){if(!p||!p.penalty||p.parent||p.stars<=0)return false;p.stars--;save();const s=$('#starN');if(s)s.textContent=p.stars;
+ const c=$('#starChip');if(c){c.classList.remove('drop');void c.offsetWidth;c.classList.add('drop')}return true}
 function nextCheer(){if(!cheerBag.length)cheerBag=shuf(C.CHEER);return cheerBag.pop()}
 function streakPair(n){return C.STREAK[n]||(n>20&&n%5===0?C.STREAK.more:null)}
 function cheer(n=0,lead=[]){const sp=streakPair(n),pair=sp||nextCheer();
@@ -573,13 +628,17 @@ const cheerHTML=([en,he])=>`<div class="good"><span dir="ltr" class="gen">${esc(
 /* ---------- סוף יחידה: חגיגה ---------- */
 function stars3(r){const f=r.total?r.right/r.total:1;return f>=.9?3:f>=.7?2:1}
 function finishUnit(i,r){const p=PR(),u=UNITS[i],st=stars3(r),was=p.done[u.id];
+ /* פרופיל הבדיקה במעבר מהיר: בלי ציון ובלי חגיגה. ממשיכים מיד לשיעור הבא */
+ if(p.parent&&p.quick!==false){if(!was)p.done[u.id]={date:today(),stars:3};save();const nu=UNITS[i+1],nm=x=>x.kind==='summary'?'סיכום שבוע '+x.n:'שיעור '+x.n;onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
+  app.innerHTML=`<div class="screen win st3"><div class="wtop">${BUN('happy',p.color)}</div><h2>עברתם על ${nm(u)}</h2><p>${nu?'הבא בתור: '+nm(nu)+(stageOf(nu)!==stageOf(u)?', שלב '+stageOf(nu):''):'זה היה השיעור האחרון.'}</p><div class="row">${nu?`<button class="btn big" id="qnext">ל${nm(nu)} ←</button>`:''}<button class="btn big alt" id="home">הביתה</button></div></div>`;
+  $('#home').onclick=screenHome;const qn=$('#qnext');if(qn)qn.onclick=()=>runUnit(i+1);return}
  if(!was||was.stars<st)p.done[u.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};if(p.early===u.id)p.early=null;save();
  const nu=UNITS[i+1];
  celebrate(`${u.kind==='summary'?'סיימתם את סיכום השבוע!':'סיימתם את השיעור!'}`,st,r,`${r.chkN?`בבדיקה: ${r.chkR} מתוך ${r.chkN} נכונות.<br>`:''}${nu&&!was?`${nu.kind==='summary'?'סיכום השבוע':'השיעור הבא'} ייפתח מחר. בינתיים אפשר לתרגל עוד!`:''}`)}
 function finishPractice(r){celebrate('כל הכבוד על התרגול!',stars3(r),r,'')}
 function celebrate(t,st,r,more){const p=PR();onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
  app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
- <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}+${r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${goal(p)} דקות.</p>
+ <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}${r.earned<0?'−'+(-r.earned):'+'+r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${goal(p)} דקות.</p>
  <div class="row"><button class="btn big" id="home">הביתה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
  SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>{const pr=nextCheer();AU.seq([C.LESSON_END,'he:'+C.LESSON_END_HE,pr[0],'he:'+pr[1]],400)},600);
  $('#home').onclick=screenHome;const pr=$('#prac');if(pr)pr.onclick=runPractice}
@@ -608,6 +667,7 @@ function gameShell(title,sid){const p=PR();onBack=()=>{const q=document.getEleme
  $('#quit').onclick=()=>ask({q:'לצאת מהמשחק?',sub:'אפשר לחזור לשחק מתי שרוצים.',stay:'ממשיכים לשחק',go:'יוצאים',onGo:()=>screenGames(sid)});
  const G={st:$('#st'),ft:$('#ft'),p,earned:0,
   bar(f){$('#barI').style.width=(100*f)+'%'},
+  lose(el){if(!loseStar(p,el))return '';G.earned--;return LOST},
   star(el){p.stars++;G.earned++;save();flyStar(el,$('#starChip'));setTimeout(()=>{const s=$('#starN');if(s)s.textContent=p.stars},800)},
   says(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})},
   foot(items,label,fn){G.ft.innerHTML=`${bagHTML(items)}${label?`<button class="btn big go" id="nx">${label}</button>`:''}`;G.says(G.ft);if(label){$('#nx').onclick=()=>{AU.stop();fn()}}},
@@ -713,8 +773,8 @@ function gameBuild(sid){const d=stageData(PR(),sid),G=gameShell('בונים מש
     if(pos===toks.length){if(!miss)right++;r++;SFX.ok();confetti(60,sl);mood(bn,'happy');G.star(sl);const pr=cheer(0,[x.en]);
      $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${E(x.en)}<br>פירוש: <b>${x.he}</b></div>`;
      G.foot(bagItems({after:[x.en],html:x.en},d.known,false),r>=rounds.length?'סיימתי!':'הבא ←',round)}}
-   else{miss++;SFX.bad();mood(bn,'sad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
-    $('#fb').innerHTML=`<div class="ex">${buildHint(toks,pos)}${miss>=2?' המילה הנכונה מסומנת.':''}</div>`;
+   else{miss++;SFX.bad();mood(bn,'sad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);const lt=miss===1?G.lose(b):'';
+    $('#fb').innerHTML=`${lt}<div class="ex">${buildHint(toks,pos)}${miss>=2?' המילה הנכונה מסומנת.':''}</div>`;
     if(miss>=2){const h=[...G.st.querySelectorAll('.tile')].find(z=>!z.disabled&&tiles[+z.dataset.j].t===toks[pos]);if(h)h.classList.add('hint')}}}}
  round()}
 
@@ -733,8 +793,8 @@ function gameTF(sid){const d=stageData(PR(),sid),G=gameShell('נכון או לא
    G.st.querySelectorAll('.tf').forEach(z=>{z.disabled=true;if((z.dataset.v==='1')===x.yes)z.classList.add('ok');else if(z===b)z.classList.add('no')});r++;
    if(ok){right++;streakN++;SFX.ok();confetti(Math.min(40+streakN*10,100),b);mood(bn,streakN>=3?'dance':'happy');G.star(b);const pr=cheer(streakN);
     $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${x.ex}</div>`}
-   else{streakN=0;SFX.bad();mood(bn,'sad');if(AU.has(x.fix))setTimeout(()=>AU.say(x.fix),500);
-    $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div><div class="ex">${x.ex}</div>`}
+   else{streakN=0;SFX.bad();mood(bn,'sad');if(AU.has(x.fix))setTimeout(()=>AU.say(x.fix),500);const lt=G.lose(b);
+    $('#fb').innerHTML=`<div class="bad">כמעט! התשובה הנכונה בירוק.</div>${lt}<div class="ex">${x.ex}</div>`}
    G.foot(x.gram?bagItems({after:x.bag,html:x.en},ALLW,false):[],r>=list.length?'סיימתי!':'הבא ←',round);$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  round()}
 
