@@ -150,7 +150,7 @@ function navClick(e){const p=PR();
 
 /* ---------- הודעה ומדבקה מההורה, ופרס שההורה הבטיח ---------- */
 function noteCard(p){const n=p.note;if(!n||n.seen)return '';
- return `<section class="note"><span class="nst emo">${n.e}</span><div><small>הפתעה מההורים!</small><b>${esc(n.t||'אנחנו גאים בך!')}</b></div><button class="btn sm" id="noteok">תודה! 💛</button></section>`}
+ return `<section class="note"><span class="nemo emo">${n.e}</span><div><small>הפתעה מההורים!</small><b>${esc(n.t||'אנחנו גאים בך!')}</b></div><button class="btn sm" id="noteok">תודה! 💛</button></section>`}
 function prizeCard(p){const z=p.prize;if(!z)return '';const got=Math.max(0,p.stars-z.from),f=Math.min(1,got/z.n),left=z.n-got;
  return `<section class="prize${f>=1?' won':''}"><span class="emo">🎁</span><div><small>${f>=1?'הגעתם! ספרו להורים 🎉':`עוד ${left} כוכבים`}</small><b>${esc(z.t)}</b><span class="pbar"><i style="width:${Math.round(f*100)}%"></i></span></div></section>`}
 
