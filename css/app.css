@@ -573,3 +573,10 @@ button.ring{border:0;background:none;padding:0;cursor:pointer}
 #starChip.drop{animation:sdrop .7s}
 @keyframes sdrop{0%,100%{transform:none}30%{transform:translateY(4px) scale(.9);background:#ffd9cc}60%{transform:translateY(-2px)}}
 .prof.ptest{border-style:dashed}
+
+/* תזכורת לכלל ישן, ותרגול כלל מהרשימה בבית */
+.card.remind{border-style:dashed}
+.rtag{display:table;margin:0 auto 6px;padding:2px 12px;border-radius:999px;background:#fff1c9;font-weight:800;font-size:14px}
+button.rl{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:start;background:none;border:0;border-top:1.5px dashed var(--edge);padding:6px 0 0;font:inherit;color:inherit;cursor:pointer}
+button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1/span 2;font-style:normal;font-size:20px;font-weight:800;opacity:.6;padding-inline-start:8px}
+.rlh{color:var(--ink2);font-size:13px}

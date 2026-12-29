@@ -183,13 +183,13 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
  /* מה כבר למדנו */
  const words=lw.slice(-14);
  const learned=lw.length?`<section class="lcard"><h3>מה כבר למדנו</h3><div class="tws">${words.map(chip).join('')}${lw.length>words.length?`<span class="more">ועוד ${lw.length-words.length}</span>`:''}</div>
-  ${doneL.length?`<div class="rls">${doneL.map(l=>`<div class="rl"><span class="gt">${l.gram.title}</span>${l.gram.short?`<small>${l.gram.short}</small>`:''}</div>`).join('')}</div>`:''}</section>`
+  ${doneL.length?`<div class="rls"><small class="rlh">נוגעים בכלל כדי לתרגל אותו שוב</small>${doneL.map(l=>`<button class="rl" data-rule="${l.gram.id}"><span class="gt">${l.gram.title}</span>${l.gram.short?`<small>${l.gram.short}</small>`:''}<i>↺</i></button>`).join('')}</div>`:''}</section>`
   :`<section class="lcard"><h3>מה כבר למדנו</h3><p class="tp">עוד כלום, וזה בסדר! אחרי השיעור הראשון יופיעו כאן המילים והכללים שלמדתם.</p></section>`;
  app.innerHTML=`<div class="screen hm2">${topBar(p)}
   <div class="hhead">${BUN('happy',p.color)}<div><b>שלום ${esc(p.name)}!</b><p>${lw.length?'הנה מה שמחכה היום, ומה כבר למדנו.':'כל יום שיעור קצר של 10 דקות. רק נוגעים ומקשיבים.'}</p></div></div>
   ${noteCard(p)}${prizeCard(p)}${today}${stats}${prog}<button class="lcard wcard" id="mywords"><span class="emo">📚</span><span><b>1000 המילים</b><small>${(p.known||[]).length?`סימנתם ${(p.known||[]).length} מילים שאתם כבר יודעים`:'מסמנים מילים שכבר יודעים, ומתרגלים אותן פחות'}</small></span><span class="pgo">←</span></button>${learned}${navBar('home')}</div>`;
  drawRing($('#ring'),p);sayBtns(app);
- app.onclick=e=>{if(navClick(e))return;
+ app.onclick=e=>{if(navClick(e))return;const rb=e.target.closest('[data-rule]');if(rb){SFX.pop();return runRule(rb.dataset.rule)}
   const n=e.target.closest('[data-u]');if(n){SFX.pop();return runUnit(+n.dataset.u)}
   if(e.target.closest('#tpath')){SFX.pop();return screenPath()}
   if(e.target.closest('#mywords')){SFX.pop();return screenWords()}
@@ -397,6 +397,18 @@ const firstLetter=w=>`המילה מתחילה באות ${E(w[0])}, כמו שהי
 function hint(w,o){const d=o.find(x=>x!==w&&x[0]===w[0]);return d?`שימו לב: גם ${E(d)} מתחילה ב־${E(w[0])}, אבל היא ${W[d].he}.`:firstLetter(w)}
 const gramQ=(it,check)=>{const full=it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0];
  return{kind:'q',check,prompt:it.t||(it.s.includes('___')?'בוחרים את המילה החסרה':'בוחרים את התשובה'),big:`<span class="emo lg">${it.e}</span>${it.s?`<div class="sent">${E(it.s).replace('___','<u>___</u>')}</div>`:''}`,cls:it.o.some(x=>x.length>8)?'lines':'words',opts:shuf(it.o).map(x=>({h:E(x),v:x})),a:it.o[0],after:[full],ex:it.x,re:!check,gram:true,pre:it.s||''}};
+/* ---------- חזרה על כללים ישנים, כדי שלא יישכחו ----------
+   p.gr[id] = {n: כמה פעמים חזרנו, m: טעויות, d: מתי חזרנו לאחרונה}.
+   קודם כללים שטעו בהם, ואחר כך כללים שלא חזרנו עליהם הכי הרבה זמן */
+const dayN=s=>Math.floor(new Date(s).getTime()/864e5);
+function pickRules(p,ls,n){const g=p.gr||{},t=dayN(today());
+ return shuf(ls.filter(l=>l.gram)).map(l=>{const r=g[l.gram.id]||{};return{l,sc:(r.m||0)*4+(r.d?Math.min(30,t-dayN(r.d)):40)-(r.n||0)*.5}}).sort((a,b)=>b.sc-a.sc).slice(0,n).map(x=>x.l)}
+function noteRule(p,id,ok,first){if(!id||!first)return;p.gr=p.gr||{};const r=p.gr[id]=p.gr[id]||{n:0,m:0};r.n++;r.d=today();if(ok)r.m=Math.max(0,(r.m||0)-.5);else r.m=(r.m||0)+1}
+/* כרטיס תזכורת: הכלל, השורה הראשונה של ההסבר, ודוגמה אחת עם הקלטה */
+const remindCard=l=>{const g=l.gram,[en,he,e]=g.ex[0];
+ return{kind:'card',cls:'rule remind',html:`<span class="rtag">🔁 תזכורת: כלל משיעור ${l.id}</span><h3>${g.title} <small>${g.he}</small></h3>${g.explain.slice(0,2).map(x=>`<p>${x}</p>`).join('')}<div class="exs"><button class="exl" data-say="${esc(en)}"><span class="emo">${e}</span><span>${E(en)}<small>${he}</small></span><i>${SPK}</i></button></div>`,play:[en]}};
+/* תזכורת ושתיים או שלוש שאלות על הכלל, מאותן מילים ומאותן הקלטות */
+const ruleBlock=(l,n=2)=>[remindCard(l),...shuf([...l.gram.p,...l.gram.c]).slice(0,n).map(it=>({...gramQ(it,false),tag:l.gram.title,rid:l.gram.id}))];
 const readQ=it=>({kind:'q',prompt:'קוראים ובוחרים את התמונה',big:`<div class="sent rd">${E(it.s)}</div>`,cls:'pics',opts:shuf([it.e,...it.o]).map(x=>({h:`<span class="emo">${x}</span>`,v:x})),a:it.e,after:[it.s],ex:`קראתם: ${E(it.s)}<br>${readHe(it.s)}`});
 /* רואים אות ובוחרים תמונה שמתחילה בה */
 const startQ=(c,lets)=>{const w=LETTER_WORD[c],kw=c==='X'?'X is in box.':`${c} is for ${w}.`,o=shuf([c,...shuf(lets.filter(x=>x!==c&&c!=='X'&&x!=='X')).slice(0,2)]);
@@ -496,6 +508,8 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  const rd=nw.length>5?shuf(nw).slice(0,Math.ceil(nw.length/2)):nw;
  const wq=[...nw.map(w=>wordQ.hear(w,pool)),...nw.map(w=>wordQ.pic(w,pool)),...rd.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.hear(w,pool))];
  S.push(...spread(wq));
+ const prevR=C.LESSONS.filter(x=>x.id<l.id&&x.gram),rem=l.stage>=2?pickRules(p,prevR,2):[];
+ if(rem[0]){sec('תזכורת: כלל שכבר למדנו');S.push(...ruleBlock(rem[0]))}
  const g=l.gram;if(g){sec('דקדוק');
  S.push({kind:'card',cls:'rule',html:`<h3>${g.title} <small>${g.he}</small></h3>${g.explain.map(x=>`<p>${x}</p>`).join('')}<div class="exs">${g.ex.map(([en,he,e])=>`<button class="exl" data-say="${esc(en)}"><span class="emo">${e}</span><span>${E(en)}<small>${he}</small></span><i>${SPK}</i></button>`).join('')}</div>`,play:g.ex.map(x=>x[0])});
  const exE=[...new Set([...g.ex.map(x=>x[2]),...(l.read||[]).map(r=>r.e),...all.map(w=>W[w].e)])];
@@ -510,7 +524,8 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  const prev=C.LESSONS.filter(x=>x.id<l.id);
  if(prev.length){sec('חוזרים על מה שלמדנו');const kn=new Set(p.known||[]),pw=shuf([...new Set(prev.flatMap(x=>x.words.new))].filter(w=>!all.includes(w))).sort((a,b)=>kn.has(a)-kn.has(b)).slice(0,4),pp=[...new Set([...pw,...pool])];
   S.push(...pw.map((w,i)=>[wordQ.hear,wordQ.read,wordQ.pic,wordQ.hear][i](w,pp)));
-  shuf(prev.filter(x=>x.gram)).slice(0,2).forEach(x=>S.push({...gramQ(shuf([...x.gram.p,...x.gram.c])[0],false),tag:x.gram.title}))}
+  const endR=rem.length?[...rem.slice(1),...pickRules(p,prevR.filter(x=>!rem.includes(x)),1)].slice(0,2):pickRules(p,prevR,2);
+  endR.forEach(x=>S.push({...gramQ(shuf([...x.gram.p,...x.gram.c])[0],false),tag:x.gram.title,rid:x.gram.id}))}
  sec('דף סיכום');S.push(lessonSumCard(l));
  return S}
 /* לא שתי שאלות על אותה מילה ברצף */
@@ -524,6 +539,8 @@ function summarySteps(u,p){const S=[],ls=u.lessons;const words=[...new Set(ls.fl
  if(ls[0].letters){S.push({kind:'sec',n:'כותבים לבד'});shuf([...ls.map(l=>l.letters).join('')]).slice(0,4).forEach((c,i)=>S.push({kind:'write',mode:'free',c:i%2?c.toLowerCase():c}))}
  if(ls.some(l=>l.gram))S.push({kind:'sec',n:'כללי השבוע'});
  ls.filter(l=>l.gram).forEach(l=>{const it=shuf([...l.gram.p,...l.gram.c]).slice(0,3);S.push(...it.map(x=>({...gramQ(x,true),tag:l.gram.title})))});
+ const older=C.LESSONS.filter(x=>x.gram&&x.id<ls[0].id);
+ if(older.length){S.push({kind:'sec',n:'כללים מהשבועות הקודמים'});pickRules(p,older,2).forEach(l=>S.push(...ruleBlock(l,2)))}
  S.push({kind:'sec',n:'דף סיכום'});S.push(weekSumCard(u));
  return S}
 
@@ -535,7 +552,13 @@ function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
  S.push(...spread(pick.map((w,i)=>[wordQ.hear,wordQ.pic,wordQ.read][i%3](w,ws.length>3?[...new Set([...ws,...hw])]:Object.keys(W)))));
  if(lets.length){const ls=shuf([...lets]);S.push({kind:'write',mode:'trace',c:ls[0].toLowerCase()},{kind:'write',mode:'free',c:ls[1%ls.length]},{kind:'write',mode:'free',c:ls[2%ls.length].toLowerCase()})}
  if(lets.length>=4)S.push({kind:'match',prompt:'מחברים אות גדולה לאות קטנה',pairs:shuf([...lets]).slice(0,5).map(c=>[c,c.toLowerCase()])});
+ const dr=C.LESSONS.filter(l=>l.gram&&p.done['L'+l.id]);
+ if(dr.length){S.push({kind:'sec',n:'חוזרים על הכללים'});pickRules(p,dr,2).forEach(l=>S.push(...ruleBlock(l,3)))}
  return S}
+/* תרגול של כלל אחד: נוגעים בכלל ברשימה "מה כבר למדנו" */
+function runRule(id){const l=C.LESSONS.find(x=>x.gram&&x.gram.id===id);if(!l)return;const g=l.gram,p=PR();
+ const S=[{...remindCard(l),html:remindCard(l).html.replace(/<span class="rtag">[^<]*<\/span>/,'<span class="rtag">🔁 מתרגלים כלל</span>').replace(/<p>.*?<\/p><p>.*?<\/p>/,g.explain.map(x=>`<p>${x}</p>`).join(''))},...shuf([...g.p,...g.c]).map(it=>({...gramQ(it,false),tag:g.title,rid:g.id}))];
+ play(S,{known:taughtUpTo(Math.max(l.id,maxDone(p))),title:'מתרגלים: '+g.title,practice:true,onEnd:r=>finishPractice(r)})}
 
 /* ---------- הנגן: מציג צעד אחרי צעד ---------- */
 function runUnit(i){const p=PR(),u=UNITS[i];
@@ -584,7 +607,7 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
   $('#op').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ch=s.opts[+b.dataset.i].v,ok=ch===s.a;
    st.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const v=s.opts[+x.dataset.i].v;if(v===s.a)x.classList.add('ok');else if(x===b)x.classList.add('no')});
    const first=!s.retry;if(first){total++;if(s.check)chkN++}
-   markWord(p,s.a,ok,s.retry);if(!ok)save();
+   markWord(p,s.a,ok,s.retry);noteRule(p,s.rid,ok,first);if(!ok||s.rid)save();
    if(ok){if(first){right++;if(s.check)chkR++}streakN++;SFX.ok();confetti(Math.min(50+streakN*10,120),b);b.classList.add('boom');mood(bn,streakN>=3?'dance':'happy');star(b);
     /* בתשובה נכונה לא חוזרים על המילה: רק עידוד, באנגלית ואז בעברית */
     const pr=cheer(streakN);
