@@ -123,6 +123,7 @@ const IC={home:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="
 const TREE=(a,b)=>`<svg viewBox="0 0 40 48" aria-hidden="true"><rect x="17" y="30" width="6" height="16" rx="2" fill="#b39373"/><circle cx="20" cy="22" r="17" fill="${a}"/><circle cx="28" cy="14" r="9" fill="${b}" opacity=".85"/></svg>`;
 const TREES=[['#b4ccae','#9fbd99'],['#9fbd99','#c9dac0'],['#c9dac0','#b4ccae']];
 const XS=[50,74,50,26];
+const SAME=[['a_e','ai','ay'],['ou','ow'],['er','ir','ur']];
 const hlw=(l,w,c='hl')=>l.pat?w.replace(new RegExp(l.hl,'g'),m=>`<b class="${c}">${m}</b>`):w.replace(l.vowel,`<b class="${c}">${l.vowel}</b>`);
 const nodeLab=u=>u.kind==='summary'?'סיכום':u.lesson.letters?`${u.lesson.letters[0]}–${u.lesson.letters.slice(-1)}`:(u.lesson.vwords||[])[0]||'';
 const pathCurve=ps=>ps.map((q,i)=>{const x=q.x??50;if(!i)return`M${x} ${q.y}`;const a=ps[i-1],ax=a.x??50,m=(q.y-a.y)/2;return`C${ax} ${a.y+m} ${x} ${q.y-m} ${x} ${q.y}`}).join('');
@@ -432,7 +433,9 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
   const prevP=C.LESSONS.filter(x=>x.pat&&x.id<l.id),short=[['cat','a'],['map','a'],['hat','a']];
   const others=prevP.length?prevP.flatMap(x=>x.vwords.slice(0,3).map(w=>[w,x.pat])):short,labs=prevP.length?prevP.map(x=>x.pat):['a'];
   const pick2=[shuf(l.vwords.slice(0,4))[0],shuf(others)[0]].map(x=>Array.isArray(x)?x:[x,v]);
-  pick2.forEach(([w,vv])=>{const opts=shuf([...new Set([vv,v,...shuf(labs)])]).slice(0,3);if(!opts.includes(vv))opts[0]=vv;
+  /* צירופים שנשמעים אותו דבר לא מופיעים יחד באותה שאלה, כי אי אפשר להבדיל ביניהם בשמיעה */
+  const grp=x=>SAME.find(g=>g.includes(x))||[x],ok=vv=>x=>x===vv||!grp(vv).includes(x);
+  pick2.forEach(([w,vv])=>{const opts=[...new Set([vv,...[v,...shuf(labs)].filter(ok(vv))])].slice(0,3);
    const lx=C.LESSONS.find(x=>x.pat===vv);
    S.push({kind:'q',prompt:'מקשיבים: איזו תנועה יש במילה?',hear:w,big:`<button class="hearbig" data-say="${w}">${SPK}</button>`,cls:'letters',opts:shuf(opts).map(x=>({h:`<span dir="ltr">${x}</span>`,v:x})),a:vv,after:[w],ex:`${E(w)} ${W[w].e}: <span dir="ltr" class="en">${lx?hlw(lx,w,''):w.replace('a','<b>a</b>')}</span>. ${lx?lx.pex:'זו '+E('a')+' קצרה, בלי '+E('e')+' בסוף.'}`,re:true})})}
  sec('מילים');

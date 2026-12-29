@@ -173,7 +173,46 @@ high|גבוה|⬆️
 flight|טיסה|✈️
 pencil|עיפרון|✏️
 ruler|סרגל|📏
-notebook|מחברת|📓`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
+notebook|מחברת|📓
+now|עכשיו|⏰
+down|למטה|⬇️
+brown|חום|🟫
+town|עיירה|🏘️
+crown|כתר|👑
+her|שלה|👩
+sister|אחות|👭
+teacher|מורה|🧑‍🏫
+tiger|נמר|🐯
+shirt|חולצה|👕
+first|ראשון|🥇
+third|שלישי|🥉
+circle|עיגול|⭕
+turn|לסובב|↩️
+nurse|אחות בבית חולים|🧑‍⚕️
+hurt|כואב|🤕
+purple|סגול|🟪
+turtle|צב|🐢
+hamburger|המבורגר|🍔
+toy|צעצוע|🧸
+coin|מטבע|🪙
+point|להצביע|👉
+noise|רעש|🔊
+voice|קול|🎤
+cook|לבשל|🍳
+clean|לנקות|🧹
+help|לעזור|🤝
+read|לקרוא|📖
+wash|לשטוף|🧼
+ride|לרכוב|🚲
+happy|שמח|😀
+sad|עצוב|😢
+tired|עייף|🥱
+look|להסתכל|👀
+listen|להקשיב|👂
+talk|לדבר|🗣️
+yesterday|אתמול|⏪
+today|היום|📅
+tomorrow|מחר|⏩`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]={en,he,e}});
 
 /* ---------- אותיות: שם האות (איך מבטאים אותה לבד) ומילה לדוגמה ---------- */
 const LETTER_SAY={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'ef',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zee'};
@@ -189,8 +228,8 @@ const STAGES=[
   topics:['פעלים ראשונים',L("I can / I can't"),L('I like'),'הוראות: '+L('sit, stand, open')]},
  {id:5,name:'רבים, יש ואין',en:'Plurals & more',learn:'רבים עם '+L('es')+' ורבים מיוחדים, '+L('have / has, there is / there are')+', והשאלה '+L('Do you have …?')+'. ועוד צירופי תנועות: '+L('ai, ay, oa, ou, igh')+'.',ic:'🧺',col:'#e0457b',about:'כל הכללים של רבים, ואיך אומרים שיש למישהו משהו ושיש משהו במקום.',
   topics:['רבים עם '+L('s')+' ועם '+L('es'),'רבים מיוחדים: '+L('fish, sheep, men'),L('have / has'),L('there is / there are'),L('Do you have …?')]},
- {id:6,name:'זמנים: הווה ועבר',en:'Tenses',learn:'מה קורה תמיד, מה קורה עכשיו, ומה קרה אתמול.',ic:'⏰',col:'#8a5a2b',soon:true,about:'מה קורה תמיד, מה קורה עכשיו, ומה קרה אתמול.',
-  topics:['הווה פשוט: '+L('I eat / he eats'),'הווה מתמשך: '+L('I am eating'),'עבר: '+L('was / were'),'עבר עם '+L('-ed')]}
+ {id:6,name:'זמנים: הווה ועבר',en:'Tenses',learn:'מה קורה תמיד ('+L('I play')+'), מה קורה עכשיו ('+L('I am playing')+'), ומה קרה אתמול ('+L('I played')+'). ועוד צלילים: '+L('ow, er, ir, ur, oi, oy')+'.',ic:'⏰',col:'#8a5a2b',about:'מה קורה תמיד, מה קורה עכשיו, ומה קרה אתמול.',
+  topics:['הווה פשוט: '+L('I eat / he eats'),'הווה מתמשך: '+L('I am eating'),'עבר: '+L('was / were'),'עבר עם '+L('-ed'),'מילות זמן: '+L('every day, now, yesterday')]}
 ];
 /* 103 מילות הבסיס נלמדות ברקע לאורך כל השלבים: כמה מהן בכל שיעור, כמילים חדשות וכמילות חזרה. */
 
@@ -631,6 +670,105 @@ Object.assign(SENT_HE,{'I see two boxes.':'אני רואה שתי קופסאות
  'I have a dog.':'יש לי כלב.','She has a doll.':'יש לה בובה.','He has a robot.':'יש לו רובוט.','We have a gift.':'יש לנו מתנה.','They have a cat.':'יש להם חתול.','Dad has a boat.':'לאבא יש סירה.','I have a coat.':'יש לי מעיל.','I have a doll.':'יש לי בובה.','He has a boat.':'יש לו סירה.','She has a gift.':'יש לה מתנה.',
  'There is a cloud in the sky.':'יש ענן בשמיים.','There are three chairs.':'יש שלושה כיסאות.','There is a mouse in the house.':'יש עכבר בבית.','There are two windows.':'יש שני חלונות.','There is a sofa.':'יש ספה.','There is a mouse.':'יש עכבר.','There are two chairs.':'יש שני כיסאות.','There is a cloud.':'יש ענן.',
  'Do you have a pencil?':'יש לך עיפרון?','Do you have a ruler? Yes, I do.':'יש לך סרגל? כן.',"Do you have a notebook? No, I don't.":'יש לך מחברת? לא.','Do you have a book?':'יש לך ספר?','Do you have a pen? Yes, I do.':'יש לך עט? כן.',"Do you have a dog? No, I don't.":'יש לך כלב? לא.','I have a pencil and a ruler.':'יש לי עיפרון וסרגל.','It is night.':'עכשיו לילה.','Turn on the light.':'תדליקו את האור.'});
+
+/* ---------- שלב 6: זמנים. צליל אחד, כלל אחד ו־3 מילים בכל שיעור ---------- */
+const S6=[
+{id:26,stage:6,pat:'ow',hl:'ow',title:'הצירוף '+L('ow')+' כמו ב־'+L('cow'),
+ vintro:['כש־'+L('o')+' ו־'+L('w')+' באות יחד, '+L('<b>ow</b>')+', הן נשמעות כאן <b>אָאוּ</b>, בדיוק כמו '+L('ou')+' ב־'+L('house')+'.','תקשיבו: '+L('cow, now, down, brown')+'.','השוו: '+L('c<b>o</b>t')+' מול '+L('c<b>ow</b>')+'.'],
+ pex:L('<b>ow</b>')+' נשמעות כאן <b>אָאוּ</b>.',
+ vwords:['cow','now','down','brown','town','crown'],
+ vpairs:[['cow','car','cat'],['down','dog','den'],['now','new','no'],['brown','bread','brain']],
+ words:{new:['cook','clean','help'],rev:['eat','drink']},
+ gram:{id:'pres',title:L('I play / he plays'),he:'מה קורה תמיד',
+  explain:['כשמשהו קורה תמיד, או כל יום, אומרים את הפועל כמו שהוא: '+L('I play.')+' = אני משחק.','עם '+L('he, she, it')+' מוסיפים '+L('<b>s</b>')+' לפועל: '+L('He play<b>s</b>.')+' '+L('She cook<b>s</b>.'),L('every day')+' = כל יום. '+L('I play every day.')+' = אני משחק כל יום.'],
+  ex:[['I play every day.','אני משחק כל יום.','⚽'],['She cooks.','היא מבשלת.','🍳'],['He helps Mom.','הוא עוזר לאמא.','🤝']],
+  p:[{s:'I ___ every day.',e:'🏊',o:['swim','swims','swimming'],x:'עם '+L('I')+' הפועל נשאר כמו שהוא: '+L('I <b>swim</b>')+'.'},
+     {s:'She ___ every day.',e:'👧🍳',o:['cooks','cook','cooking'],x:'עם '+L('she')+' מוסיפים '+L('s')+': '+L('She cook<b>s</b>')+'.'},
+     {s:'He ___ milk.',e:'👦🥛',o:['drinks','drink','drinking'],x:'עם '+L('he')+' מוסיפים '+L('s')+': '+L('He drink<b>s</b>')+'.'},
+     {s:'We ___ the house.',e:'🧹',o:['clean','cleans','cleaning'],x:'עם '+L('we')+' הפועל נשאר כמו שהוא: '+L('We <b>clean</b>')+'.'}],
+  c:[{s:'Dad ___ every day.',e:'👨🍳',o:['cooks','cook'],x:L('Dad')+' = '+L('he')+', ולכן '+L('cook<b>s</b>')+'.'},
+     {s:'They ___ Mom.',e:'🤝',o:['help','helps'],x:'עם '+L('they')+' בלי '+L('s')+': '+L('They <b>help</b>')+'.'},
+     {s:'The cat ___ a lot.',e:'🐱😴',o:['sleeps','sleep'],x:'החתול = '+L('it')+', ולכן '+L('sleep<b>s</b>')+'.'}]},
+ read:[{s:'She cooks every day.',e:'🍳',o:['🧹','🥛']},{s:'He drinks milk.',e:'🥛',o:['🍳','🐄']},{s:'I help Mom.',e:'🤝',o:['🧹','👑']}]},
+{id:27,stage:6,pat:'er',hl:'er',title:'הצירוף '+L('er')+' כמו ב־'+L('sister'),
+ vintro:[L('<b>er</b>')+' נשמעות <b>אֶר</b> קצרה ורכה.','הרבה פעמים '+L('er')+' באה בסוף המילה: '+[L('sist<b>er</b>'),L('teach<b>er</b>'),L('wat<b>er</b>')].join(', ')+'.','תקשיבו: '+L('her, sister, tiger')+'.'],
+ pex:L('<b>er</b>')+' נשמעות <b>אֶר</b>.',
+ vwords:['her','sister','teacher','tiger','water','flower'],
+ vpairs:[['her','hat','hot'],['tiger','tag','toy'],['sister','sit','sad'],['teacher','tea','tree']],
+ words:{new:['read','wash','ride'],rev:['run','swim']},
+ gram:{id:'ing',title:L('I am eating'),he:'מה קורה עכשיו',
+  explain:['כשמשהו קורה <b>עכשיו</b>, ממש ברגע זה, מוסיפים '+L('<b>ing</b>')+' לפועל: '+L('eat → eat<b>ing</b>')+'.','ולפניו '+L('am, is')+' או '+L('are')+', כמו שלמדנו: '+L('I <b>am</b> eating.')+' '+L('She <b>is</b> reading.')+' '+L('They <b>are</b> playing.'),L('I am eating.')+' = אני אוכל עכשיו.'],
+  ex:[['I am eating.','אני אוכל עכשיו.','🍽️'],['She is reading.','היא קוראת עכשיו.','📖'],['They are playing.','הם משחקים עכשיו.','⚽']],
+  p:[{s:'I am ___.',e:'🧼',o:['washing','wash','washes'],x:'עכשיו: '+L('am')+' ועוד '+L('ing')+': '+L('I am wash<b>ing</b>')+'.'},
+     {s:'She ___ reading.',e:'👧📖',o:['is','am','are'],x:'עם '+L('she')+' אומרים '+L('<b>is</b>')+': '+L('She is reading')+'.'},
+     {s:'They ___ playing.',e:'👫⚽',o:['are','is','am'],x:'עם '+L('they')+' אומרים '+L('<b>are</b>')+': '+L('They are playing')+'.'},
+     {s:'He is ___ a bike.',e:'👦🚲',o:['riding','ride','rides'],x:L('ride')+' נגמרת ב־'+L('e')+' שקטה. מורידים אותה ומוסיפים '+L('ing')+': '+L('rid<b>ing</b>')+'.'}],
+  c:[{s:'We ___ eating.',e:'🍽️',o:['are','is'],x:'עם '+L('we')+' אומרים '+L('<b>are</b>')+'.'},
+     {s:'Look! The dog is ___.',e:'🐶💤',o:['sleeping','sleep'],x:'עכשיו, ולכן '+L('sleep<b>ing</b>')+'.'},
+     {s:'I ___ drinking.',e:'🥛',o:['am','is'],x:'עם '+L('I')+' אומרים '+L('<b>am</b>')+'.'}]},
+ read:[{s:'He is riding a bike.',e:'🚲',o:['📖','🧼']},{s:'She is washing the dishes.',e:'🍽️',o:['🚲','🐯']},{s:'I am reading a book.',e:'📖',o:['🍽️','🌸']}]},
+{id:28,stage:6,pat:'ir',hl:'ir',title:'הצירוף '+L('ir')+' כמו ב־'+L('bird'),
+ vintro:[L('<b>ir</b>')+' נשמעות <b>אֶר</b>, בדיוק כמו '+L('er')+'.','ה־'+L('i')+' כאן לא נשמעת <b>אִי</b>.','תקשיבו: '+L('bird, girl, shirt, first')+'.'],
+ pex:L('<b>ir</b>')+' נשמעות <b>אֶר</b>, כמו '+L('er')+'.',
+ vwords:['bird','girl','shirt','first','third','circle'],
+ vpairs:[['bird','bed','bad'],['girl','goal','gill'],['shirt','short','shut'],['first','fast','fist']],
+ words:{new:['happy','sad','tired'],rev:['sleep','play']},
+ gram:{id:'was',title:L('was / were'),he:'היה, היו',
+  explain:['כשמשהו היה <b>קודם</b>, למשל אתמול, '+L('am')+' ו־'+L('is')+' הופכים ל־'+L('<b>was</b>')+': '+L('I am happy → I <b>was</b> happy')+'.',L('are')+' הופך ל־'+L('<b>were</b>')+': '+L('We are tired → We <b>were</b> tired')+'.',L('<b>was</b>')+' עם '+L('I, he, she, it')+'. '+L('<b>were</b>')+' עם '+L('you, we, they')+'. '+L('yesterday')+' = אתמול.'],
+  ex:[['I was happy.','הייתי שמח.','😀'],['She was sad.','היא הייתה עצובה.','😢'],['We were tired.','היינו עייפים.','🥱']],
+  p:[{s:'Yesterday I ___ happy.',e:'😀',o:['was','were','am'],x:L('yesterday')+' = אתמול, זה כבר עבר. עם '+L('I')+': '+L('<b>was</b>')+'.'},
+     {s:'Yesterday we ___ tired.',e:'🥱',o:['were','was','are'],x:'אתמול, ועם '+L('we')+': '+L('<b>were</b>')+'.'},
+     {s:'She ___ sad.',e:'👧😢',o:['was','were'],x:'עם '+L('she')+': '+L('<b>was</b>')+'.'},
+     {s:'They ___ happy.',e:'👫😀',o:['were','was'],x:'עם '+L('they')+': '+L('<b>were</b>')+'.'}],
+  c:[{s:'He ___ tired.',e:'👦🥱',o:['was','were'],x:'עם '+L('he')+': '+L('<b>was</b>')+'.'},
+     {s:'You ___ sad.',e:'😢',o:['were','was'],x:'עם '+L('you')+': '+L('<b>were</b>')+'.'},
+     {s:'Yesterday it ___ hot.',e:'☀️',o:['was','were','is'],x:'אתמול, ועם '+L('it')+': '+L('<b>was</b>')+'.'}]},
+ read:[{s:'The baby was sad.',e:'😢',o:['😀','🥱']},{s:'We were happy.',e:'😀',o:['😢','🐦']},{s:'The dog was tired.',e:'🥱',o:['😀','👕']}]},
+{id:29,stage:6,pat:'ur',hl:'ur',title:'הצירוף '+L('ur')+' כמו ב־'+L('turn'),
+ vintro:['גם '+L('<b>ur</b>')+' נשמעות <b>אֶר</b>, כמו '+L('er')+' ו־'+L('ir')+'.','שלוש דרכים לכתוב את אותו צליל: '+[L('h<b>er</b>'),L('b<b>ir</b>d'),L('t<b>ur</b>n')].join(', ')+'.','תקשיבו: '+L('turn, nurse, purple, turtle')+'.'],
+ pex:L('<b>ur</b>')+' נשמעות <b>אֶר</b>, כמו '+L('er')+' ו־'+L('ir')+'.',
+ vwords:['turn','nurse','hurt','purple','turtle','hamburger'],
+ vpairs:[['turn','ten','tin'],['nurse','nose','nest'],['hurt','hat','hot'],['turtle','table','title']],
+ words:{new:['look','listen','talk'],rev:['walk','jump']},
+ gram:{id:'ed',title:L('play → played'),he:'מה קרה (עבר)',
+  explain:['כדי להגיד מה קרה <b>אתמול</b>, מוסיפים '+L('<b>ed</b>')+' לפועל: '+L('play → play<b>ed</b>')+'. '+L('I played.')+' = שיחקתי.','זה אותו דבר עם כולם: '+[L('I played'),L('she played'),L('they played')].join(', ')+'. בלי '+L('s')+'.',L('ed')+' נשמעת לפעמים <b>ט</b>, כמו ב־'+L('jump<b>ed</b>')+', ולפעמים <b>ד</b>, כמו ב־'+L('play<b>ed</b>')+'.'],
+  ex:[['I played yesterday.','שיחקתי אתמול.','⚽'],['She jumped.','היא קפצה.','🤸'],['We talked.','דיברנו.','🗣️']],
+  p:[{s:'Yesterday I ___.',e:'⚽',o:['played','play','playing'],x:'אתמול, ולכן '+L('play<b>ed</b>')+'.'},
+     {s:'Yesterday she ___.',e:'🤸',o:['jumped','jumps','jumping'],x:'אתמול, ולכן '+L('jump<b>ed</b>')+'. בעבר אין '+L('s')+'.'},
+     {s:'Yesterday he ___ at the bird.',e:'👀🐦',o:['looked','looks','looking'],x:'אתמול, ולכן '+L('look<b>ed</b>')+'.'},
+     {s:'Yesterday we ___ to music.',e:'👂🎵',o:['listened','listen','listens'],x:'אתמול, ולכן '+L('listen<b>ed</b>')+'.'}],
+  c:[{s:'Yesterday they ___ a lot.',e:'🗣️',o:['talked','talk'],x:'אתמול, ולכן '+L('talk<b>ed</b>')+'.'},
+     {s:'Yesterday I ___ home.',e:'🚶🏠',o:['walked','walk'],x:'אתמול, ולכן '+L('walk<b>ed</b>')+'.'},
+     {s:'Yesterday Mom ___ the house.',e:'🧹',o:['cleaned','cleans'],x:'אתמול, ולכן '+L('clean<b>ed</b>')+'.'}]},
+ read:[{s:'I walked home.',e:'🚶',o:['🤸','👂']},{s:'She looked at the turtle.',e:'🐢',o:['🚶','⚽']},{s:'The boy jumped.',e:'🤸',o:['🐢','🍔']}]},
+{id:30,stage:6,pat:'oi/oy',hl:'oi|oy',title:'הצירוף '+L('oi')+' ו־'+L('oy')+' כמו ב־'+L('boy'),
+ vintro:[L('<b>oi</b>')+' ו־'+L('<b>oy</b>')+' נשמעות אותו דבר: <b>אוֹי</b>, כמו כשאומרים "אוֹי!".',L('oi')+' באה באמצע המילה ('+L('c<b>oi</b>n')+'), ו־'+L('oy')+' באה בסוף ('+L('b<b>oy</b>')+').','תקשיבו: '+L('boy, toy, coin, point')+'.'],
+ pex:L('<b>oi</b>')+' ו־'+L('<b>oy</b>')+' נשמעות <b>אוֹי</b>.',
+ vwords:['boy','toy','coin','point','noise','voice'],
+ vpairs:[['boy','bay','bee'],['coin','cone','can'],['toy','tie','two'],['point','paint','pin']],
+ words:{new:['yesterday','today','tomorrow'],rev:['cook','play']},
+ gram:{id:'when',title:L('every day / now / yesterday'),he:'מתי זה קורה?',
+  explain:['מילת זמן עוזרת לבחור את הפועל הנכון.',L('<b>every day</b>')+' = כל יום: '+L('I play every day.'),L('<b>now</b>')+' = עכשיו: '+L('I am playing now.'),L('<b>yesterday</b>')+' = אתמול: '+L('I played yesterday.')],
+  ex:[['I play every day.','אני משחק כל יום.','📅'],['I am playing now.','אני משחק עכשיו.','⏰'],['I played yesterday.','שיחקתי אתמול.','⏪']],
+  p:[{s:'I ___ every day.',e:'📅⚽',o:['play','played','am playing'],x:L('every day')+' = כל יום, ולכן '+L('I <b>play</b>')+'.'},
+     {s:'I ___ now.',e:'⏰⚽',o:['am playing','played','play'],x:L('now')+' = עכשיו, ולכן '+L('I <b>am playing</b>')+'.'},
+     {s:'I ___ yesterday.',e:'⏪⚽',o:['played','play','am playing'],x:L('yesterday')+' = אתמול, ולכן '+L('I play<b>ed</b>')+'.'},
+     {s:'Look! She ___ now.',e:'👧🍳',o:['is cooking','cooked','cooks'],x:L('now')+' = עכשיו, ולכן '+L('She <b>is cooking</b>')+'.'}],
+  c:[{s:'He ___ every day.',e:'👦🍳',o:['cooks','cooked','is cooking'],x:L('every day')+', ועם '+L('he')+': '+L('cook<b>s</b>')+'.'},
+     {s:'We ___ yesterday.',e:'🚶',o:['walked','walk','are walking'],x:L('yesterday')+' = אתמול, ולכן '+L('walk<b>ed</b>')+'.'},
+     {s:'They ___ now.',e:'🧹',o:['are cleaning','cleaned','clean'],x:L('now')+' = עכשיו, ולכן '+L('They <b>are cleaning</b>')+'.'}]},
+ read:[{s:'He cooks every day.',e:'🍳',o:['🧸','🪙']},{s:'We walked yesterday.',e:'🚶',o:['🍳','🧸']},{s:'The boy has a toy.',e:'🧸',o:['🪙','🚶']}]}];
+const SHORT6={pres:L('I, you, we, they <b>play</b>')+'. '+L('he, she, it play<b>s</b>')+'.',
+ ing:'עכשיו: '+L('am / is / are')+' ועוד '+L('<b>ing</b>')+': '+L('I am eat<b>ing</b>')+'.',
+ was:L('I, he, she, it <b>was</b>')+'. '+L('you, we, they <b>were</b>')+'.',
+ ed:'עבר: מוסיפים '+L('<b>ed</b>')+': '+L('play<b>ed</b>, jump<b>ed</b>')+'.',
+ when:[L('every day → I play'),L('now → I am playing'),L('yesterday → I played')].join(', ')+'.'};
+S6.forEach(l=>{l.gram.short=SHORT6[l.gram.id];l.gram.ex.forEach(([en,he])=>{if(!SENT_HE[en])SENT_HE[en]=he});LESSONS.push(l)});
+Object.assign(SENT_HE,{'I swim every day.':'אני שוחה כל יום.','She cooks every day.':'היא מבשלת כל יום.','He drinks milk.':'הוא שותה חלב.','We clean the house.':'אנחנו מנקים את הבית.','Dad cooks every day.':'אבא מבשל כל יום.','They help Mom.':'הם עוזרים לאמא.','The cat sleeps a lot.':'החתול ישן הרבה.','I help Mom.':'אני עוזר לאמא.',
+ 'I am washing.':'אני שוטף עכשיו.','She is reading.':'היא קוראת עכשיו.','They are playing.':'הם משחקים עכשיו.','He is riding a bike.':'הוא רוכב על אופניים.','We are eating.':'אנחנו אוכלים עכשיו.','Look! The dog is sleeping.':'תראו! הכלב ישן.','I am drinking.':'אני שותה עכשיו.','She is washing the dishes.':'היא שוטפת את הצלחות.','I am reading a book.':'אני קורא ספר.',
+ 'Yesterday I was happy.':'אתמול הייתי שמח.','Yesterday we were tired.':'אתמול היינו עייפים.','She was sad.':'היא הייתה עצובה.','They were happy.':'הם היו שמחים.','He was tired.':'הוא היה עייף.','You were sad.':'היית עצוב.','Yesterday it was hot.':'אתמול היה חם.','The baby was sad.':'התינוק היה עצוב.','We were happy.':'היינו שמחים.','The dog was tired.':'הכלב היה עייף.',
+ 'Yesterday I played.':'אתמול שיחקתי.','Yesterday she jumped.':'אתמול היא קפצה.','Yesterday he looked at the bird.':'אתמול הוא הסתכל על הציפור.','Yesterday we listened to music.':'אתמול הקשבנו למוזיקה.','Yesterday they talked a lot.':'אתמול הם דיברו הרבה.','Yesterday I walked home.':'אתמול הלכתי הביתה.','Yesterday Mom cleaned the house.':'אתמול אמא ניקתה את הבית.','I walked home.':'הלכתי הביתה.','She looked at the turtle.':'היא הסתכלה על הצב.','The boy jumped.':'הילד קפץ.',
+ 'I play every day.':'אני משחק כל יום.','I am playing now.':'אני משחק עכשיו.','I played yesterday.':'שיחקתי אתמול.','Look! She is cooking now.':'תראו! היא מבשלת עכשיו.','He cooks every day.':'הוא מבשל כל יום.','We walked yesterday.':'הלכנו אתמול.','They are cleaning now.':'הם מנקים עכשיו.','The boy has a toy.':'לילד יש צעצוע.'});
 
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
 const UNITS=[];
