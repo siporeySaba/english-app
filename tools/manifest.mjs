@@ -27,6 +27,8 @@ const pairs=[...C.CHEER,...Object.values(C.STREAK)];
 pairs.forEach(([en])=>add(en));
 [...pairs.map(x=>x[1]),C.LESSON_END_HE,...C.HE_SAY,...C.LETTER_INTRO,...Object.keys(C.LETTER_SAY).map(C.LETTER_HE)].forEach(t=>add('he:'+t,t));
 
+/* השלב המקדים: ההסברים בעברית והמילים באנגלית */
+C.PRE.forEach(P=>P.steps.forEach(x=>{(x.say||[]).forEach(t=>add("he:"+t,t));(x.words||[]).forEach(w=>add(w));(x.hear||[]).forEach(w=>add(w))}));Object.keys(C.PW).forEach(w=>add(w));
 /* 1000 המילים (js/words1000.js): המפתח הוא המילה כפי שהיא כתובה ברשימה */
 vm.runInContext(fs.readFileSync(path.join(root,'js/words1000.js'),'utf8'),ctx);
 ctx.window.WORDS1000.LIST.forEach(w=>{if(!items.has(w.en.toLowerCase()))add(w.en)});

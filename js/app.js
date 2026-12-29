@@ -46,7 +46,7 @@ function mergeP(a,b){const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],r=JSON.parse(J
  r.done={...(o.done||{}),...(n.done||{})};r.wx={...(o.wx||{}),...(n.wx||{})};r.stars=Math.max(n.stars||0,o.stars||0);
  r.time={...(o.time||{})};for(const k in n.time||{})r.time[k]=Math.max(n.time[k],r.time[k]||0);
  r.miss={...(o.miss||{})};for(const k in n.miss||{})r.miss[k]=Math.max(n.miss[k],r.miss[k]||0);
- r.known=n.known||o.known||[];return r}
+ r.pre={...(o.pre||{}),...(n.pre||{})};r.known=n.known||o.known||[];return r}
 async function syncNow(){const c=CL();if(!c||syncing)return;syncing=true;
  try{const r=await c.pull()||{profiles:[],deleted:[]};const before=JSON.stringify(profiles);
   deleted=[...new Set([...deleted,...(r.deleted||[])])];
@@ -161,7 +161,9 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
  const chip=w=>`<button class="tw" data-say="${esc(w)}"><span class="emo">${W[w].e}</span>${E(w)}</button>`;
  /* השיעור של היום (או הבא) ומה לומדים בו */
  let today;
- if(!u)today=`<section class="tcard"><small class="tk">כל הכבוד!</small><h3>סיימתם את כל השיעורים שיש כרגע 🎉</h3><p class="tp">שלבים חדשים בדרך. בינתיים אפשר לתרגל ולשחק.</p></section>`;
+ const pj=preNext(p);
+ if(pj>=0){const P=PRE[pj];today=`<section class="tcard pre"><small class="tk">השלב המקדים · ${pj+1} מתוך ${PRE.length} · לפני שיעור 1</small><h3>${P.ic} ${P.title}</h3><div class="trow"><span class="tl">מה עושים</span><span class="tv">${P.about}</span></div><div class="trow"><span class="tl">כמה זמן</span><span class="tv">בערך 5 דקות</span></div><button class="btn big tgo" data-pre="${pj}">מתחילים ▶</button>${pj===0?'<button class="tskip" id="preskip">כבר מכירים קצת אנגלית? מדלגים ישר לשיעור 1</button>':''}</section>`}
+ else if(!u)today=`<section class="tcard"><small class="tk">כל הכבוד!</small><h3>סיימתם את כל השיעורים שיש כרגע 🎉</h3><p class="tp">שלבים חדשים בדרך. בינתיים אפשר לתרגל ולשחק.</p></section>`;
  else{const L=u.kind==='lesson'?u.lesson:null,open=st.s==='open';
   let rows='';
   if(L){if(L.letters)rows+=`<div class="trow"><span class="tl">אותיות</span><span class="tv lets" dir="ltr">${[...L.letters].map(c=>`<i>${c}${c.toLowerCase()}</i>`).join('')}</span></div>`;
@@ -190,6 +192,8 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
   ${noteCard(p)}${prizeCard(p)}${today}${stats}${prog}<button class="lcard wcard" id="mywords"><span class="emo">📚</span><span><b>1000 המילים</b><small>${(p.known||[]).length?`סימנתם ${(p.known||[]).length} מילים שאתם כבר יודעים`:'מסמנים מילים שכבר יודעים, ומתרגלים אותן פחות'}</small></span><span class="pgo">←</span></button>${learned}${navBar('home')}</div>`;
  drawRing($('#ring'),p);sayBtns(app);
  app.onclick=e=>{if(navClick(e))return;const rb=e.target.closest('[data-rule]');if(rb){SFX.pop();return runRule(rb.dataset.rule)}
+  const pr=e.target.closest('[data-pre]');if(pr){SFX.pop();return runPre(+pr.dataset.pre)}
+  if(e.target.closest('#preskip'))return ask({q:'לדלג על השלב המקדים?',sub:'אפשר לחזור אליו מתי שרוצים, מהשביל.',stay:'נשארים בשלב המקדים',go:'מדלגים לשיעור 1',onGo:()=>{p.preSkip=true;save();screenHome()}});
   const n=e.target.closest('[data-u]');if(n){SFX.pop();return runUnit(+n.dataset.u)}
   if(e.target.closest('#tpath')){SFX.pop();return screenPath()}
   if(e.target.closest('#mywords')){SFX.pop();return screenWords()}
@@ -204,15 +208,20 @@ function screenPath(){const p=PR();if(!p)return screenProfiles();ticking=false;A
  const ni=nextIdx(p);
  /* hs: הגובה האמיתי של כל שלט, כדי שלא יעלו זה על זה */
  const build=hs=>{const pts=[];let y=20,k=0,bi=0;
+ const pj=preNext(p);
+ {const e=Math.max(0,(((hs&&hs[bi++])||100)-100)/2);y+=34+e;pts.push({t:'b',s:{pre:true,name:'שלב מקדים',learn:'מילים שכבר מכירים, הקשבה, לאיזה כיוון קוראים, ואיך לומדים כאן.'},y,us:[]});y+=100+e;
+  PRE.forEach((P,j)=>{const d=p.pre&&p.pre[P.id],cur=j===pj;if(cur)y+=72;pts.push({t:'n',pre:j,u:{kind:'pre',P},st:d?{s:'done',stars:d.stars}:{s:'open'},cur,x:XS[k++%4],y});y+=cur?140:124})}
  STAGES.forEach(s=>{const us=UNITS.map((u,i)=>[u,i]).filter(([u])=>stageOf(u)===s.id);
   const soon=!us.length,off=soon||status(p,us[0][1]).s==='locked';
   const e=Math.max(0,(((hs&&hs[bi++])||100)-100)/2);y+=34+e;pts.push({t:'b',s,y,off,soon,us});y+=100+e;
-  us.forEach(([u,i])=>{const st=status(p,i),cur=i===ni;if(cur)y+=72;pts.push({t:'n',u,i,st,cur,x:XS[k++%4],y});y+=cur?140:124})});
- const H=y+10,ci=ni>=0?pts.findIndex(q=>q.i===ni):pts.length-1,walk=pathCurve(pts.slice(0,ci+1));
+  us.forEach(([u,i])=>{const st=status(p,i),cur=i===ni;if(cur&&pj<0)y+=72;pts.push({t:'n',u,i,st,cur:cur&&pj<0,x:XS[k++%4],y});y+=cur&&pj<0?140:124})});
+ const H=y+10,ci0=pts.findIndex(q=>q.cur),ci=ci0>=0?ci0:ni>=0?pts.findIndex(q=>q.i===ni):pts.length-1,walk=pathCurve(pts.slice(0,ci+1));
  const svg=`<svg class="trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="tr0" d="${pathCurve(pts)}"/><path class="tr1" d="${walk}"/><path class="tr2" d="${walk}"/></svg>`;
  let trees='';for(let ty=150,j=0;ty<H-60;ty+=150,j++){const L=j%2===0;trees+=`<span class="tree" style="left:${L?7:93}%;top:${ty}px">${TREE(...TREES[j%3])}</span><span class="tree sm" style="left:${L?93:7}%;top:${ty+72}px">${TREE(...TREES[(j+1)%3])}</span>`}
  const items=pts.map(q=>{if(q.t==='b'){const s=q.s,rules=q.us.filter(([u])=>u.kind==='lesson'&&u.lesson.gram).map(([u])=>u.lesson.gram.title);
-   return `<div class="sign ${q.off?'off':''}${q.soon?' ss':''}" style="top:${q.y}px"><small>שלב ${s.id}</small><h3>${s.name}</h3>${s.learn?`<span class="what">${s.learn}</span>`:''}${rules.length?`<div class="rules"><small>דקדוק</small><div class="tops">${rules.map(t=>`<span>${t}</span>`).join('')}</div></div>`:''}${q.soon?`<span class="why">בקרוב! נפתח אחרי שלב ${s.id-1}</span>${s.topics?`<div class="tops">${s.topics.map(t=>`<span>${t}</span>`).join('')}</div>`:''}`:q.off?`<span class="why">נפתח אחרי שלב ${s.id-1}</span>`:''}</div>`}
+   return `<div class="sign ${q.off?'off':''}${q.soon?' ss':''}${s.pre?' pre':''}" style="top:${q.y}px"><small>${s.pre?'לפני שמתחילים':'שלב '+s.id}</small><h3>${s.name}</h3>${s.learn?`<span class="what">${s.learn}</span>`:''}${rules.length?`<div class="rules"><small>דקדוק</small><div class="tops">${rules.map(t=>`<span>${t}</span>`).join('')}</div></div>`:''}${q.soon?`<span class="why">בקרוב! נפתח אחרי שלב ${s.id-1}</span>${s.topics?`<div class="tops">${s.topics.map(t=>`<span>${t}</span>`).join('')}</div>`:''}`:q.off?`<span class="why">נפתח אחרי שלב ${s.id-1}</span>`:''}</div>`}
+  if(q.pre!=null){const {u:{P},st,cur}=q,cls=st.s==='done'?'done':cur?'cur':'open';
+   return `<button class="stone ${cls} prest" data-pre="${q.pre}" style="left:${q.x}%;top:${q.y}px" aria-label="שלב מקדים ${P.n}">${cur?'<i class="halo"></i>':''}<b>${cls==='done'?'✓':'<span class="emo">'+P.ic+'</span>'}</b>${cur?'<span class="nbel"><span class="ngo">מתחילים ▶</span></span>':`<span class="nbel">${cls==='done'?`<span class="nst">${'★'.repeat(st.stars)}${'☆'.repeat(3-st.stars)}</span>`:''}<span class="nl1">${P.title}</span></span>`}</button>`}
   const {u,i,st,cur}=q,S=u.kind==='summary',lab=nodeLab(u);
   const cls=st.s==='done'?'done':cur&&st.s==='open'?'cur':cur?'next':st.s==='open'?'open':'lock';
   const face=cls==='done'?'✓':S?'<span class="emo">🏆</span>':cls==='lock'?LOCK:u.n;
@@ -227,7 +236,8 @@ function screenPath(){const p=PR();if(!p)return screenProfiles();ticking=false;A
   <div class="path2" style="height:${H}px">${svg}${trees}${items}${bunny}</div>${navBar('path')}</div>`};
  app.innerHTML=build(null);app.innerHTML=build([...app.querySelectorAll('.sign')].map(x=>x.offsetHeight));
  setTimeout(()=>{const c=app.querySelector('.stone.cur,.stone.next');if(c)c.scrollIntoView({block:'center'})},60);
- app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();const n=e.target.closest('[data-u]');
+ app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();const pr=e.target.closest('[data-pre]');if(pr){SFX.pop();return runPre(+pr.dataset.pre)}
+  const n=e.target.closest('[data-u]');
   if(n){const i=+n.dataset.u,st=status(p,i);if(st.s==='open'||st.s==='done'){SFX.pop();runUnit(i)}else{SFX.bad();toast(st.why)}return}}}
 const screenMap=screenPath;
 
@@ -332,7 +342,7 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
   <div class="pd"><b>דקות תרגול בשבוע האחרון</b><div class="bars">${mins.map((m,i)=>`<span class="${m>=g?'ok':''}"><i style="height:${Math.round(m/mx*100)}%"></i><small>${m}</small><em>${DN[days[i].getDay()]}</em></span>`).join('')}<hr style="bottom:${Math.round(g/mx*100)}%"></div><small>הקו: המטרה היומית, ${g} דקות.</small></div>
   <div class="pd"><b>מילים שקשה לו או לה</b>${hw.length?`<div class="tws">${hw.map(w=>`<button class="tw" data-say="${esc(w)}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div><small>התרגול מתחיל במילים האלה. אפשר גם ללחוץ ולהקשיב יחד.</small>`:'<small>אין כרגע מילים קשות. יופי!</small>'}</div>`}
  if(tab==='level'){const rows=UNITS.map((u,i)=>{const d=p.done[u.id];return `<tr><td>${u.kind==='summary'?'סיכום '+u.n:'שיעור '+u.n}</td><td>${d?`${d.date} ${'★'.repeat(d.stars)}`:status(p,i).s==='open'?'פתוח':'—'}</td></tr>`}).join('');
-  body=`<div class="pd"><b>מאיפה מתחילים</b><select id="start">${UNITS.map((u,i)=>`<option value="${i}" ${(p.start||0)===i?'selected':''}>${u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n} · שלב ${stageOf(u)}</option>`).join('')}</select><small>לילדים שכבר יודעים: אפשר לדלג קדימה. השיעורים שלפני נשארים פתוחים לחזרה.</small></div>
+  body=`<div class="pd"><b>השלב המקדים</b>${seg('pre',['show','skip'],p.preSkip?'skip':'show',x=>x==='show'?'מתחילים בו':'מדלגים')}<small>ארבע יחידות קצרות לפני שיעור 1, לילדים שמתחילים מאפס. ${PRE.filter(P=>preDone(p,P)).length} מתוך ${PRE.length} הושלמו.</small></div><div class="pd"><b>מאיפה מתחילים</b><select id="start">${UNITS.map((u,i)=>`<option value="${i}" ${(p.start||0)===i?'selected':''}>${u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n} · שלב ${stageOf(u)}</option>`).join('')}</select><small>לילדים שכבר יודעים: אפשר לדלג קדימה. השיעורים שלפני נשארים פתוחים לחזרה.</small></div>
   <div class="pd"><b>כמה שיעורים ביום</b>${seg('dl',[1,2,3],p.daily||1)}<small>שיעור חדש נפתח רק אחרי שמסיימים את הקודם.</small></div>
   ${nu?`<button class="btn sm" id="early">לפתוח עכשיו את ${nu.kind==='summary'?'סיכום שבוע '+nu.n:'שיעור '+nu.n}</button>`:''}
   <div class="pd"><b>מילים חדשות בכל שיעור</b>${seg('pd',PER_DAY,perDay(p))}<small>השינוי חל על שיעורים שעוד לא התחילו. מילים שכבר נלמדו נשארות.</small></div>
@@ -356,6 +366,7 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
  <div class="row"><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
   const tb=e.target.closest('[data-tab]');if(tb)return parentPanel(tb.dataset.tab,pid);
   const pk=e.target.closest('[data-pk]');if(pk){SFX.pop();return parentPanel(tab==='shared'?null:tab,pk.dataset.pk)}
+  const pre=e.target.closest('[data-pre]');if(pre){p.preSkip=pre.dataset.pre==='skip';sv();parentPanel(tab,pid);return toast(p.preSkip?'מדלגים על השלב המקדים':'השלב המקדים יוצג לפני שיעור 1')}
   const pen=e.target.closest('[data-pen]');if(pen){p.penalty=pen.dataset.pen==='1';sv();parentPanel(tab,pid);return toast(p.penalty?'טעות תוריד כוכב':'טעות לא מורידה כוכב')}
   const qk=e.target.closest('[data-qk]');if(qk){p.quick=qk.dataset.qk==='1';sv();return parentPanel(tab,pid)}
   if(e.target.closest('#rq'))return setRecovery();
@@ -564,6 +575,43 @@ function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];
 function runRule(id){const l=C.LESSONS.find(x=>x.gram&&x.gram.id===id);if(!l)return;const g=l.gram,p=PR();
  const S=[{...remindCard(l),html:remindCard(l).html.replace(/<span class="rtag">[^<]*<\/span>/,'<span class="rtag">🔁 מתרגלים כלל</span>').replace(/<p>.*?<\/p><p>.*?<\/p>/,g.explain.map(x=>`<p>${x}</p>`).join(''))},...shuf([...g.p,...g.c]).map(it=>({...gramQ(it,false),tag:g.title,rid:g.id}))];
  play(S,{known:taughtUpTo(Math.max(l.id,maxDone(p))),title:'מתרגלים: '+g.title,practice:true,onEnd:r=>finishPractice(r)})}
+
+/* ---------- השלב המקדים (C.PRE): לפני שיעור 1. נשמר ב־p.pre, לא ב־p.done, כדי לא להשפיע על פתיחת השיעורים ---------- */
+const PRE=C.PRE,PW=C.PW;
+const preDone=(p,P)=>!!(p.pre&&p.pre[P.id]);
+/* מציגים את השלב המקדים כ"שיעור של היום" רק לילד שעוד לא התחיל את השיעורים ולא דילג */
+const preNext=p=>{if(p.preSkip||(p.start||0)>0||Object.keys(p.done).length)return -1;return PRE.findIndex(P=>!preDone(p,P))};
+const preX=(x,P)=>({
+ ltr:`<div class="ltrdemo" dir="ltr">${[...'banana'].map((c,i)=>`<i style="animation-delay:${(i*.4).toFixed(1)}s">${c}</i>`).join('')}<span class="arr">➡️</span></div>`,
+ pairs:`<div class="lpairs"><div><small>דומות</small><b dir="ltr"><i>Cc</i><i>Oo</i><i>Ss</i></b></div><div><small>שונות מאוד</small><b dir="ltr"><i>Aa</i><i>Gg</i><i>Rr</i></b></div></div>`,
+ ring:`<div class="pmock"><span class="emo xl">⏱️</span></div>`,
+ spk:`<div class="pmock"><button class="hearbig" data-say="hello" aria-label="להקשיב">${SPK}</button></div>`,
+ stars:`<div class="pmock"><span class="opt ok"><span class="emo">🍕</span></span><span class="opt no"><span class="emo">🍌</span></span><span class="chip">${STAR}<b dir="ltr">+1</b></span></div>`,
+ more:`<div class="pmock tags"><span>🗺️ השביל</span><span>🎲 משחקים</span><span>📚 <bdi>1000</bdi> המילים</span></div>`})[x]||'';
+function preSteps(P){const S=[],seen=[];
+ const hearbig=w=>`<button class="hearbig" data-say="${esc(w)}">${SPK}</button>`;
+ const pool=w=>shuf((P.pool||seen).filter(x=>x!==w&&PW[x][1]!==PW[w][1])).slice(0,2);
+ for(const x of P.steps){
+  if(x.c==='card'){(x.words||[]).forEach(w=>seen.push(w));
+   const chips=x.words?`<div class="chips">${x.words.map(w=>`<button class="chipw pw${x.hideEn?" he":""}" data-say="${esc(w)}"><span class="emo">${PW[w][1]}</span>${x.hideEn?'':`<span dir="ltr" class="en">${esc(w)}</span>`}<small>${PW[w][0]}</small>${x.hideEn?`<i class="pspk">${SPK}</i>`:''}</button>`).join('')}</div>`:'';
+   S.push({kind:'card',cls:'intro pre',html:`${x.ic?`<div class="emo xl pic">${x.ic}</div>`:''}<h3>${x.h}</h3>${x.say.map(t=>`<p>${t}</p>`).join('')}${preX(x.x,P)}${chips}`,play:[...x.say.map(t=>'he:'+t),...(x.hear||[]),...(x.words||[])]});continue}
+  const w=x.w;
+  if(x.c==='hear')S.push({kind:'q',prompt:'מקשיבים ובוחרים את התמונה',hear:w,big:hearbig(w),cls:'pics',opts:shuf([w,...pool(w)]).map(v=>({h:`<span class="emo">${PW[v][1]}</span>`,v})),a:w,after:[w],ex:`${E(w)} = ${PW[w][0]} ${PW[w][1]}`,re:true});
+  if(x.c==='mean')S.push({kind:'q',prompt:'מקשיבים: מה פירוש המילה?',hear:w,big:hearbig(w),cls:'words hew',opts:shuf([w,...pool(w)]).map(v=>({h:`<span class="hew">${PW[v][0]}</span>`,v})),a:w,after:[w],ex:`שמעתם: ${E(w)} = ${PW[w][0]} ${PW[w][1]}`,re:true});
+  if(x.c==='lang'){const en=x.a==='en';S.push({kind:'q',prompt:'אנגלית או עברית?',big:`<span class="word" ${en?'dir="ltr"':''}>${esc(x.s)}</span>`,cls:'words hew',opts:[{h:'<span class="hew">אנגלית</span>',v:'en'},{h:'<span class="hew">עברית</span>',v:'he'}],a:x.a,after:en?[x.s]:[],ex:en?`${E(x.s)} כתובה באותיות של אנגלית. אלה אותיות שעוד נלמד.`:`<b>${esc(x.s)}</b> כתובה בעברית, באותיות שאתם כבר מכירים.`})}
+  if(x.c==='dir')S.push({kind:'q',prompt:'לאיזה כיוון קוראים באנגלית?',big:`<span class="word">${E('banana')}</span>`,cls:'words hew',opts:shuf([{h:'<span class="hew">משמאל לימין<br>➡️</span>',v:'lr'},{h:'<span class="hew">מימין לשמאל<br>⬅️</span>',v:'rl'}]),a:'lr',after:['banana'],ex:'באנגלית מתחילים משמאל וממשיכים ימינה. בעברית זה הפוך.'});
+  if(x.c==='first')S.push({kind:'q',prompt:'באיזו אות מתחילה המילה?',big:`<span class="word">${E(w)}</span>`,cls:'words lett',opts:shuf([w[0],w.slice(-1)]).map(v=>({h:E(v),v})),a:w[0],after:[w],ex:`קוראים משמאל לימין, ולכן ${E(w)} מתחילה באות השמאלית, ${E(w[0])}.`,re:true})}
+ return S}
+function runPre(j){const p=PR(),P=PRE[j],all=preSteps(P);
+ const steps=p.parent&&p.quick!==false?all.filter(s=>s.kind==='card'):all;
+ play(steps,{title:`שלב מקדים ${P.n}: ${P.title}`,onEnd:r=>finishPre(j,r)})}
+function finishPre(j,r){const p=PR(),P=PRE[j],st=stars3(r),was=p.pre&&p.pre[P.id];p.pre=p.pre||{};
+ if(!was||was.stars<st)p.pre[P.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};save();
+ const nx=PRE[j+1];
+ if(p.parent&&p.quick!==false){onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
+  app.innerHTML=`<div class="screen win st3"><div class="wtop">${BUN('happy',p.color)}</div><h2>עברתם על שלב מקדים ${P.n}</h2><p>הבא בתור: ${nx?'שלב מקדים '+nx.n:'שיעור 1'}</p><div class="row"><button class="btn big" id="qnext">${nx?'לשלב מקדים '+nx.n:'לשיעור 1'} ←</button><button class="btn big alt" id="home">הביתה</button></div></div>`;
+  $('#home').onclick=screenHome;$('#qnext').onclick=()=>nx?runPre(j+1):runUnit(0);return}
+ celebrate(`סיימתם את שלב מקדים ${P.n}!`,st,r,nx?`הבא בשלב המקדים: <b>${nx.title}</b>. אפשר להמשיך כבר עכשיו!`:'סיימתם את השלב המקדים! עכשיו מחכה לכם שיעור 1.')}
 
 /* ---------- הנגן: מציג צעד אחרי צעד ---------- */
 function runUnit(i){const p=PR(),u=UNITS[i];

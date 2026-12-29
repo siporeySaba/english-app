@@ -586,3 +586,27 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .wsay .wq{font-size:12px;opacity:.55;font-weight:700}
 .wt:not(.rev) .wk{opacity:.5;font-weight:600}
 .wt:not(.rev) .wsay .emo{display:none}
+
+/* השלב המקדים */
+.card.pre .pic{text-align:center;margin-bottom:2px}
+.card.pre .chipw{flex-direction:column;gap:2px;min-width:92px;padding:8px 10px}
+.card.pre .chipw small{font-size:14px}
+.chipw .pspk{display:inline-flex;width:22px;height:22px;opacity:.7}.chipw .pspk svg{width:100%;height:100%}
+.opt .hew,.opts.hew .opt{font-family:var(--body)}
+.ltrdemo{display:flex;justify-content:center;align-items:center;gap:2px;margin:14px 0 6px;font:700 40px/1 var(--en)}
+.ltrdemo i{font-style:normal;color:var(--ink2);animation:ltrlit 3.2s infinite}
+.ltrdemo .arr{font-size:28px;margin-left:10px}
+@keyframes ltrlit{0%,100%{color:var(--ink2);transform:none}6%{color:var(--orange);transform:translateY(-6px)}20%{color:var(--ink);transform:none}}
+.lpairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.lpairs div{background:var(--paper);border:var(--line);border-radius:var(--r);padding:8px;text-align:center;display:grid;gap:4px}
+.lpairs b{font:700 24px/1.2 var(--en);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px}.lpairs b i{font-style:normal;white-space:nowrap}
+.lpairs small{font-size:14px;color:var(--ink2)}
+.pmock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:12px 0}
+.pmock .opt{pointer-events:none;width:72px;height:72px;display:grid;place-items:center}
+.pmock.tags span{background:var(--sand);border:2px solid var(--edge2);border-radius:12px;padding:6px 10px;font-weight:700;font-size:16px}
+.tcard.pre{border-color:var(--orange)}
+.tskip{display:block;margin:10px auto 0;background:none;border:0;color:var(--ink2);text-decoration:underline;font:600 15px var(--body);cursor:pointer}
+.stone.prest b .emo{font-size:26px}
+.opts.hew .opt{font-size:22px;word-break:keep-all;overflow-wrap:normal;padding-inline:4px}
+.card.pre .chipw.he small{font:700 19px var(--body);color:var(--ink)}
+.opts.lett .opt{font-size:42px;font-family:var(--en)}
