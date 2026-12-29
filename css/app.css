@@ -144,6 +144,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .lt .lc{color:var(--red)}
 .kw{display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px;margin-top:10px}
 .note{color:var(--ink2);font-size:16px}
+.mean{font-size:18px;font-weight:600;margin:10px 0 2px}.mean [dir=ltr]{white-space:nowrap}
+.card.intro{text-align:right}.card.intro h3{text-align:center;margin-bottom:6px}.card.intro p{font-size:18px;margin:8px 0}
+.iex{display:flex;align-items:center;gap:12px;background:var(--paper);border:var(--line);border-radius:var(--r);padding:10px 12px;margin:12px 0}.iex div{display:grid;gap:2px}.iex b{font:700 22px/1.2 var(--en);text-align:left}.iex small{font-size:15px;opacity:.85}
 .wordcard .new{display:inline-block;background:var(--sun);border:2px solid var(--edge2);font-weight:800;border-radius:999px;padding:0 14px;font-size:14px}
 .word{font-size:48px;color:var(--ink)}
 .he{font-size:24px;color:var(--ink2);font-weight:600}
@@ -556,3 +559,4 @@ button.ring{border:0;background:none;padding:0;cursor:pointer}
 .chs{gap:8px}.chs button{padding:7px 12px;line-height:1.2}
 .stk{gap:8px}
 .kpis small{font-size:12px}
+.card.letter .note{display:block;background:none;border:0;box-shadow:none;padding:0;margin:6px 0 0;animation:none}.card.letter .note b{font:inherit;font-weight:700}

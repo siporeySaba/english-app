@@ -218,6 +218,11 @@ tomorrow|מחר|⏩`.split('\n').forEach(l=>{const [en,he,e]=l.split('|');W[en]=
 const LETTER_SAY={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'ef',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zee'};
 const LETTER_WORD={A:'apple',B:'ball',C:'cat',D:'dog',E:'egg',F:'fish',G:'goat',H:'hat',I:'insect',J:'juice',K:'kite',L:'lion',M:'moon',N:'nest',O:'octopus',P:'pig',Q:'queen',R:'rabbit',S:'sun',T:'tree',U:'umbrella',V:'van',W:'watch',X:'box',Y:'yo-yo',Z:'zebra'};
 const VOWELS='AEIOU';
+/* הסבר בעברית לפני האותיות בשיעור הראשון, כדי שילד שמתחיל מאפס יבין מה עושים.
+   כל משפט הוא הקלטה נפרדת וקצרה, בקול של Ava */
+const LETTER_INTRO=['היום נכיר את האותיות הראשונות באנגלית.','לכל אות יש צורה גדולה וצורה קטנה, ויש לה שם.','לכל אות נשמע מילה באנגלית שמתחילה בה, ונגלה מה פירוש המילה בעברית.','בסוף נחבר אותיות, נבחר תמונות, ונכתוב עם האצבע.'];
+/* אחרי המשפט באנגלית (A is for apple) שושו אומרת בעברית מה זה אומר. בלי מילים באנגלית בתוך ההקלטה */
+const LETTER_HE=c=>c==='X'?'האות הזאת נמצאת בסוף המילה קופסה באנגלית.':'האות הזאת פותחת את המילה '+({apple:'תפוח',ball:'כדור',cat:'חתול',dog:'כלב',egg:'ביצה',fish:'דג',goat:'עז',hat:'כובע',insect:'חרק',juice:'מיץ',kite:'עפיפון',lion:'אריה',moon:'ירח',nest:'קן',octopus:'תמנון',pig:'חזיר',queen:'מלכה',rabbit:'ארנב',sun:'שמש',tree:'עץ',umbrella:'מטרייה',van:'טנדר',watch:'שעון יד','yo-yo':'יו־יו',zebra:'זברה'})[LETTER_WORD[c]]+' באנגלית.';
 
 /* ---------- שלבים ---------- */
 const STAGES=[
@@ -791,5 +796,5 @@ const HE_SAY=['מקשיבים ובוחרים את התמונה','איזו מיל
  'מתחילים בנקודה הירוקה, ועוברים עם האצבע על הנקודות.','מתחילים שוב בנקודה הירוקה','כותבים לבד עם האצבע, בין הקווים, כמו בדוגמה.'];
 const LESSON_END='You finished the lesson!';
 
-window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY,EXTRA};
+window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,LETTER_INTRO,LETTER_HE,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY,EXTRA};
 })();

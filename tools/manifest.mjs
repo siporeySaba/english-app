@@ -25,7 +25,7 @@ C.PRAISE.forEach(t=>add(t));add(C.LESSON_END);
 /* עידוד באנגלית ובעברית, משפטי רצף, וההוראות של שושו בעברית (מפתח he:טקסט) */
 const pairs=[...C.CHEER,...Object.values(C.STREAK)];
 pairs.forEach(([en])=>add(en));
-[...pairs.map(x=>x[1]),C.LESSON_END_HE,...C.HE_SAY].forEach(t=>add('he:'+t,t));
+[...pairs.map(x=>x[1]),C.LESSON_END_HE,...C.HE_SAY,...C.LETTER_INTRO,...Object.keys(C.LETTER_SAY).map(C.LETTER_HE)].forEach(t=>add('he:'+t,t));
 
 /* 1000 המילים (js/words1000.js): המפתח הוא המילה כפי שהיא כתובה ברשימה */
 vm.runInContext(fs.readFileSync(path.join(root,'js/words1000.js'),'utf8'),ctx);

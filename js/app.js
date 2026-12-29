@@ -403,8 +403,10 @@ function lessonSteps(l,p){const S=[],sec=n=>S.push({kind:'sec',n});
  const nw=l.words.new,rv=l.words.rev,all=[...nw,...rv];
  const pool=[...new Set([...all,...learnedWords(p),...Object.keys(W).slice(0,10)])];
  if(l.letters){sec('אותיות');
-  for(const c of l.letters){const w=LETTER_WORD[c],kw=c==='X'?'X is in box.':`${c} is for ${w}.`;
-   S.push({kind:'card',cls:'letter',html:`<div class="lt"><span dir="ltr">${c}</span><span dir="ltr" class="lc">${c.toLowerCase()}</span></div><div class="kw"><span class="emo lg">${W[w].e}</span>${E(kw)}</div><p class="note">אות גדולה ${E(c)} ואות קטנה ${E(c.toLowerCase())}. ${C.VOWELS.includes(c)?'זו <b>תנועה</b> ('+E('vowel')+').':''}</p>`,play:['letter:'+c,kw],btns:[['letter:'+c,'שם האות'],[kw,W[w].e+' '+w]]})}
+  /* בשיעור הראשון: קודם מסבירים בעברית מה הולך לקרות */
+  if(l.id===1)S.push({kind:'card',cls:'intro',html:`<h3>מה עושים היום?</h3>${C.LETTER_INTRO.slice(0,3).map(t=>`<p>${t}</p>`).join('')}<div class="iex"><span class="emo lg">${W.apple.e}</span><div><b dir="ltr">A is for apple.</b><small>האות ${E('A')} פותחת את המילה ${E('apple')}, תפוח.</small></div></div><p>${C.LETTER_INTRO[3]}</p>`,play:C.LETTER_INTRO.map(t=>'he:'+t)});
+  for(const c of l.letters){const w=LETTER_WORD[c],kw=c==='X'?'X is in box.':`${c} is for ${w}.`,mh=c==='X'?`האות ${E(c)} נמצאת בסוף המילה ${E(w)}, ${W[w].he}.`:`האות ${E(c)} פותחת את המילה ${E(w)}, ${W[w].he}.`;
+   S.push({kind:'card',cls:'letter',html:`<div class="lt"><span dir="ltr">${c}</span><span dir="ltr" class="lc">${c.toLowerCase()}</span></div><div class="kw"><span class="emo lg">${W[w].e}</span>${E(kw)}</div><p class="mean">${mh}</p><p class="note">אות גדולה ${E(c)} ואות קטנה ${E(c.toLowerCase())}. ${C.VOWELS.includes(c)?'זו <b>תנועה</b> ('+E('vowel')+').':''}</p>`,play:['letter:'+c,kw,'he:'+C.LETTER_HE(c)],btns:[['letter:'+c,'שם האות'],[kw,W[w].e+' '+w]]})}
   S.push({kind:'match',prompt:'מחברים כל אות גדולה לאות הקטנה שלה',pairs:shuf([...l.letters]).slice(0,5).map(c=>[c,c.toLowerCase()])});
   const lets=[...l.letters];
   shuf(lets).slice(0,5).forEach(c=>{const o=shuf([c,...shuf(lets.filter(x=>x!==c)).slice(0,2)]);S.push({kind:'q',prompt:'מקשיבים: איזו אות שמעתם?',hear:'letter:'+c,big:`<button class="hearbig" data-say="letter:${c}">${SPK}</button>`,cls:'letters',opts:o.map(x=>({h:`<span dir="ltr">${Math.random()<.5?x:x.toLowerCase()}</span>`,v:x})),a:c,after:['letter:'+c],ex:`שמעתם את האות ${E(c)} (${E(c.toLowerCase())}). ${E(LETTER_WORD[c])} מתחילה בה.`,re:true})});
