@@ -274,11 +274,12 @@ function screenWords(cat){const p=PR();if(!p)return screenProfiles();ticking=fal
  const tile=w=>{const k=w.en.toLowerCase(),on=kn.has(k),snd=AU.has(w.en)||AU.has(k),rev=on||wRev.has(k);
   return `<div class="wt${on?' on':''}${rev?' rev':''}"><button class="wsay" data-w="${esc(k)}" ${snd?`data-say="${esc(AU.has(w.en)?w.en:k)}"`:''}>${w.e?`<span class="emo">${w.e}</span>`:''}<b dir="ltr"${w.en.length>9?" class=\"lg\"":""}>${esc(w.en)}</b><small class="whe">${esc(w.he)}</small><small class="wq">מה זה? נוגעים 👆</small>${snd?`<i>${SPK}</i>`:''}</button><button class="wk" data-k="${esc(k)}" aria-label="אני יודע">${on?'✓ יודע':rev?'יודע?':'קודם בודקים'}</button></div>`};
  app.innerHTML=`<div class="screen words"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">סימנתם ${n} מתוך ${WL.LIST.length}</span><h2>1000 המילים</h2></div>${helpBtn('words')}</header>
- <p class="gsub">חושבים מה פירוש המילה, נוגעים בה ורואים תמונה ותרגום. מסמנים "יודע" <b>רק</b> אם צדקתם. את המילים האלה נתרגל פחות.</p>
+ <p class="gsub">נוגעים במילה ושומעים אותה. חושבים מה הפירוש, נוגעים שוב ורואים תמונה ותרגום. מסמנים "יודע" <b>רק</b> אם צדקתם. את המילים האלה נתרגל פחות.</p>
  <div class="wcats">${WL.CATS.map(x=>{const m=x.words.filter(w=>kn.has(w.en.toLowerCase())).length;return `<button class="${x.id===cat?'on':''}" data-cat="${esc(x.id)}"><span class="emo">${x.ic}</span>${esc(x.title)} <small>${m}/${x.words.length}</small></button>`}).join('')}</div>
  <div class="wrow"><b>${esc(c.title)}</b><button class="btn sm alt" id="wall">${c.words.every(w=>kn.has(w.en.toLowerCase()))?'לבטל את כולן':'יודע את כולן'}</button></div>
  <div class="wgrid">${c.words.map(tile).join('')}</div>${navBar('home')}</div>`;
  sayBtns(app);autoHelp('words');app.querySelectorAll('.wsay').forEach(b=>{const say=b.onclick;b.onclick=e=>{e.stopPropagation();const k=b.dataset.w,t=b.closest('.wt');
+  if(!t.classList.contains('rev')&&b.dataset.say&&!t.classList.contains('hd')){t.classList.add('hd');const q=t.querySelector('.wq');if(q)q.textContent='מה הפירוש? נוגעים שוב 👆';if(say)say(e);return}
   if(!t.classList.contains('rev')){wRev.add(k);t.classList.add('rev');const wk=t.querySelector('.wk');if(wk&&!t.classList.contains('on'))wk.textContent='יודע?'}
   if(say)say(e)}});const sc=app.querySelector('.wcats .on');if(sc)sc.scrollIntoView({inline:'center',block:'nearest'});
  app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();
