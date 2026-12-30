@@ -714,3 +714,15 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .puz.img .pc small{font-size:10px}
 .mc .lmc{font-size:34px;font-family:var(--fe,inherit)}
 .pzs{gap:4px}.pzs button{min-width:0;flex:1 1 0;max-width:52px;padding:5px 2px;font-size:15px}.pzs button small{font-size:10px}
+
+.bkcov img,.bkpg img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:14px;box-shadow:0 3px 0 var(--edge)}
+.bkcov{max-width:360px;margin:0 auto 6px}
+.card.story.bk{padding:10px}
+.bkpg{width:100%;transform-origin:right center;animation:bkflip .55s ease-out}
+@keyframes bkflip{from{transform:perspective(900px) rotateY(-75deg);opacity:.3}to{transform:none;opacity:1}}
+.bk .snar{font-size:20px;line-height:1.6;padding:0 4px}
+.bkw{color:var(--c1,#7b5cff);font-family:var(--en);cursor:pointer;white-space:nowrap}
+.bkws{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
+.bkwc{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:var(--line);border-radius:14px;padding:8px 4px;cursor:pointer;box-shadow:0 3px 0 var(--edge);font:inherit;color:var(--ink)}
+.bkwc .e{font-size:30px;line-height:1.1}.bkwc b{font:700 17px var(--en)}.bkwc small{color:var(--ink2);font-size:13px}
+@media (prefers-reduced-motion:reduce){.bkpg{animation:none}}

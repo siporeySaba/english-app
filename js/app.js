@@ -778,7 +778,13 @@ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.crea
 /* ---------- הסיפורים של שושו: פרק בסוף כל שלב ---------- */
 const SENT_E={};C.LESSONS.forEach(l=>{(l.gram?l.gram.ex:[]).forEach(([en,,e])=>{if(!SENT_E[en])SENT_E[en]=e});(l.read||[]).forEach(r=>{if(!SENT_E[r.s])SENT_E[r.s]=r.e})});
 const storyOpen=(p,sid)=>DEV||p.unlockAll||stageDone(p,sid);
-function storySteps(sid){const st=C.STORIES[sid],S=[],he=en=>SENT_HE[en]||(W[en]&&W[en].he)||'',pe=q=>SENT_E[q.en]||(W[q.en]&&W[q.en].e);
+function bookSteps(st){const S=[],P=C.PLACE,isE=t=>/^[a-z]/.test(t),wd=t=>t.replace(/[.!?,]+$/,''),ws=[...new Set(st.pages.flatMap(q=>q.p.filter(isE).map(wd)))].filter(w=>W[w]);
+ S.push({kind:'card',g:1,cls:'intro sech',html:`<div class="bkcov"><img src="${st.book}1.webp" alt=""></div><h3>${st.t}</h3>${P.book.map(t=>`<p>${t}</p>`).join('')}`,play:P.book.map(t=>'he:'+t)});
+ st.pages.forEach((q,i)=>S.push({kind:'card',cls:'story bk',keep:1,gap:180,html:`<div class="spg"><div class="bkpg"><img src="${st.book}${i+1}.webp" alt=""></div><small class="spn">${i+1} / ${st.pages.length}</small><p class="snar">${q.p.map(t=>isE(t)?`<b class="bkw" dir="ltr" data-say="${esc(wd(t))}">${esc(wd(t))}</b>${t.slice(wd(t).length)}`:esc(t)).join(' ')}</p><button class="btn sm alt" data-replay>${SPK} שומעים שוב</button></div>`,play:q.p.map(t=>isE(t)?wd(t):'he:'+t)}));
+ S.push({kind:'card',cls:'story',html:`<h3>המילים מהסיפור</h3><p>${P.bookWords}</p><div class="bkws">${ws.map(w=>`<button class="bkwc" data-say="${esc(w)}"><span class="e">${W[w].e}</span><b dir="ltr">${esc(w)}</b><small>${W[w].he}</small></button>`).join('')}</div>`,play:['he:'+P.bookWords]});
+ const qs=shuf(ws).slice(0,3).map(w=>wordQ.hear(w,ws));
+ S.push({kind:'sec',n:'מה היה בסיפור?'},...qs);return S}
+function storySteps(sid){if(C.STORIES[sid].book)return bookSteps(C.STORIES[sid]);const st=C.STORIES[sid],S=[],he=en=>SENT_HE[en]||(W[en]&&W[en].he)||'',pe=q=>SENT_E[q.en]||(W[q.en]&&W[q.en].e);
  S.push({kind:'card',g:1,cls:'intro sech',html:`<div class="emo xl pic">${st.e}</div><h3>${st.t}</h3>${C.PLACE.story.map(t=>`<p>${t}</p>`).join('')}`,play:C.PLACE.story.map(t=>'he:'+t)});
  st.pages.forEach((q,i)=>S.push({kind:'card',cls:'story',keep:1,html:`<div class="spg"><small class="spn">${i+1} / ${st.pages.length}</small><div class="sscene">${q.e}</div><p class="snar">${q.n}</p><button class="sen" data-say="${esc(q.en)}"><span dir="ltr">${esc(q.en)}</span><i>${SPK}</i></button><button class="shew" data-show>מה זה אומר? נוגעים 👆</button><span class="she" hidden>${he(q.en)}</span></div>`,play:['he:'+q.n,q.en]}));
  const pg=shuf(st.pages.filter(q=>pe(q))),es=[...new Set(st.pages.map(pe).filter(Boolean))],used=new Set(),qs=[];
@@ -910,7 +916,7 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
   return question(s)}
  function sayBtns(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})}
  function card(s){st.innerHTML=`<div class="card ${s.cls||''}">${s.html}${s.btns?`<div class="row">${s.btns.map(([k,t])=>`<button class="btn sm alt" data-say="${esc(k)}">${SPK} ${/[A-Za-z]/.test(t)?E(t):esc(t)}</button>`).join('')}</div>`:''}</div>`;
-  sayBtns(st);st.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{b.hidden=true;const h=b.nextElementSibling;if(h)h.hidden=false;SFX.pop()});foot(s,true);if(s.play?.length)AU.seq(s.play,500)}
+  sayBtns(st);st.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{b.hidden=true;const h=b.nextElementSibling;if(h)h.hidden=false;SFX.pop()});st.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>AU.seq(s.play,s.gap||500));foot(s,true);if(s.play?.length)AU.seq(s.play,s.gap||500)}
  function question(s){
   const hk=heKey(s.prompt),auto=hk&&!heard.has(hk)&&o.guided!==false;if(hk)heard.add(hk);
   st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.tag?`<small class="tag">${s.tag}</small>`:''}${s.prompt}${hk?sayHe(hk):''}</div></div><div class="qbig">${s.big}</div><div class="opts ${s.cls}" id="op">${s.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
