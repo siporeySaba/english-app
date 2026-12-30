@@ -875,7 +875,7 @@ const STORIES={
 const PLACE={intro:['זה מבחן קצר שעוזר לנו לדעת מאיפה להתחיל.','בכל חלק יש ארבע שאלות. אם משהו קשה, זה בסדר גמור. פשוט בוחרים מה שנראה נכון.'],
  story:['בסוף כל שלב מחכה פרק בסיפור של שושו.','מסתכלים על התמונה, מקשיבים למשפט באנגלית, ונוגעים בו כדי לראות מה הוא אומר.'],
  sticker:'כל הכבוד! קיבלתם מדבקה חדשה ללוח המדבקות.'};
-GUIDE.help.board=['זה לוח המדבקות שלכם. על כל שיעור שמסיימים מקבלים מדבקה ללוח של החודש.','על כל שלב שמסיימים מקבלים מדבקה גדולה, סיפור ותעודה. נוגעים בה כדי לפתוח אותם.'];
+GUIDE.help.board=['לכל שלב יש פאזל. על כל שיעור שמסיימים מתגלה עוד חלק מהתמונה של הסיפור.','על כל שלב שמסיימים מקבלים מדבקה גדולה, סיפור ותעודה. נוגעים בה כדי לפתוח אותם.'];
 HE_SAY.push(...PLACE.intro,...PLACE.story,PLACE.sticker,...Object.values(STORIES).flatMap(x=>x.pages.map(q=>q.n)));
 HE_SAY.push(...GUIDE.ldIntro,GUIDE.ldFree,GUIDE.ldRev,GUIDE.hearWrite,GUIDE.mode,...Object.values(GUIDE.sec),...Object.values(GUIDE.help).flat());
 window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,LETTER_INTRO,LETTER_HE,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY,EXTRA,PRE,PW,LDAYS,GUIDE,STICKERS,STORIES,PLACE};

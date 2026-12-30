@@ -665,22 +665,22 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .mbox ul.wl{margin:4px 0;padding-inline-start:20px;font-size:15px;line-height:1.6}
 .stc .se.emo img.pic{width:1em;height:1em;vertical-align:0}
 
-/* לוח החודש */
-.month{background:#fffdf8;border:var(--line);border-radius:22px;padding:12px 10px 10px;margin:8px 0 14px;box-shadow:0 4px 0 rgba(0,0,0,.06)}
-.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead b{font:700 20px/1.2 var(--display)}
-.mnav{width:38px;height:38px;border-radius:50%;border:var(--line);background:#fff;font:700 18px/1 var(--body);color:var(--ink);cursor:pointer}.mnav:disabled{opacity:.3;cursor:default}
-.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.mwd{text-align:center;font-size:12px;font-weight:700;color:var(--ink2);padding-bottom:2px}
-.mday{position:relative;aspect-ratio:1/1.1;min-width:0;border:1px solid #efe7d8;border-radius:10px;background:#faf6ee;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font:inherit;color:inherit;cursor:default}
-.mday.nil{border:0;background:none}
-.mday i{font-style:normal;font-size:11px;color:var(--ink2);line-height:1.2;align-self:flex-start;padding-inline-start:3px}
-.mday.got{background:#fff3df;border-color:#f1cf9b;cursor:pointer}
-.mday.tdy{box-shadow:0 0 0 2px var(--sky)}.mday.tdy i{font-weight:700;color:var(--ink)}
-.mst{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:1px;font-size:26px;line-height:1}.mday.m2 .mst{font-size:18px}.mday.m3 .mst{font-size:15px}
-.mst small{font-size:10px;letter-spacing:0;font-weight:700;color:var(--ink2)}
-.mst img.pic{width:1em;height:1em}
-.mday.got .mst{animation:stkin .4s ease-out}
-.msum{text-align:center;margin:10px 0 2px;font-size:15px}
+/* פאזל של שלב */
+.puz{position:relative;margin:6px 0 10px;border-radius:20px;padding:8px;background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.pzg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-radius:14px;overflow:hidden;background:linear-gradient(#cfe9ff 0 55%,#bfe3a8 55%)}
+.puz.full .pzg{gap:0}
+.pp{position:relative;aspect-ratio:1/1;display:grid;place-items:center;background:transparent}
+.pp .pe{display:block;white-space:nowrap;font-size:54px;line-height:1;letter-spacing:-2px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}.pp .pe.n2{font-size:38px}.pp .pe.n3{font-size:27px}.pp .pe.n4{font-size:21px}.puz.mini .pe.n1{font-size:12px}.puz.mini .pe.n2{font-size:9px;letter-spacing:-1px}.puz.mini .pe.n3,.puz.mini .pe.n4{font-size:6px;letter-spacing:0}.puz.mini .pc b{font-size:9px}
+.pp .pe img.pic{width:1em;height:1em}
+.pc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#f3ead9;color:var(--ink2);border:2px dashed #d9cbb3;border-radius:6px}
+.pc b{font:700 30px/1 var(--display);color:#cdbfa6}.pc small{font-size:12px;font-weight:700}
+.pp.on{animation:none}.pp.hi .pe{animation:pin .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pin{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+.pzt{margin-top:8px;text-align:center;color:#fff;font:700 18px/1.3 var(--display);text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.pzs{display:flex;gap:6px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
+.pzs button{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:5px 6px;border-radius:12px;border:2px solid var(--c);background:#fff;font:700 17px/1.1 var(--body);color:var(--ink);cursor:pointer}
+.pzs button small{font-size:11px;color:var(--ink2)}.pzs button.on{background:var(--c);color:#fff}.pzs button.on small{color:#fff}
 .bsec{font:700 20px/1.2 var(--display);margin:6px 2px 0}
+.puz.mini{width:63px;padding:2px;border-radius:10px;margin:0;flex:none;box-shadow:none}.puz.mini .pzg{border-radius:7px;gap:1px}.puz.mini .pc b{font-size:12px}.puz.mini .pc small{display:none}.puz.mini .pc{border-width:1px}
 .msnew{display:flex;align-items:center;gap:8px;margin:4px auto 12px;padding:8px 16px;background:#fff3df;border:2px solid #f1cf9b;border-radius:999px;font:700 16px/1.3 var(--body);color:var(--ink);cursor:pointer}
-.msnew .emo{font-size:26px}
+.msnew{text-align:start;border-radius:16px;padding:5px 12px 5px 6px;margin:0 auto 10px}
