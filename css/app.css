@@ -664,3 +664,23 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .tplace{display:block;width:100%;margin:-2px 0 14px;text-align:center;text-decoration:none;background:#fff;border:2px dashed var(--edge2);border-radius:14px;padding:10px 12px;color:var(--ink);line-height:1.4}
 .mbox ul.wl{margin:4px 0;padding-inline-start:20px;font-size:15px;line-height:1.6}
 .stc .se.emo img.pic{width:1em;height:1em;vertical-align:0}
+
+/* לוח החודש */
+.month{background:#fffdf8;border:var(--line);border-radius:22px;padding:12px 10px 10px;margin:8px 0 14px;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead b{font:700 20px/1.2 var(--display)}
+.mnav{width:38px;height:38px;border-radius:50%;border:var(--line);background:#fff;font:700 18px/1 var(--body);color:var(--ink);cursor:pointer}.mnav:disabled{opacity:.3;cursor:default}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mwd{text-align:center;font-size:12px;font-weight:700;color:var(--ink2);padding-bottom:2px}
+.mday{position:relative;aspect-ratio:1/1.1;min-width:0;border:1px solid #efe7d8;border-radius:10px;background:#faf6ee;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font:inherit;color:inherit;cursor:default}
+.mday.nil{border:0;background:none}
+.mday i{font-style:normal;font-size:11px;color:var(--ink2);line-height:1.2;align-self:flex-start;padding-inline-start:3px}
+.mday.got{background:#fff3df;border-color:#f1cf9b;cursor:pointer}
+.mday.tdy{box-shadow:0 0 0 2px var(--sky)}.mday.tdy i{font-weight:700;color:var(--ink)}
+.mst{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:1px;font-size:26px;line-height:1}.mday.m2 .mst{font-size:18px}.mday.m3 .mst{font-size:15px}
+.mst small{font-size:10px;letter-spacing:0;font-weight:700;color:var(--ink2)}
+.mst img.pic{width:1em;height:1em}
+.mday.got .mst{animation:stkin .4s ease-out}
+.msum{text-align:center;margin:10px 0 2px;font-size:15px}
+.bsec{font:700 20px/1.2 var(--display);margin:6px 2px 0}
+.msnew{display:flex;align-items:center;gap:8px;margin:4px auto 12px;padding:8px 16px;background:#fff3df;border:2px solid #f1cf9b;border-radius:999px;font:700 16px/1.3 var(--body);color:var(--ink);cursor:pointer}
+.msnew .emo{font-size:26px}

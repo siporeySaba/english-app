@@ -46,7 +46,7 @@ function mergeP(a,b){const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],r=JSON.parse(J
  r.done={...(o.done||{}),...(n.done||{})};r.wx={...(o.wx||{}),...(n.wx||{})};r.stars=Math.max(n.stars||0,o.stars||0);
  r.time={...(o.time||{})};for(const k in n.time||{})r.time[k]=Math.max(n.time[k],r.time[k]||0);
  r.miss={...(o.miss||{})};for(const k in n.miss||{})r.miss[k]=Math.max(n.miss[k],r.miss[k]||0);
- r.pre={...(o.pre||{}),...(n.pre||{})};r.ld={...(o.ld||{}),...(n.ld||{})};r.stk={...(o.stk||{}),...(n.stk||{})};r.story={...(o.story||{}),...(n.story||{})};r.seen={...(o.seen||{}),...(n.seen||{})};r.known=n.known||o.known||[];return r}
+ r.pre={...(o.pre||{}),...(n.pre||{})};r.ld={...(o.ld||{}),...(n.ld||{})};r.stk={...(o.stk||{}),...(n.stk||{})};r.story={...(o.story||{}),...(n.story||{})};r.ms={...(o.ms||{})};for(const k in n.ms||{})if(!r.ms[k]||n.ms[k].length>=r.ms[k].length)r.ms[k]=n.ms[k];r.seen={...(o.seen||{}),...(n.seen||{})};r.known=n.known||o.known||[];return r}
 async function syncNow(){const c=CL();if(!c||syncing)return;syncing=true;
  try{const r=await c.pull()||{profiles:[],deleted:[]};const before=JSON.stringify(profiles);
   deleted=[...new Set([...deleted,...(r.deleted||[])])];
@@ -203,7 +203,7 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
   :`<section class="lcard"><h3>מה כבר למדנו</h3><p class="tp">עוד כלום, וזה בסדר! אחרי השיעור הראשון יופיעו כאן המילים והכללים שלמדתם.</p></section>`;
  app.innerHTML=`<div class="screen hm2">${topBar(p)}
   <div class="hhead">${BUN('happy',p.color)}<div><b>שלום ${esc(p.name)}!</b><p>${lw.length?'הנה מה שמחכה היום, ומה כבר למדנו.':'כל יום שיעור קצר של 10 דקות. רק נוגעים ומקשיבים.'}</p></div>${helpBtn('home')}</div>
-  ${noteCard(p)}${prizeCard(p)}${today}${!p.parent&&!p.placed&&!Object.keys(p.done).length&&!Object.keys(p.ld||{}).length?'<button class="tskip tplace" id="place">🧭 כבר יודעים קצת אנגלית? מבחן קצר שמוצא מאיפה להתחיל</button>':''}${stats}${prog}<button class="lcard wcard" id="mywords"><span class="emo">📚</span><span><b>1000 המילים</b><small>${(p.known||[]).length?`סימנתם ${(p.known||[]).length} מילים שאתם כבר יודעים`:'מסמנים מילים שכבר יודעים, ומתרגלים אותן פחות'}</small></span><span class="pgo">←</span></button><button class="lcard wcard" id="myboard"><span class="emo">🏆</span><span><b>לוח המדבקות</b><small>${STK.filter(x=>p.stk&&p.stk[x.id]).length} מתוך ${STK.length} מדבקות. על כל שלב שמסיימים מקבלים מדבקה</small></span><span class="pgo">←</span></button>${learned}${navBar('home')}</div>`;
+  ${noteCard(p)}${prizeCard(p)}${today}${!p.parent&&!p.placed&&!Object.keys(p.done).length&&!Object.keys(p.ld||{}).length?'<button class="tskip tplace" id="place">🧭 כבר יודעים קצת אנגלית? מבחן קצר שמוצא מאיפה להתחיל</button>':''}${stats}${prog}<button class="lcard wcard" id="mywords"><span class="emo">📚</span><span><b>1000 המילים</b><small>${(p.known||[]).length?`סימנתם ${(p.known||[]).length} מילים שאתם כבר יודעים`:'מסמנים מילים שכבר יודעים, ומתרגלים אותן פחות'}</small></span><span class="pgo">←</span></button><button class="lcard wcard" id="myboard"><span class="emo">🏆</span><span><b>לוח המדבקות</b><small>${msCount(p)?'החודש: '+monthCount(p)+' מדבקות. ':''}על כל שיעור שמסיימים מקבלים מדבקה</small></span><span class="pgo">←</span></button>${learned}${navBar('home')}</div>`;
  drawRing($('#ring'),p);sayBtns(app);autoHelp('home');
  app.onclick=e=>{if(navClick(e))return;const rb=e.target.closest('[data-rule]');if(rb){SFX.pop();return runRule(rb.dataset.rule)}
   const ldb=e.target.closest('[data-ld]');if(ldb){SFX.pop();return runLd(+ldb.dataset.ld)}
@@ -637,7 +637,7 @@ function runLd(j){const p=PR(),D=LDAYS[j];chooseMode(g=>{let all=ldSteps(D);
  if(p.parent&&p.quick!==false)all=all.filter(s=>s.kind==='card'||s.kind==='sec');else if(!g)all=all.filter(keepUG);
  play(all,{title:`יום אותיות ${D.n}: ${E(D.letters[0])} ו־${E(D.letters[1])}`,guided:g,onEnd:r=>finishLd(j,r)})})}
 function finishLd(j,r){const p=PR(),D=LDAYS[j],st=stars3(r),was=p.ld&&p.ld[D.id];p.ld=p.ld||{};
- if(!was||was.stars<st)p.ld[D.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};save();
+ if(!was||was.stars<st)p.ld[D.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};addMS(p);save();
  const nx=LDAYS[j+1],same=nx&&nx.before===D.before,nxt=same?`יום אותיות ${nx.n}: ${E(nx.letters[0])} ו־${E(nx.letters[1])}`:'שיעור '+D.before;
  if(p.parent&&p.quick!==false){onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
   app.innerHTML=`<div class="screen win st3"><div class="wtop">${BUN('happy',p.color)}</div><h2>עברתם על יום אותיות ${D.n}</h2><p>הבא בתור: ${nxt}</p><div class="row"><button class="btn big" id="qnext">ל${same?'יום אותיות '+nx.n:'שיעור '+D.before} ←</button><button class="btn big alt" id="home">הביתה</button></div></div>`;
@@ -653,17 +653,40 @@ const stkCol=x=>x.id==='pre'?'#a3bf9f':(STAGES.find(s=>s.id===x.id)||{}).col||'#
 function newStickers(p){p.stk=p.stk||{};const n=STK.filter(x=>stkHave(p,x)&&!p.stk[x.id]);n.forEach(x=>p.stk[x.id]=today());if(n.length)save();return n}
 const stkHTML=(x,on,cls='')=>`<span class="stc ${on?'on':'off'} ${cls}" style="--c:${stkCol(x)}"><span class="se emo">${on?x.e:'?'}</span></span>`;
 const dmy=d=>d?d.split('-').reverse().join('.'):'';
+/* ---------- לוח החודש: מדבקה קטנה על כל שיעור שמסיימים ---------- */
+const MS_E=['⭐','🐝','🦋','🐞','🌈','🍓','🎈','🚀','🐢','🐙','🌻','🍉','🐧','🦕','🎨','🍦','🐳','🦁','🍩','🐠','🌟','🍒','🦔','🐸','🧁','🪁','🐨','🍭','🦩','🌸'];
+let lastMS=null;
+function msInit(p){if(p.ms)return;p.ms={};const add=d=>{if(!d)return;(p.ms[d]=p.ms[d]||[]).push(msPick(p))};
+ [p.pre,p.ld,p.done].forEach(o=>Object.values(o||{}).sort((a,b)=>a.date<b.date?-1:1).forEach(v=>add(v.date)))}
+const monthCount=p=>{const m=today().slice(0,7);return Object.entries(p.ms||{}).filter(([k])=>k.startsWith(m)).reduce((a,[,v])=>a+v.length,0)};
+const msCount=p=>Object.values(p.ms||{}).reduce((a,v)=>a+v.length,0);
+const msPick=p=>MS_E[(msCount(p)*7)%MS_E.length];
+function addMS(p){if(p.parent)return;msInit(p);const e=msPick(p),d=today();(p.ms[d]=p.ms[d]||[]).push(e);lastMS=e;return e}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let msOff=0;
+function monthHTML(p){const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+msOff,1),days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),td=today();
+ let n=0,cells='';for(let i=0;i<m.getDay();i++)cells+='<span class="mday nil"></span>';
+ for(let d=1;d<=days;d++){const k=ymd(new Date(m.getFullYear(),m.getMonth(),d)),l=(p.ms||{})[k]||[];n+=l.length;
+  cells+=`<button class="mday${l.length?' got m'+Math.min(l.length,3):''}${k===td?' tdy':''}" data-md="${k}"><i>${d}</i><span class="mst emo">${l.slice(0,l.length>3?2:3).join('')}${l.length>3?'<small dir="ltr">+'+(l.length-2)+'</small>':''}</span></button>`}
+ const first=Object.keys(p.ms||{}).sort()[0],canBack=first&&first<ymd(m);
+ return `<div class="month"><div class="mhead"><button class="mnav" id="mprev"${canBack?'':' disabled'} aria-label="החודש הקודם">→</button><b>${m.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</b><button class="mnav" id="mnext"${msOff<0?'':' disabled'} aria-label="החודש הבא">←</button></div>
+  <div class="mgrid">${['א','ב','ג','ד','ה','ו','ש'].map(x=>'<span class="mwd">'+x+'</span>').join('')}${cells}</div>
+  <p class="msum">${n?`החודש אספתם <b>${n}</b> ${n===1?'מדבקה':'מדבקות'}! ${n>=20?'🏆':n>=10?'🎉':'🌟'}`:msOff?'בחודש הזה לא היו שיעורים.':'מסיימים שיעור ומקבלים את המדבקה הראשונה של החודש!'}</p></div>`}
 function stickerPop(x){const p=PR(),k=x.id;
  modal(`<div class="spop"><h3>מדבקה חדשה!</h3>${stkHTML(x,true,'big')}<b>${x.t}</b><p>${C.PLACE.sticker}</p><div class="row">${k!=='pre'?`<button class="btn big" id="sstory">📖 לסיפור של שושו</button>`:''}<button class="btn big ${k!=='pre'?'alt':''}" id="sboard">ללוח המדבקות</button></div></div>`,
   e=>{if(e.target.closest('#sstory')){closeModal();return runStory(k)}if(e.target.closest('#sboard')){closeModal();return screenBoard()}});
  SFX.win();cannons(2,50);AU.say('he:'+C.PLACE.sticker)}
-function screenBoard(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');onBack=screenHome;backTo=screenBoard;newStickers(p);
+function screenBoard(keep){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');onBack=screenHome;backTo=screenBoard;newStickers(p);if(!p.ms){msInit(p);save()}if(keep!==true)msOff=0;
  const n=STK.filter(x=>p.stk[x.id]).length,R=[-6,4,-3,5,-5,3,-4];
- app.innerHTML=`<div class="screen board"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">${n} מתוך ${STK.length} מדבקות</span><h2>לוח המדבקות</h2></div>${helpBtn('board')}</header>
-  <p class="gsub">על כל שלב שמסיימים מקבלים מדבקה. נוגעים במדבקה כדי לקרוא את הסיפור של השלב ולראות את התעודה.</p>
+ app.innerHTML=`<div class="screen board"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">החודש: ${monthCount(p)} · שלבים: ${n} מתוך ${STK.length}</span><h2>לוח המדבקות</h2></div>${helpBtn('board')}</header>
+  <p class="gsub">על כל שיעור שמסיימים מקבלים מדבקה ללוח של החודש.</p>${monthHTML(p)}
+  <h3 class="bsec">מדבקות השלבים</h3><p class="gsub">על כל שלב שמסיימים מקבלים מדבקה גדולה. נוגעים בה כדי לקרוא את הסיפור של השלב ולראות את התעודה.</p>
   <div class="sboard">${STK.map((x,i)=>{const on=!!p.stk[x.id];return `<button class="sslot${on?' on':''}" data-stk="${i}" style="--r:${R[i]}deg">${stkHTML(x,on)}<b>${on?x.t:x.id==='pre'?'השלב המקדים':'שלב '+x.id}</b><small>${on?dmy(p.stk[x.id]):x.how}</small></button>`}).join('')}</div>${navBar('home')}</div>`;
  autoHelp('board');
- app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();const b=e.target.closest('[data-stk]');if(!b)return;const x=STK[+b.dataset.stk];
+ app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();
+  if(e.target.closest('#mprev')){msOff--;SFX.pop();return screenBoard(true)}if(e.target.closest('#mnext')){msOff++;SFX.pop();return screenBoard(true)}
+  const md=e.target.closest('[data-md]');if(md){const l=(p.ms||{})[md.dataset.md]||[];if(!l.length)return;SFX.pop();return toast(`${dmy(md.dataset.md)}: ${l.length===1?'שיעור אחד':l.length+' שיעורים'} ${l.join('')}`)}
+  const b=e.target.closest('[data-stk]');if(!b)return;const x=STK[+b.dataset.stk];
   if(!p.stk[x.id]){SFX.bad();return toast(x.how+', ומקבלים את המדבקה הזאת 🌟')}SFX.pop();
   if(x.id==='pre')return toast('המדבקה של הצעד הראשון! כל הכבוד 🌱');
   const S=STAGES.find(s=>s.id===x.id),st=C.STORIES[x.id];
@@ -780,7 +803,7 @@ function runPre(j){const p=PR(),P=PRE[j],all=preSteps(P);
  const steps=p.parent&&p.quick!==false?all.filter(s=>s.kind==='card'):all;
  play(steps,{title:`שלב מקדים ${P.n}: ${P.title}`,onEnd:r=>finishPre(j,r)})}
 function finishPre(j,r){const p=PR(),P=PRE[j],st=stars3(r),was=p.pre&&p.pre[P.id];p.pre=p.pre||{};
- if(!was||was.stars<st)p.pre[P.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};save();
+ if(!was||was.stars<st)p.pre[P.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};addMS(p);save();
  const nx=PRE[j+1];
  if(p.parent&&p.quick!==false){onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
   app.innerHTML=`<div class="screen win st3"><div class="wtop">${BUN('happy',p.color)}</div><h2>עברתם על שלב מקדים ${P.n}</h2><p>הבא בתור: ${nx?'שלב מקדים '+nx.n:'שיעור 1'}</p><div class="row"><button class="btn big" id="qnext">${nx?'לשלב מקדים '+nx.n:'לשיעור 1'} ←</button><button class="btn big alt" id="home">הביתה</button></div></div>`;
@@ -883,16 +906,16 @@ function finishUnit(i,r){const p=PR(),u=UNITS[i],st=stars3(r),was=p.done[u.id];
  if(p.parent&&p.quick!==false){if(!was)p.done[u.id]={date:today(),stars:3};save();const nu=UNITS[i+1],nm=x=>x.kind==='summary'?'סיכום שבוע '+x.n:'שיעור '+x.n;onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
   app.innerHTML=`<div class="screen win st3"><div class="wtop">${BUN('happy',p.color)}</div><h2>עברתם על ${nm(u)}</h2><p>${nu?'הבא בתור: '+nm(nu)+(stageOf(nu)!==stageOf(u)?', שלב '+stageOf(nu):''):'זה היה השיעור האחרון.'}</p><div class="row">${nu?`<button class="btn big" id="qnext">ל${nm(nu)} ←</button>`:''}<button class="btn big alt" id="home">הביתה</button></div></div>`;
   $('#home').onclick=screenHome;const qn=$('#qnext');if(qn)qn.onclick=()=>runUnit(i+1);return}
- if(!was||was.stars<st)p.done[u.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};if(p.early===u.id)p.early=null;save();
+ if(!was||was.stars<st)p.done[u.id]={date:was?was.date:today(),stars:Math.max(st,was?.stars||0)};if(p.early===u.id)p.early=null;addMS(p);save();
  const nu=UNITS[i+1];
  celebrate(`${u.kind==='summary'?'סיימתם את סיכום השבוע!':'סיימתם את השיעור!'}`,st,r,`${r.chkN?`בבדיקה: ${r.chkR} מתוך ${r.chkN} נכונות.<br>`:''}${nu&&!was?`${nu.kind==='summary'?'סיכום השבוע':'השיעור הבא'} ייפתח מחר. בינתיים אפשר לתרגל עוד!`:''}`)}
 function finishPractice(r){celebrate('כל הכבוד על התרגול!',stars3(r),r,'')}
 function celebrate(t,st,r,more){const p=PR();onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
  app.innerHTML=`<div class="screen win st${st}"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}${MEDAL(st)}</div><h2>${t}</h2><div class="stars3">${STAR.repeat(st)}${STAR0.repeat(3-st)}</div>
- <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}${r.earned<0?'−'+(-r.earned):'+'+r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${goal(p)} דקות.</p>
+ <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}${r.earned<0?'−'+(-r.earned):'+'+r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${goal(p)} דקות.</p>${lastMS?`<button class="msnew" id="gomb"><span class="emo">${lastMS}</span>מדבקה חדשה בלוח של החודש!</button>`:''}
  <div class="row"><button class="btn big" id="home">הביתה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
  SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>{const pr=nextCheer();AU.seq([C.LESSON_END,'he:'+C.LESSON_END_HE,pr[0],'he:'+pr[1]],400)},600);
- $('#home').onclick=screenHome;const pr=$('#prac');if(pr)pr.onclick=runPractice;
+ lastMS=null;$('#home').onclick=screenHome;const gm=$('#gomb');if(gm)gm.onclick=()=>{SFX.pop();screenBoard()};const pr=$('#prac');if(pr)pr.onclick=runPractice;
  const ns=p.parent?[]:newStickers(p);if(ns.length)setTimeout(()=>{if(document.querySelector('.screen.win'))stickerPop(ns[ns.length-1])},2200)}
 
 /* =====================================================================
