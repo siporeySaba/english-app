@@ -2,3 +2,4 @@ tools/l.txt
 tools/list.txt
 node_modules/
 .DS_Store
+design/**/*.png
