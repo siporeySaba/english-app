@@ -606,7 +606,6 @@ bird|ציפור|🐦
 fish|דג|🐟
 horse|סוס|🐴
 cow|פרה|🐄
-pig|חזיר|🐷
 sheep|כבשה|🐑
 goat|עז|🐐
 chicken|תרנגולת|🐔
