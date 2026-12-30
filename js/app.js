@@ -669,7 +669,7 @@ function stickerPop(x){const p=PR(),k=x.id;
  modal(`<div class="spop"><h3>מדבקה חדשה!</h3>${stkHTML(x,true,'big')}<b>${x.t}</b><p>${C.PLACE.sticker}</p><div class="row">${k!=='pre'?`<button class="btn big" id="sstory">📖 לסיפור של שושו</button>`:''}<button class="btn big ${k!=='pre'?'alt':''}" id="sboard">ללוח המדבקות</button></div></div>`,
   e=>{if(e.target.closest('#sstory')){closeModal();return runStory(k)}if(e.target.closest('#sboard')){closeModal();return screenBoard()}});
  SFX.win();cannons(2,50);AU.say('he:'+C.PLACE.sticker)}
-function screenBoard(keep){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');onBack=screenHome;backTo=screenBoard;newStickers(p);if(keep!==true)pzView=pzCur(p);
+function screenBoard(keep){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');onBack=screenHome;backTo=screenBoard;newStickers(p);if(keep!==true){pzView=pzCur(p);setTimeout(()=>window.scrollTo(0,0))}
  const n=STK.filter(x=>p.stk[x.id]).length,R=[-6,4,-3,5,-5,3,-4];
  app.innerHTML=`<div class="screen board"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">${n} מתוך ${STK.length} מדבקות</span><h2>לוח המדבקות</h2></div>${helpBtn('board')}</header>
   ${(()=>{const sid=pzView,got=pzGot(p,sid),all=pzUnits(sid).length,S=STAGES.find(x=>x.id===sid);return `<h3 class="bsec">🧩 הפאזל של שלב ${sid}</h3><p class="gsub">${got===all?'הפאזל מלא! זו התמונה מהסיפור של השלב.':got?`על כל שיעור שמסיימים מתגלה עוד חלק. עוד ${all-got===1?'שיעור אחד':all-got+' שיעורים'} והתמונה מלאה.`:'על כל שיעור שמסיימים מתגלה חלק מהתמונה של הסיפור.'}</p>${puzHTML(p,sid)}
