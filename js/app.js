@@ -753,7 +753,7 @@ function screenBoard(keep){const p=PR();if(!p)return screenProfiles();ticking=fa
  app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();
   const pz=e.target.closest('[data-pz]');if(pz){SFX.pop();pzView=+pz.dataset.pz;const y=window.scrollY;screenBoard(true);window.scrollTo(0,y);return}
   const b=e.target.closest('[data-stk]');if(!b)return;const x=STK[+b.dataset.stk];
-  if(!p.stk[x.id]){SFX.bad();return toast(x.how+', ומקבלים את המדבקה הזאת 🌟')}SFX.pop();
+  if(!p.stk[x.id]&&!(p.unlockAll||DEV)){SFX.bad();return toast(x.how+', ומקבלים את המדבקה הזאת 🌟')}SFX.pop();
   if(x.id==='pre')return toast('המדבקה של הצעד הראשון! כל הכבוד 🌱');
   const S=STAGES.find(s=>s.id===x.id),st=C.STORIES[x.id];
   modal(`<div class="sact">${stkHTML(x,true,'big')}<h3>${x.t}</h3><p>${x.id?'שלב '+x.id+': '+S.name:'שלב האותיות'}</p>${st?`<button class="btn big" id="sstory">📖 הסיפור: ${st.t}</button>`:''}<button class="btn big alt" id="scert">🏅 התעודה</button></div>`,
