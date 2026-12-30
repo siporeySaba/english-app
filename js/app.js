@@ -662,9 +662,8 @@ const pzGot=(p,sid)=>pzUnits(sid).filter(u=>p.done[u.id]).length;
 const pzCur=p=>{const s=STAGES.find(S=>pzGot(p,S.id)<pzUnits(S.id).length);return s?s.id:STAGES[STAGES.length-1].id};
 const unitName=u=>u.kind==='summary'?'סיכום השלב':'שיעור '+u.n;
 function puzHTML(p,sid,hi=-1,cls=''){const st=C.STORIES[sid],S=STAGES.find(x=>x.id===sid),us=pzUnits(sid),got=us.filter(u=>p.done[u.id]).length,full=got===us.length;
- return `<div class="puz ${full?'full':''} ${cls}" style="--c:${S.col}"><div class="pzg">${us.map((u,i)=>{const on=!!p.done[u.id],pg=st.pages[i]||st.pages[0];
-  const ne=Math.min(4,[...new Intl.Segmenter().segment(pg.e)].length);
-  return `<div class="pp${on?' on':''}${i===hi?' hi':''}"><span class="pe emo n${ne}">${pg.e}</span>${on?'':`<span class="pc"><b>?</b><small>${unitName(u)}</small></span>`}</div>`}).join('')}</div>
+ return `<div class="puz img ${full?'full':''} ${cls}" style="--c:${S.col}"><div class="pzg" style="background-image:url(pics/puz/${sid}.webp)">${us.map((u,i)=>{const on=!!p.done[u.id],pg=st.pages[i]||st.pages[0];
+    return `<div class="pp${on?' on':''}${i===hi?' hi':''}">${on?'':`<span class="pc"><b>?</b><small>${unitName(u)}</small></span>`}</div>`}).join('')}</div>
   ${full?`<div class="pzt"><span class="emo">${st.e}</span> ${st.t}</div>`:''}</div>`}
 function stickerPop(x){const p=PR(),k=x.id;
  modal(`<div class="spop"><h3>מדבקה חדשה!</h3>${stkHTML(x,true,'big')}<b>${x.t}</b><p>${C.PLACE.sticker}</p><div class="row">${k!=='pre'?`<button class="btn big" id="sstory">📖 לסיפור של שושו</button>`:''}<button class="btn big ${k!=='pre'?'alt':''}" id="sboard">ללוח המדבקות</button></div></div>`,
