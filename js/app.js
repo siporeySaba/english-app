@@ -46,7 +46,7 @@ function mergeP(a,b){const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],r=JSON.parse(J
  r.done={...(o.done||{}),...(n.done||{})};r.wx={...(o.wx||{}),...(n.wx||{})};r.stars=Math.max(n.stars||0,o.stars||0);
  r.time={...(o.time||{})};for(const k in n.time||{})r.time[k]=Math.max(n.time[k],r.time[k]||0);
  r.miss={...(o.miss||{})};for(const k in n.miss||{})r.miss[k]=Math.max(n.miss[k],r.miss[k]||0);
- r.pre={...(o.pre||{}),...(n.pre||{})};r.ld={...(o.ld||{}),...(n.ld||{})};r.seen={...(o.seen||{}),...(n.seen||{})};r.known=n.known||o.known||[];return r}
+ r.pre={...(o.pre||{}),...(n.pre||{})};r.ld={...(o.ld||{}),...(n.ld||{})};r.stk={...(o.stk||{}),...(n.stk||{})};r.story={...(o.story||{}),...(n.story||{})};r.seen={...(o.seen||{}),...(n.seen||{})};r.known=n.known||o.known||[];return r}
 async function syncNow(){const c=CL();if(!c||syncing)return;syncing=true;
  try{const r=await c.pull()||{profiles:[],deleted:[]};const before=JSON.stringify(profiles);
   deleted=[...new Set([...deleted,...(r.deleted||[])])];
@@ -203,7 +203,7 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
   :`<section class="lcard"><h3>מה כבר למדנו</h3><p class="tp">עוד כלום, וזה בסדר! אחרי השיעור הראשון יופיעו כאן המילים והכללים שלמדתם.</p></section>`;
  app.innerHTML=`<div class="screen hm2">${topBar(p)}
   <div class="hhead">${BUN('happy',p.color)}<div><b>שלום ${esc(p.name)}!</b><p>${lw.length?'הנה מה שמחכה היום, ומה כבר למדנו.':'כל יום שיעור קצר של 10 דקות. רק נוגעים ומקשיבים.'}</p></div>${helpBtn('home')}</div>
-  ${noteCard(p)}${prizeCard(p)}${today}${stats}${prog}<button class="lcard wcard" id="mywords"><span class="emo">📚</span><span><b>1000 המילים</b><small>${(p.known||[]).length?`סימנתם ${(p.known||[]).length} מילים שאתם כבר יודעים`:'מסמנים מילים שכבר יודעים, ומתרגלים אותן פחות'}</small></span><span class="pgo">←</span></button>${learned}${navBar('home')}</div>`;
+  ${noteCard(p)}${prizeCard(p)}${today}${!p.parent&&!p.placed&&!Object.keys(p.done).length&&!Object.keys(p.ld||{}).length?'<button class="tskip tplace" id="place">🧭 כבר יודעים קצת אנגלית? מבחן קצר שמוצא מאיפה להתחיל</button>':''}${stats}${prog}<button class="lcard wcard" id="mywords"><span class="emo">📚</span><span><b>1000 המילים</b><small>${(p.known||[]).length?`סימנתם ${(p.known||[]).length} מילים שאתם כבר יודעים`:'מסמנים מילים שכבר יודעים, ומתרגלים אותן פחות'}</small></span><span class="pgo">←</span></button><button class="lcard wcard" id="myboard"><span class="emo">🏆</span><span><b>לוח המדבקות</b><small>${STK.filter(x=>p.stk&&p.stk[x.id]).length} מתוך ${STK.length} מדבקות. על כל שלב שמסיימים מקבלים מדבקה</small></span><span class="pgo">←</span></button>${learned}${navBar('home')}</div>`;
  drawRing($('#ring'),p);sayBtns(app);autoHelp('home');
  app.onclick=e=>{if(navClick(e))return;const rb=e.target.closest('[data-rule]');if(rb){SFX.pop();return runRule(rb.dataset.rule)}
   const ldb=e.target.closest('[data-ld]');if(ldb){SFX.pop();return runLd(+ldb.dataset.ld)}
@@ -212,6 +212,8 @@ function screenHome(){const p=PR();if(!p)return screenProfiles();ticking=false;A
   const n=e.target.closest('[data-u]');if(n){SFX.pop();return runUnit(+n.dataset.u)}
   if(e.target.closest('#tpath')){SFX.pop();return screenPath()}
   if(e.target.closest('#mywords')){SFX.pop();return screenWords()}
+  if(e.target.closest('#myboard')){SFX.pop();return screenBoard()}
+  if(e.target.closest('#place'))return ask({q:'להתחיל מבחן מיקום?',sub:'כמה שאלות קצרות בכל שלב. בסוף נדע מאיזה שלב להתחיל.',stay:'לא עכשיו',go:'מתחילים',onGo:()=>runPlace()});
   if(e.target.closest('#noteok')){p.note.seen=Date.now();save();SFX.win();cannons(2,50);return setTimeout(screenHome,700)}
   if(e.target.closest('#who'))return screenProfiles();
   if(e.target.closest('#parent'))return parentGate()}}
@@ -357,9 +359,10 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
  if(tab==='report'){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),g=goal(p);
   const DN=['א','ב','ג','ד','ה','ו','ש'],wk=days.map(today),week=Object.values(p.done).filter(d=>wk.includes(d.date)).length;
   const mins=days.map(d=>Math.floor((p.time[today(d)]||0)/60)),mx=Math.max(g,...mins);
-  const hw=hardWords(p).slice(0,12);
-  body=`<div class="kpis"><span><b>${minutesToday(p)}</b><small>דקות היום</small></span><span><b>${week}</b><small>שיעורים השבוע</small></span><span><b>${learnedWords(p).length}</b><small>מילים נלמדו</small></span><span><b>${streak(p)}</b><small>ימים ברצף</small></span></div>
+  const hw=hardWords(p).slice(0,12),wi=weekInfo(p);
+  body=`<div class="pd"><button class="btn sm" id="repdl">⬇️ להוריד את הדוח השבועי</button><small>קובץ שנפתח בכל דפדפן. אפשר לשמור, להדפיס או לשלוח למורה.</small></div><div class="kpis"><span><b>${minutesToday(p)}</b><small>דקות היום</small></span><span><b>${week+wi.lds.length}</b><small>שיעורים השבוע</small></span><span><b>${learnedWords(p).length}</b><small>מילים נלמדו</small></span><span><b>${streak(p)}</b><small>ימים ברצף</small></span></div>
   <div class="pd"><b>דקות תרגול בשבוע האחרון</b><div class="bars">${mins.map((m,i)=>`<span class="${m>=g?'ok':''}"><i style="height:${Math.round(m/mx*100)}%"></i><small>${m}</small><em>${DN[days[i].getDay()]}</em></span>`).join('')}<hr style="bottom:${Math.round(g/mx*100)}%"></div><small>הקו: המטרה היומית, ${g} דקות.</small></div>
+  <div class="pd"><b>מה נלמד השבוע</b>${wi.units.length||wi.lds.length?`<ul class="wl">${wi.lds.map(D=>`<li>יום אותיות ${D.n}: ${E(D.letters[0]+' '+D.letters[1])}</li>`).join('')}${wi.units.map(u=>`<li>${u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n+': '+u.lesson.title}</li>`).join('')}</ul>${wi.words.length?`<small>מילים חדשות: ${E(wi.words.join(' · '))}</small>`:''}${wi.rules.length?`<small>כללים: ${wi.rules.join(' · ')}</small>`:''}`:'<small>השבוע עוד לא הסתיימו שיעורים.</small>'}</div>
   <div class="pd"><b>מילים שקשה לו או לה</b>${hw.length?`<div class="tws">${hw.map(w=>`<button class="tw" data-say="${esc(w)}"><span class="emo">${W[w].e}</span>${E(w)}<small>${W[w].he}</small></button>`).join('')}</div><small>התרגול מתחיל במילים האלה. אפשר גם ללחוץ ולהקשיב יחד.</small>`:'<small>אין כרגע מילים קשות. יופי!</small>'}</div>`}
  if(tab==='level'){const rows=UNITS.map((u,i)=>{const d=p.done[u.id];return `<tr><td>${u.kind==='summary'?'סיכום '+u.n:'שיעור '+u.n}</td><td>${d?`${d.date} ${'★'.repeat(d.stars)}`:status(p,i).s==='open'?'פתוח':'—'}</td></tr>`}).join('');
   body=`<div class="pd"><b>השלב המקדים</b>${seg('pre',['show','skip'],p.preSkip?'skip':'show',x=>x==='show'?'מתחילים בו':'מדלגים')}<small>ארבע יחידות קצרות לפני שיעור 1, לילדים שמתחילים מאפס. ${PRE.filter(P=>preDone(p,P)).length} מתוך ${PRE.length} הושלמו.</small></div><div class="pd"><b>ימי אותיות (שלב 1)</b>${seg('ldm',['on','off'],p.ldOff?'off':'on',x=>x==='on'?'שתי אותיות ביום':'הכול בתוך השיעור')}<small>שתי אותיות ביום: לפני כל שיעור בשלב 1 יש ימים קצרים של שתי אותיות, עם הרבה כתיבה של האות הגדולה והקטנה. ${LDAYS.filter(D=>p.ld&&p.ld[D.id]).length} מתוך ${LDAYS.length} הושלמו. הכול בתוך השיעור: חמש אותיות בכל שיעור, כמו קודם.</small></div><div class="pd"><b>מאיפה מתחילים</b><select id="start">${UNITS.map((u,i)=>`<option value="${i}" ${(p.start||0)===i?'selected':''}>${u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n} · שלב ${stageOf(u)}</option>`).join('')}</select><small>לילדים שכבר יודעים: אפשר לדלג קדימה. השיעורים שלפני נשארים פתוחים לחזרה.</small></div>
@@ -385,6 +388,7 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
  modal(`<h3>אזור ההורים${tab==='shared'?'':': '+esc(p.name)}</h3>${kids}${tab==='shared'?'':`<div class="ptabs">${T.map(([k,t])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>`}${body}
  <div class="row"><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
   const tb=e.target.closest('[data-tab]');if(tb)return parentPanel(tb.dataset.tab,pid);
+  if(e.target.closest('#repdl'))return reportFile(p);
   const pk=e.target.closest('[data-pk]');if(pk){SFX.pop();return parentPanel(tab==='shared'?null:tab,pk.dataset.pk)}
   const ldm=e.target.closest('[data-ldm]');if(ldm){p.ldOff=ldm.dataset.ldm==='off';sv();parentPanel(tab,pid);return toast(p.ldOff?'האותיות נלמדות בתוך השיעורים':'שתי אותיות ביום, לפני כל שיעור')}
   const pre=e.target.closest('[data-pre]');if(pre){p.preSkip=pre.dataset.pre==='skip';sv();parentPanel(tab,pid);return toast(p.preSkip?'מדלגים על השלב המקדים':'השלב המקדים יוצג לפני שיעור 1')}
@@ -640,6 +644,95 @@ function finishLd(j,r){const p=PR(),D=LDAYS[j],st=stars3(r),was=p.ld&&p.ld[D.id]
   $('#home').onclick=screenHome;$('#qnext').onclick=()=>same?runLd(j+1):runUnit(UNITS.findIndex(u=>u.id==='L'+D.before));return}
  celebrate(`סיימתם את יום אותיות ${D.n}!`,st,r,`למדתם את ${E(D.letters[0])} ואת ${E(D.letters[1])}, וכתבתם אותן הרבה פעמים.<br>הבא בתור: <b>${nxt}</b>`)}
 
+/* ---------- לוח המדבקות ---------- */
+const STK=C.STICKERS;
+const stageDone=(p,sid)=>{const us=UNITS.filter(u=>stageOf(u)===sid);return us.length>0&&us.every(u=>p.done[u.id])};
+const stkHave=(p,x)=>x.id==='pre'?PRE.every(P=>preDone(p,P)):stageDone(p,x.id);
+const stkCol=x=>x.id==='pre'?'#a3bf9f':(STAGES.find(s=>s.id===x.id)||{}).col||'#eea883';
+/* מדבקות שהילד הרוויח ועוד לא קיבל: נרשמות עכשיו (עם התאריך של היום) */
+function newStickers(p){p.stk=p.stk||{};const n=STK.filter(x=>stkHave(p,x)&&!p.stk[x.id]);n.forEach(x=>p.stk[x.id]=today());if(n.length)save();return n}
+const stkHTML=(x,on,cls='')=>`<span class="stc ${on?'on':'off'} ${cls}" style="--c:${stkCol(x)}"><span class="se emo">${on?x.e:'?'}</span></span>`;
+const dmy=d=>d?d.split('-').reverse().join('.'):'';
+function stickerPop(x){const p=PR(),k=x.id;
+ modal(`<div class="spop"><h3>מדבקה חדשה!</h3>${stkHTML(x,true,'big')}<b>${x.t}</b><p>${C.PLACE.sticker}</p><div class="row">${k!=='pre'?`<button class="btn big" id="sstory">📖 לסיפור של שושו</button>`:''}<button class="btn big ${k!=='pre'?'alt':''}" id="sboard">ללוח המדבקות</button></div></div>`,
+  e=>{if(e.target.closest('#sstory')){closeModal();return runStory(k)}if(e.target.closest('#sboard')){closeModal();return screenBoard()}});
+ SFX.win();cannons(2,50);AU.say('he:'+C.PLACE.sticker)}
+function screenBoard(){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');onBack=screenHome;backTo=screenBoard;newStickers(p);
+ const n=STK.filter(x=>p.stk[x.id]).length,R=[-6,4,-3,5,-5,3,-4];
+ app.innerHTML=`<div class="screen board"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">${n} מתוך ${STK.length} מדבקות</span><h2>לוח המדבקות</h2></div>${helpBtn('board')}</header>
+  <p class="gsub">על כל שלב שמסיימים מקבלים מדבקה. נוגעים במדבקה כדי לקרוא את הסיפור של השלב ולראות את התעודה.</p>
+  <div class="sboard">${STK.map((x,i)=>{const on=!!p.stk[x.id];return `<button class="sslot${on?' on':''}" data-stk="${i}" style="--r:${R[i]}deg">${stkHTML(x,on)}<b>${on?x.t:x.id==='pre'?'השלב המקדים':'שלב '+x.id}</b><small>${on?dmy(p.stk[x.id]):x.how}</small></button>`}).join('')}</div>${navBar('home')}</div>`;
+ autoHelp('board');
+ app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return screenHome();const b=e.target.closest('[data-stk]');if(!b)return;const x=STK[+b.dataset.stk];
+  if(!p.stk[x.id]){SFX.bad();return toast(x.how+', ומקבלים את המדבקה הזאת 🌟')}SFX.pop();
+  if(x.id==='pre')return toast('המדבקה של הצעד הראשון! כל הכבוד 🌱');
+  const S=STAGES.find(s=>s.id===x.id),st=C.STORIES[x.id];
+  modal(`<div class="sact">${stkHTML(x,true,'big')}<h3>${x.t}</h3><p>שלב ${x.id}: ${S.name}</p><button class="btn big" id="sstory">📖 הסיפור: ${st.t}</button><button class="btn big alt" id="scert">🏅 התעודה</button></div>`,
+   e=>{if(e.target.closest('#sstory')){closeModal();return runStory(x.id)}if(e.target.closest('#scert'))return showCert(x.id)})}}
+
+/* ---------- תעודה על סיום שלב: רואים אותה, ואפשר לשמור כתמונה ---------- */
+function certSVG(p,sid){const S=STAGES.find(s=>s.id===sid),x=STK.find(k=>k.id===sid),X=t=>esc(String(t).replace(/<[^>]+>/g,''));
+ const words=String(S.learn||'').replace(/<[^>]+>/g,'').split(' '),lines=[];let cur='';words.forEach(w=>{if((cur+' '+w).length>52){lines.push(cur);cur=w}else cur=cur?cur+' '+w:w});if(cur)lines.push(cur);
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" direction="rtl" font-family="Arial, Helvetica, sans-serif"><rect width="800" height="560" fill="#fffdf8"/><rect x="18" y="18" width="764" height="524" rx="26" fill="none" stroke="${S.col}" stroke-width="10"/><rect x="38" y="38" width="724" height="484" rx="18" fill="none" stroke="#e3d9c7" stroke-width="3" stroke-dasharray="10 8"/>
+ <text x="400" y="108" text-anchor="middle" font-size="52" font-weight="700" fill="#4a4036">תעודה</text><text x="400" y="148" text-anchor="middle" font-size="22" fill="#8b7f70">אנגלית עם שושו</text>
+ <text x="400" y="222" text-anchor="middle" font-size="56" font-weight="700" fill="${S.col}">${X(p.name)}</text><text x="400" y="276" text-anchor="middle" font-size="28" fill="#4a4036">על סיום שלב ${sid}: ${X(S.name)}</text>
+ ${lines.slice(0,3).map((l,i)=>`<text x="400" y="${322+i*30}" text-anchor="middle" font-size="20" fill="#8b7f70">${X(l)}</text>`).join('')}
+ <text x="400" y="460" text-anchor="middle" font-size="60">${x.e}</text><text x="400" y="506" text-anchor="middle" font-size="19" fill="#8b7f70">${dmy((p.stk&&p.stk[sid])||today())} · ${learnedWords(p).length} מילים · ${p.stars} כוכבים</text></svg>`}
+function showCert(sid){const p=PR();
+ modal(`<div class="cert">${certSVG(p,sid)}</div><div class="row"><button class="btn sm alt" id="cdl">⬇️ שמירה כתמונה</button><button class="btn big" id="cok">סגירה</button></div>`,
+  e=>{if(e.target.closest('#cok'))return closeModal();if(e.target.closest('#cdl'))certPNG(p,sid)})}
+async function certPNG(p,sid){try{const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(certSVG(p,sid));await img.decode();
+ const c=document.createElement('canvas');c.width=1600;c.height=1120;c.getContext('2d').drawImage(img,0,0,1600,1120);
+ c.toBlob(b=>{if(!b)return toast('לא הצלחנו לשמור. נסו שוב');saveFile(b,`תעודה-${p.name}-שלב-${sid}.png`)},'image/png')}catch(e){console.warn(e);toast('לא הצלחנו לשמור. נסו שוב')}}
+function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('הקובץ נשמר בהורדות ⬇️')}
+
+/* ---------- הסיפורים של שושו: פרק בסוף כל שלב ---------- */
+const SENT_E={};C.LESSONS.forEach(l=>{(l.gram?l.gram.ex:[]).forEach(([en,,e])=>{if(!SENT_E[en])SENT_E[en]=e});(l.read||[]).forEach(r=>{if(!SENT_E[r.s])SENT_E[r.s]=r.e})});
+const storyOpen=(p,sid)=>DEV||p.unlockAll||stageDone(p,sid);
+function storySteps(sid){const st=C.STORIES[sid],S=[],he=en=>SENT_HE[en]||(W[en]&&W[en].he)||'',pe=q=>SENT_E[q.en]||(W[q.en]&&W[q.en].e);
+ S.push({kind:'card',g:1,cls:'intro sech',html:`<div class="emo xl pic">${st.e}</div><h3>${st.t}</h3>${C.PLACE.story.map(t=>`<p>${t}</p>`).join('')}`,play:C.PLACE.story.map(t=>'he:'+t)});
+ st.pages.forEach((q,i)=>S.push({kind:'card',cls:'story',keep:1,html:`<div class="spg"><small class="spn">${i+1} / ${st.pages.length}</small><div class="sscene">${q.e}</div><p class="snar">${q.n}</p><button class="sen" data-say="${esc(q.en)}"><span dir="ltr">${esc(q.en)}</span><i>${SPK}</i></button><button class="shew" data-show>מה זה אומר? נוגעים 👆</button><span class="she" hidden>${he(q.en)}</span></div>`,play:['he:'+q.n,q.en]}));
+ const pg=shuf(st.pages.filter(q=>pe(q))),es=[...new Set(st.pages.map(pe).filter(Boolean))],used=new Set(),qs=[];
+ for(const q of pg){const e=pe(q);if(used.has(e))continue;used.add(e);qs.push(hearSentQ(q.en,e,he(q.en),es));if(qs.length===3)break}
+ S.push({kind:'sec',n:'מה היה בסיפור?'},...qs);return S}
+function runStory(sid){const p=PR();if(!storyOpen(p,sid))return toast('הסיפור נפתח בסוף שלב '+sid);const st=C.STORIES[sid];
+ play(storySteps(sid),{title:'הסיפור של שושו: '+st.t,practice:true,onEnd:r=>{p.story=p.story||{};p.story[sid]=today();save();celebrate('סיימתם לקרוא את הסיפור!',stars3(r),r,`"${st.t}", הפרק של שלב ${sid}. אפשר לקרוא אותו שוב מלוח המדבקות.`)}})}
+
+/* ---------- מבחן מיקום: ארבע שאלות לכל שלב. מי שעונה נכון על שלוש עובר לשלב הבא ---------- */
+function placeSteps(sid){const ls=C.LESSONS.filter(l=>l.stage===sid),ws=shuf([...new Set(ls.flatMap(l=>l.words.new))].filter(w=>W[w])),pool=[...new Set([...ws,...Object.keys(W).slice(0,12)])];let Q;
+ if(sid===1){const lt=shuf([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);Q=[hearLetterQ(lt[0],lt.slice(0,6)),smallQ(lt[1],lt.slice(0,6)),wordQ.pic(ws[0],pool),wordQ.hear(ws[1],pool)]}
+ else{const gs=shuf(ls.filter(l=>l.gram).flatMap(l=>[...l.gram.p,...l.gram.c]));Q=[wordQ.read(ws[0],pool),wordQ.hear(ws[1]||ws[0],pool),...gs.slice(0,2).map(it=>gramQ(it,false))]}
+ return Q.map(q=>({...q,re:false,tag:'חלק '+sid+' מתוך '+STAGES.length}))}
+function runPlace(){const intro={kind:'card',cls:'intro sech',html:`<div class="emo xl pic">🧭</div><h3>מבחן מיקום</h3>${C.PLACE.intro.map(t=>`<p>${t}</p>`).join('')}`,play:C.PLACE.intro.map(t=>'he:'+t)};
+ const part=sid=>play([...(sid===1?[intro]:[]),{kind:'sec',n:'מבחן מיקום · חלק '+sid},...placeSteps(sid)],{title:'מבחן מיקום',practice:true,onEnd:r=>r.right>=3&&sid<STAGES.length?part(sid+1):finishPlace(r.right>=3?sid:sid-1)});
+ part(1)}
+function finishPlace(k){const p=PR(),st=Math.min(k+1,STAGES.length),S=STAGES.find(s=>s.id===st);
+ p.placed={date:today(),stage:k?st:1};if(k>=1){p.start=Math.max(0,UNITS.findIndex(u=>stageOf(u)===st));p.preSkip=true;p.early=null}save();
+ onBack=screenHome;ticking=false;document.body.classList.remove('inlesson');
+ app.innerHTML=`<div class="screen win st3"><div class="rays"></div><div class="wtop">${BUN('dance',p.color)}</div><h2>${k?'מצאנו מאיפה להתחיל!':'מתחילים מההתחלה'}</h2><p class="big">${k?`עברתם ${k===1?'חלק אחד':k+' חלקים'} מתוך ${STAGES.length}. ממשיכים ב<b>שלב ${st}: ${S.name}</b>.`:'זה בסדר גמור! נתחיל יחד מהצעדים הראשונים.'}</p>${k?'<p>השיעורים של השלבים הקודמים פתוחים לחזרה. ההורים יכולים לשנות את נקודת ההתחלה באזור ההורים.</p>':''}<div class="row"><button class="btn big" id="home">הביתה</button></div></div>`;
+ SFX.win();cannons(3,60);$('#home').onclick=screenHome}
+
+/* ---------- הדוח השבועי להורים: רואים אותו באזור ההורים, ואפשר להוריד ---------- */
+function weekInfo(p){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),wk=days.map(today);
+ const units=Object.entries(p.done).filter(([,d])=>wk.includes(d.date)).map(([id])=>UNITS.find(u=>u.id===id)).filter(Boolean);
+ const lds=LDAYS.filter(D=>p.ld&&p.ld[D.id]&&wk.includes(p.ld[D.id].date)),ls=units.filter(u=>u.kind==='lesson').map(u=>u.lesson);
+ const words=[...new Set(ls.flatMap(l=>l.words.new))].filter(w=>W[w]),rules=ls.filter(l=>l.gram).map(l=>l.gram.title);
+ const letters=[...new Set([...lds.flatMap(D=>[...D.letters]),...ls.flatMap(l=>[...(l.letters||'')])])];
+ const mins=days.map(d=>Math.floor((p.time[today(d)]||0)/60));
+ return{days,mins,units,lds,words,rules,letters,total:mins.reduce((a,b)=>a+b,0),active:mins.filter(m=>m>0).length}}
+function reportFile(p){const w=weekInfo(p),DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],g=goal(p),hw=hardWords(p).slice(0,12),X=t=>esc(String(t).replace(/<[^>]+>/g,''));
+ const nu=u=>u.kind==='summary'?'סיכום שבוע '+u.n:'שיעור '+u.n+': '+X(u.lesson.title);
+ const html=`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>דוח שבועי: ${X(p.name)}</title><style>body{font-family:Arial,sans-serif;background:#f5efe3;color:#4a4036;margin:0;padding:16px}main{max-width:640px;margin:auto;background:#fffdf8;border:2px solid #e3d9c7;border-radius:18px;padding:20px}h1{margin:0 0 4px;font-size:28px}h2{font-size:19px;margin:22px 0 8px;border-bottom:2px dashed #e3d9c7;padding-bottom:4px}.k{display:flex;gap:8px;flex-wrap:wrap}.k span{flex:1 1 120px;background:#f1eadc;border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:26px}table{width:100%;border-collapse:collapse}td{padding:6px;border-bottom:1px solid #efe7d8;white-space:nowrap}td:last-child{width:55%}.bar{display:inline-block;height:12px;background:#eea883;border-radius:6px;vertical-align:middle}.ok{background:#a3bf9f}.en{direction:ltr;unicode-bidi:isolate;font-weight:700}small{color:#8b7f70}ul{margin:0;padding-inline-start:20px}</style></head><body><main>
+ <h1>דוח שבועי: ${X(p.name)}</h1><small>אנגלית עם שושו · ${dmy(today(w.days[0]))} עד ${dmy(today(w.days[6]))}</small>
+ <h2>במספרים</h2><div class="k"><span><b>${w.total}</b>דקות השבוע</span><span><b>${w.active}</b>ימים עם תרגול</span><span><b>${w.units.length+w.lds.length}</b>שיעורים השבוע</span><span><b>${learnedWords(p).length}</b>מילים בסך הכול</span><span><b>${streak(p)}</b>ימים ברצף</span><span><b>${p.stars}</b>כוכבים</span></div>
+ <h2>דקות בכל יום (המטרה: ${g})</h2><table>${w.days.map((d,i)=>`<tr><td>${DN[d.getDay()]} ${dmy(today(d))}</td><td><span class="bar ${w.mins[i]>=g?'ok':''}" style="width:${Math.min(80,Math.round(w.mins[i]/Math.max(g,1)*60))}%"></span> ${w.mins[i]}</td></tr>`).join('')}</table>
+ <h2>מה למדו השבוע</h2>${w.units.length||w.lds.length?`<ul>${w.lds.map(D=>`<li>יום אותיות ${D.n}: <span class="en">${D.letters[0]} ${D.letters[1]}</span></li>`).join('')}${w.units.map(u=>`<li>${nu(u)}</li>`).join('')}</ul>`:'<p>השבוע עוד לא הסתיימו שיעורים.</p>'}
+ ${w.letters.length?`<p>אותיות: <span class="en">${w.letters.join(' ')}</span></p>`:''}${w.words.length?`<p>מילים חדשות: ${w.words.map(x=>`<span class="en">${esc(x)}</span> (${W[x].he})`).join(' · ')}</p>`:''}${w.rules.length?`<p>כללים: ${w.rules.map(r=>`<span class="en">${X(r)}</span>`).join(' · ')}</p>`:''}
+ <h2>מילים שכדאי לחזק</h2>${hw.length?`<p>${hw.map(x=>`<span class="en">${esc(x)}</span> (${W[x].he})`).join(' · ')}</p><small>התרגול באפליקציה מתחיל במילים האלה. אפשר גם לשאול עליהן בבית.</small>`:'<p>אין כרגע מילים קשות.</p>'}
+ <h2>מדבקות</h2><p>${STK.filter(x=>p.stk&&p.stk[x.id]).map(x=>x.e+' '+x.t).join(' · ')||'עוד אין מדבקות. הראשונה מגיעה בסוף השלב המקדים או בסוף שלב 1.'}</p>
+ </main></body></html>`;
+ saveFile(new Blob([html],{type:'text/html'}),`דוח-שבועי-${p.name}-${today()}.html`)}
+
 /* ---------- עם הסברים או בלי: בוחרים בתחילת כל שיעור ----------
    בלי הסברים: בלי כרטיסי הסבר (נשארים כרטיסי המילים החדשות ודף הסיכום), וההוראות בעברית לא מושמעות מעצמן */
 const keepUG=s=>s.kind!=='card'||s.keep||/wordcard/.test(s.cls||'');
@@ -728,7 +821,7 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
   return question(s)}
  function sayBtns(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})}
  function card(s){st.innerHTML=`<div class="card ${s.cls||''}">${s.html}${s.btns?`<div class="row">${s.btns.map(([k,t])=>`<button class="btn sm alt" data-say="${esc(k)}">${SPK} ${/[A-Za-z]/.test(t)?E(t):esc(t)}</button>`).join('')}</div>`:''}</div>`;
-  sayBtns(st);foot(s,true);if(s.play?.length)AU.seq(s.play,500)}
+  sayBtns(st);st.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{b.hidden=true;const h=b.nextElementSibling;if(h)h.hidden=false;SFX.pop()});foot(s,true);if(s.play?.length)AU.seq(s.play,500)}
  function question(s){
   const hk=heKey(s.prompt),auto=hk&&!heard.has(hk)&&o.guided!==false;if(hk)heard.add(hk);
   st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${s.tag?`<small class="tag">${s.tag}</small>`:''}${s.prompt}${hk?sayHe(hk):''}</div></div><div class="qbig">${s.big}</div><div class="opts ${s.cls}" id="op">${s.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
@@ -799,7 +892,8 @@ function celebrate(t,st,r,more){const p=PR();onBack=screenHome;ticking=false;doc
  <p class="big">${r.right} / ${r.total} נכונות · <span class="plus">${STAR}${r.earned<0?'−'+(-r.earned):'+'+r.earned}</span></p><p>${more}</p><p>היום תרגלתם <b>${minutesToday(p)}</b> מתוך ${goal(p)} דקות.</p>
  <div class="row"><button class="btn big" id="home">הביתה</button>${learnedWords(p).length?'<button class="btn big alt" id="prac">תרגול נוסף</button>':''}</div></div>`;
  SFX.win();cannons(st+1,70);if(st>=2)setTimeout(()=>fireworks(st*2),800);setTimeout(()=>{const pr=nextCheer();AU.seq([C.LESSON_END,'he:'+C.LESSON_END_HE,pr[0],'he:'+pr[1]],400)},600);
- $('#home').onclick=screenHome;const pr=$('#prac');if(pr)pr.onclick=runPractice}
+ $('#home').onclick=screenHome;const pr=$('#prac');if(pr)pr.onclick=runPractice;
+ const ns=p.parent?[]:newStickers(p);if(ns.length)setTimeout(()=>{if(document.querySelector('.screen.win'))stickerPop(ns[ns.length-1])},2200)}
 
 /* =====================================================================
    משחקי חזרה לכל שלב: זוגות, בונים משפט, נכון או לא.
