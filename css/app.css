@@ -610,3 +610,26 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .opts.hew .opt{font-size:22px;word-break:keep-all;overflow-wrap:normal;padding-inline:4px}
 .card.pre .chipw.he small{font:700 19px var(--body);color:var(--ink)}
 .opts.lett .opt{font-size:42px;font-family:var(--en)}
+
+/* ---------- ימי אותיות, עם הסברים / בלי, ו"מה עושים כאן?" ---------- */
+.tcard.ld{border-color:var(--sky)}
+.stone.ldst .ldf{font:700 20px/1 var(--display);letter-spacing:1px}
+.wexh{display:flex;flex-direction:column;gap:8px;align-items:center;width:74px}
+.wexh .hearbig{width:64px;height:64px}
+.wexh .btn.sm{padding:6px 8px;font-size:14px;white-space:nowrap}
+.card.sech{text-align:center}.card.sech p{font-size:19px}
+.mhd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.mhd .bun{width:56px;flex:none}
+.mbox .mode h3,.mbox .help h3{font-size:28px;margin:0;line-height:1.1}
+.mbox .mode .psay{vertical-align:middle;margin-inline-start:6px}
+.mcard{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fffdf8;border:var(--line);border-radius:18px;padding:12px 14px;margin:8px 0;box-shadow:0 3px 0 var(--edge);cursor:pointer;font:inherit;color:inherit}
+.mcard b{display:block;font-size:20px}.mcard small{display:block;color:var(--ink2);font-size:15px;line-height:1.35}
+.mcard .emo.xl{font-size:38px;flex:none}
+.mcard.on{border-color:var(--leaf);background:#f1fbef}
+.mcard:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.mbox .help p{font-size:18px;line-height:1.5;margin:8px 0}
+.mbox .help .row{margin-top:12px;align-items:center}
+.hbtn{margin-inline-start:auto;flex:none;display:flex;align-items:center;gap:6px;background:#fff;border:var(--line);border-radius:999px;padding:5px 10px 5px 6px;font:700 14px/1 inherit;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--edge)}
+.hbtn b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;font-size:16px}
+@media (max-width:440px){.gtop .hbtn span{display:none}.gtop .hbtn{padding:5px}.gtop .hbtn b{width:30px;height:30px;font-size:19px}}
+.card.sech .pic{display:block;text-align:center;font-size:58px;line-height:1.1;margin-bottom:4px}
+.wex .hearbig.hs{width:48px;height:48px;margin-top:8px}
