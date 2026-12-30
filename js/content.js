@@ -226,7 +226,8 @@ const LETTER_HE=c=>c==='X'?'האות הזאת נמצאת בסוף המילה ק�
 
 /* ---------- שלבים ---------- */
 const STAGES=[
- {id:1,name:'אותיות ומילים ראשונות',en:'Letters',learn:'26 האותיות: אות גדולה וקטנה, איך קוראים לה, איך כותבים אותה צעד אחרי צעד, ומילה ראשונה לכל אות.',ic:'🔤',col:'#7b5cff',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ומילה ראשונה לכל אות.'},
+ {id:0,name:'האותיות',en:'Letters',learn:'26 האותיות, שתי אותיות בכל יום: אות גדולה וקטנה, השם שלה, ואיך כותבים אותה.',ic:'🔤',col:'#a06cd5',about:'מכירים את 26 האותיות: אות גדולה, אות קטנה, השם שלה, ואיך כותבים אותה.'},
+ {id:1,name:'מילים ראשונות',en:'First words',learn:'מילה ראשונה לכל אות, משפטים ראשונים, ושתי חזרות על כל מה שלמדנו.',ic:'🍎',col:'#7b5cff',about:'מכירים מילה ראשונה לכל אות, וקוראים משפטים קצרים ראשונים.'},
  {id:2,name:'קוראים מילים קצרות',en:'Short vowels',learn:'הצליל הקצר של '+L('a, e, i, o, u')+', קריאה של מילים כמו '+L('cat, bed, six')+', ומשפטים ראשונים.',ic:'🎵',col:'#ff9a2e',about:''+L('a, e, i, o, u')+' בתוך מילים קצרות, כמו '+L('cat, bed, six, dog, sun')+'. מתחילים לקרוא מילים לבד.'},
  {id:3,name:'כללי קריאה',en:'Vowel rules',learn:'למה '+L('a')+' נשמעת אחרת ב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'. ועוד כללים: רבים, '+L('am / is / are')+', שלילה ושאלה.',ic:'✨',col:'#22c7a0',topics:['כללי קריאה: '+L('cake, see, moon, car'),'רבים עם '+L('s'),L('We are / They are'),L('am / is / are'),L('is not'),L('Is it …?')],about:'למה ה־'+L('a')+' ב־'+L('cat')+' שונה מה־'+L('a')+' ב־'+L('war')+' וב־'+L('cake')+': '+L('e')+' שקטה בסוף, '+L('ee, oo, ar, or')+'.'},
  {id:4,name:'פעולות: מה עושים',en:'Actions',learn:'פעלים ראשונים, '+L('I can, I like')+', הוראות, ומילות הקישור '+L('and, but')+'. וצירופי אותיות: '+L('sh, ch, th, ck, ng')+'.',ic:'🏃',col:'#2f7bff',about:'מילים של עשייה, כמו '+L('run, jump, eat, swim, read')+'. אומרים מה אנחנו עושים, מה אנחנו אוהבים ומה אנחנו יודעים לעשות.',
@@ -775,9 +776,14 @@ Object.assign(SENT_HE,{'I swim every day.':'אני שוחה כל יום.','She c
  'Yesterday I played.':'אתמול שיחקתי.','Yesterday she jumped.':'אתמול היא קפצה.','Yesterday he looked at the bird.':'אתמול הוא הסתכל על הציפור.','Yesterday we listened to music.':'אתמול הקשבנו למוזיקה.','Yesterday they talked a lot.':'אתמול הם דיברו הרבה.','Yesterday I walked home.':'אתמול הלכתי הביתה.','Yesterday Mom cleaned the house.':'אתמול אמא ניקתה את הבית.','I walked home.':'הלכתי הביתה.','She looked at the turtle.':'היא הסתכלה על הצב.','The boy jumped.':'הילד קפץ.',
  'I play every day.':'אני משחק כל יום.','I am playing now.':'אני משחק עכשיו.','I played yesterday.':'שיחקתי אתמול.','Look! She is cooking now.':'תראו! היא מבשלת עכשיו.','He cooks every day.':'הוא מבשל כל יום.','We walked yesterday.':'הלכנו אתמול.','They are cleaning now.':'הם מנקים עכשיו.','The boy has a toy.':'לילד יש צעצוע.'});
 
+const LDAYS=[['AB',1],['CD',1],['EF',1],['GH',2],['IJ',2],['KL',3],['MN',3],['OP',3],['QR',4],['ST',4],['UV',5],['WX',5],['YZ',5]].map(([l,b],i)=>({id:'D'+(i+1),n:i+1,letters:l,before:b}));
 /* היחידות לפי הסדר: 5 שיעורים ואז סיכום שבוע */
-const UNITS=[];
-LESSONS.forEach((l,i)=>{UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,lesson:l});if((i+1)%5===0)UNITS.push({kind:'summary',id:'S'+(i+1)/5,n:(i+1)/5,lessons:LESSONS.slice(i-4,i+1)})});
+/* היחידות לפי הסדר. בכל שלב: שיעור, שיעור, חזרה, שיעור, שיעור, חזרה, שיעור, סיכום (8 חלקים בפאזל).
+   שלב האותיות (0): 13 ימי אותיות, שתי חזרות וסיכום (16 חלקים). חזרה עוברת על כל מה שנלמד עד אליה */
+const UNITS=[],REV=(stage,k,o)=>({kind:'review',id:'R'+stage+'ab'[k],stage,n:k+1,...o});
+LDAYS.forEach(D=>{UNITS.push({kind:'ld',id:D.id,n:D.n,stage:0,D});if(D.n===4||D.n===9)UNITS.push(REV(0,D.n===4?0:1,{upto:D.n}))});
+UNITS.push({kind:'summary',id:'S0',n:0,stage:0,lessons:[]});
+LESSONS.forEach((l,i)=>{const k=i%5;UNITS.push({kind:'lesson',id:'L'+l.id,n:l.id,stage:l.stage,lesson:l});if(k===1||k===3)UNITS.push(REV(l.stage,k===1?0:1,{upto:l.id}));if(k===4)UNITS.push({kind:'summary',id:'S'+(i+1)/5,n:(i+1)/5,stage:l.stage,lessons:LESSONS.slice(i-4,i+1)})});
 
 const PRAISE=['Great job!','Well done!','Excellent!','Super!','You did it!','Amazing!'];
 /* מילות עידוד: קודם באנגלית ואז אותו דבר בעברית, כדי שהילד יקלוט עוד מילים בדרך */
@@ -845,12 +851,14 @@ HE_SAY.push(...PRE_HE);
 
 /* ---------- ימי אותיות: שתי אותיות בכל יום, לפני השיעור של שלב 1 ----------
    before: לפני איזה שיעור. אחרי שכל ימי האותיות של שיעור הושלמו, חלק האותיות בשיעור הופך לחזרה קצרה */
-const LDAYS=[['AB',1],['CD',1],['EF',1],['GH',2],['IJ',2],['KL',3],['MN',3],['OP',3],['QR',4],['ST',4],['UV',5],['WX',5],['YZ',5]].map(([l,b],i)=>({id:'D'+(i+1),n:i+1,letters:l,before:b}));
 /* הסברים בעברית: בימי האותיות, בתחילת כל חלק בשיעור, ובכפתור "מה עושים כאן?" במסכים */
 const GUIDE={
  ldIntro:['היום נלמד שתי אותיות חדשות.','לכל אות נראה צורה גדולה וצורה קטנה, ונשמע את השם שלה.','אחר כך נכתוב כל אות הרבה פעמים עם האצבע.'],
  ldFree:'עכשיו כותבים לבד, בלי נקודות. מסתכלים על הדוגמה וכותבים בין הקווים.',
  ldRev:'חוזרים גם על אותיות שלמדנו בימים הקודמים.',
+ rev:['חזרה! היום לא לומדים משהו חדש.','חוזרים על כל מה שלמדנו עד עכשיו, ומתחילים במה שהיה קשה.'],
+ lrev:['חזרה! היום חוזרים על כל האותיות שלמדנו עד עכשיו.','מקשיבים, מחברים אות גדולה לאות קטנה, וכותבים.'],
+ lsum:['סיכום האותיות! עוברים על כל 26 האותיות.','בסוף מקבלים מדבקה, ועוברים לשלב של המילים.'],
  hearWrite:'מקשיבים וכותבים את האות ששמעתם',
  mode:'איך רוצים ללמוד היום? עם הסברים של שושו, או ישר לתרגול?',
  sec:{'מילים':'עכשיו נכיר מילים חדשות. נוגעים במילה כדי לשמוע אותה שוב.','קוראים':'עכשיו קוראים משפטים באנגלית, ובוחרים את התמונה המתאימה.','חוזרים על מה שלמדנו':'בסוף השיעור חוזרים על מילים וכללים משיעורים קודמים.','כותבים':'עכשיו כותבים את האותיות עם האצבע.','חוזרים על האותיות':'נזכרים באותיות שלמדנו בימי האותיות, ומתרגלים אותן שוב.'},
@@ -860,7 +868,7 @@ const GUIDE={
   games:['כאן משחקים רק עם מה שכבר למדנו. בוחרים משחק ונוגעים בו.'],
   hub:['בוחרים שלב, ומשחקים עם המילים והכללים שלמדנו בו.']}};
 /* ---------- לוח המדבקות: מדבקה על סיום השלב המקדים ועל סיום כל שלב ---------- */
-const STICKERS=[{id:'pre',e:'🌱',t:'צעד ראשון',how:'מסיימים את השלב המקדים'},{id:1,e:'🦉',t:'אלופי האותיות',how:'מסיימים את שלב 1'},{id:2,e:'🦜',t:'קוראים ראשונים',how:'מסיימים את שלב 2'},{id:3,e:'🦊',t:'מכירים את הכללים',how:'מסיימים את שלב 3'},{id:4,e:'🐬',t:'יודעים לעשות',how:'מסיימים את שלב 4'},{id:5,e:'🦒',t:'סופרים ומספרים',how:'מסיימים את שלב 5'},{id:6,e:'🦄',t:'אדוני הזמנים',how:'מסיימים את שלב 6'}];
+const STICKERS=[{id:'pre',e:'🌱',t:'צעד ראשון',how:'מסיימים את השלב המקדים'},{id:0,e:'🔤',t:'אלופי האותיות',how:'מסיימים את שלב האותיות'},{id:1,e:'🦉',t:'מילים ראשונות',how:'מסיימים את שלב 1'},{id:2,e:'🦜',t:'קוראים ראשונים',how:'מסיימים את שלב 2'},{id:3,e:'🦊',t:'מכירים את הכללים',how:'מסיימים את שלב 3'},{id:4,e:'🐬',t:'יודעים לעשות',how:'מסיימים את שלב 4'},{id:5,e:'🦒',t:'סופרים ומספרים',how:'מסיימים את שלב 5'},{id:6,e:'🦄',t:'אדוני הזמנים',how:'מסיימים את שלב 6'}];
 
 /* ---------- הסיפורים של שושו: פרק אחד בסוף כל שלב ----------
    כל תמונה: e תמונה, n מה קורה (עברית), en מילה או משפט שכבר הוקלטו בשלב הזה */
@@ -877,6 +885,6 @@ const PLACE={intro:['זה מבחן קצר שעוזר לנו לדעת מאיפה 
  sticker:'כל הכבוד! קיבלתם מדבקה חדשה ללוח המדבקות.'};
 GUIDE.help.board=['לכל שלב יש פאזל. על כל שיעור שמסיימים מתגלה עוד חלק מהתמונה של הסיפור.','על כל שלב שמסיימים מקבלים מדבקה גדולה, סיפור ותעודה. נוגעים בה כדי לפתוח אותם.'];
 HE_SAY.push(...PLACE.intro,...PLACE.story,PLACE.sticker,...Object.values(STORIES).flatMap(x=>x.pages.map(q=>q.n)));
-HE_SAY.push(...GUIDE.ldIntro,GUIDE.ldFree,GUIDE.ldRev,GUIDE.hearWrite,GUIDE.mode,...Object.values(GUIDE.sec),...Object.values(GUIDE.help).flat());
+HE_SAY.push(...GUIDE.ldIntro,GUIDE.ldFree,GUIDE.ldRev,...GUIDE.rev,...GUIDE.lrev,...GUIDE.lsum,GUIDE.hearWrite,GUIDE.mode,...Object.values(GUIDE.sec),...Object.values(GUIDE.help).flat());
 window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,LETTER_INTRO,LETTER_HE,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY,EXTRA,PRE,PW,LDAYS,GUIDE,STICKERS,STORIES,PLACE};
 })();
