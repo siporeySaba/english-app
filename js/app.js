@@ -701,6 +701,7 @@ function screenRoom(fresh){const p=PR();if(!p)return screenProfiles();ticking=fa
   if(e.target.closest('.rshu')){SFX.pop();return}
   if(e.target.closest('#rbuy')){if(bal(p)<roomPrice(p)){SFX.bad();return toast(`צריך עוד ${roomPrice(p)-bal(p)} כוכבים. אוספים אותם בשיעורים, בתרגול ובמשחקים ⭐`)}SFX.pop();roomBuy(p)}}}
 /* קנייה: שושו אומרת מילה באנגלית, ובוחרים את החפץ מתוך שלוש תמונות. רק תשובה נכונה קונה */
+const RB_Q='מה שושו רוצה? מקשיבים למילה באנגלית ובוחרים את החפץ.',RB_NO='לא זה. מקשיבים שוב ומנסים עוד פעם.';
 function roomBuy(p){const o=roomOpen(p);if(!o.length)return;const w=o[Math.floor(Math.random()*o.length)];
  const lw=new Set(learnedWords(p)),oth=ROOM.map(r=>r[0]).filter(x=>x!==w),opts=shuf([w,...[...shuf(oth.filter(x=>lw.has(x))),...shuf(oth.filter(x=>!lw.has(x)))].slice(0,2)]);
  modal(`<div class="rbuym"><div class="mhd">${BUN('happy',p.color)}<h3>מה שושו רוצה?</h3></div><p>מקשיבים למילה באנגלית ובוחרים את החפץ.</p>
@@ -708,8 +709,8 @@ function roomBuy(p){const o=roomOpen(p);if(!o.length)return;const w=o[Math.floor
   <div class="ropts">${opts.map(x=>`<button class="ropt" data-ro="${x}"><img src="pics/room/${x}.webp" alt=""></button>`).join('')}</div><p class="rtry" id="rtry"></p></div>`,
   e=>{if(e.target.closest('#rhear'))return AU.say(w);const b=e.target.closest('[data-ro]');if(!b||b.disabled)return;
    if(b.dataset.ro===w){SFX.ok();b.classList.add('ok');p.room=p.room||[];if(!p.room.includes(w))p.room.push(w);save();AU.say(w);setTimeout(()=>{closeModal();SFX.win();screenRoom(w)},900)}
-   else{SFX.bad();b.disabled=true;b.classList.add('no');const t=$('#rtry');if(t)t.textContent='לא זה. מקשיבים שוב ומנסים עוד פעם 👂';setTimeout(()=>AU.say(w),600)}});
- setTimeout(()=>AU.say(w),350)}
+   else{SFX.bad();b.disabled=true;b.classList.add('no');const t=$('#rtry');if(t)t.textContent='לא זה. מקשיבים שוב ומנסים עוד פעם 👂';AU.seq(['he:'+RB_NO,w].filter(k=>AU.has(k)||k===w),300)}});
+ setTimeout(()=>AU.seq(['he:'+RB_Q,w].filter(k=>AU.has(k)||k===w),300),350)}
 function screenBoard(keep){const p=PR();if(!p)return screenProfiles();ticking=false;AU.stop();closeModal();document.body.classList.remove('inlesson');onBack=screenHome;backTo=screenBoard;newStickers(p);if(keep!==true){pzView=pzCur(p);setTimeout(()=>window.scrollTo(0,0))}
  const n=STK.filter(x=>p.stk[x.id]).length,R=[-6,4,-3,5,-5,3,-4];
  app.innerHTML=`<div class="screen board"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">${n} מתוך ${STK.length} מדבקות</span><h2>לוח המדבקות</h2></div>${helpBtn('board')}</header>
