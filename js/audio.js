@@ -13,8 +13,9 @@ const AU={map:{},el:null,muted:false,gen:0,fileFor,
  play(k){this.el=this.el||new Audio();const el=this.el,u=this.url(k),g=++this.gen;
   if(!u){if(k)console.warn('אין הקלטה ל:',k);return Promise.resolve(false)}
   if(this.muted)return Promise.resolve(false);
-  return new Promise(res=>{let t;const fin=ok=>{clearTimeout(t);el.onended=el.onerror=null;res(ok&&g===this.gen)};
-   el.onended=()=>fin(true);el.onerror=()=>fin(false);el.src=u;el.currentTime=0;
+  const ev=on=>{try{document.dispatchEvent(new CustomEvent('au',{detail:{k,on}}))}catch(e){}};
+  return new Promise(res=>{let t;const fin=ok=>{clearTimeout(t);el.onended=el.onerror=null;ev(false);res(ok&&g===this.gen)};
+   el.onended=()=>fin(true);el.onerror=()=>fin(false);el.src=u;el.currentTime=0;ev(true);
    const p=el.play();if(p&&p.catch)p.catch(()=>fin(false));t=setTimeout(()=>fin(true),8000)})},
  /* משמיע כמה מפתחות ברצף, עם הפסקה קטנה ביניהם. קריאה חדשה עוצרת את הקודמת */
  sg:0,

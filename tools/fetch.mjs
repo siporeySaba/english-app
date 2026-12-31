@@ -8,7 +8,8 @@ import os from 'node:os';
 const root=path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/,'$1')),'..');
 const list=fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ea-'));
-const AF='silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,adelay=60,apad=pad_dur=0.12';
+// TEMPO=0.8 מאט את ההקלטה בלי לשנות את גובה הקול (הקול של פיקו)
+const AF=(process.env.TEMPO?`atempo=${process.env.TEMPO},`:'')+'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,adelay=60,apad=pad_dur=0.12';
 let ok=0,bad=0;
 // קיצור: <מספר שורה ב־needed.json> <מזהה> <hmac> (הכתובות של Magnific בנויות כך)
 const needed=fs.existsSync(path.join(root,'tools/needed.json'))?JSON.parse(fs.readFileSync(path.join(root,'tools/needed.json'),'utf8')):[];

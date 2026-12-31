@@ -726,3 +726,12 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .bkwc{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:var(--line);border-radius:14px;padding:8px 4px;cursor:pointer;box-shadow:0 3px 0 var(--edge);font:inherit;color:var(--ink)}
 .bkwc .e{font-size:30px;line-height:1.1}.bkwc b{font:700 17px var(--en)}.bkwc small{color:var(--ink2);font-size:13px}
 @media (prefers-reduced-motion:reduce){.bkpg{animation:none}}
+
+/* פיקו התוכי בספר */
+.bkcov,.bkpg{position:relative}
+.bkcov img.piko,.bkpg img.piko{position:absolute;left:-2px;bottom:-4px;width:25%;max-width:130px;aspect-ratio:auto;border-radius:0;box-shadow:none;object-fit:contain;transform-origin:50% 100%;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}
+.pikob{position:absolute;left:4%;bottom:43%;background:#fff;border:3px solid var(--c1,#7b5cff);border-radius:16px 16px 16px 4px;white-space:nowrap;padding:2px 12px 4px;font:800 22px var(--en);color:var(--c1,#7b5cff);opacity:0;transform:scale(.4);transform-origin:0 100%;transition:opacity .2s,transform .25s;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.talk .pikob{opacity:1;transform:none}
+.talk img.piko{animation:pikohop .55s ease-out}
+@keyframes pikohop{0%{transform:none}35%{transform:translateY(-14%) rotate(-7deg)}70%{transform:translateY(0) rotate(3deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.talk img.piko{animation:none}}

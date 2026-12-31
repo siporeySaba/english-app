@@ -22,7 +22,7 @@ for(const l of [...C.LESSONS,...(C.LATER||[])]){const g=l.gram;if(!g)continue;
  [...g.p,...g.c].forEach(it=>add(it.s?(it.s.includes('___')?it.s.replace('___',it.o[0]):it.s+' '+it.o[0]):it.o[0]));
  (l.read||[]).forEach(r=>add(r.s))}
 /* הסיפורים של סוף השלב: המשפט באנגלית בכל עמוד */
-Object.values(C.STORIES||{}).forEach(s=>s.pages.forEach(q=>add(q.en)));
+Object.values(C.STORIES||{}).forEach(s=>s.pages.forEach(q=>q.p?q.p.filter(t=>/^[a-z]/.test(t)).forEach(t=>{const w=t.replace(/[.!?,]+$/,'');add('piko:'+w,w[0].toUpperCase()+w.slice(1)+'!')}):add(q.en)));
 C.PRAISE.forEach(t=>add(t));add(C.LESSON_END);
 /* עידוד באנגלית ובעברית, משפטי רצף, וההוראות של שושו בעברית (מפתח he:טקסט) */
 const pairs=[...C.CHEER,...Object.values(C.STREAK)];
