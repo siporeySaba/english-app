@@ -568,6 +568,7 @@ function lessonSteps(l,p){const S=[],sec=n=>{S.push({kind:'sec',n});const t=GUID
  const rd=nw.length>5?shuf(nw).slice(0,Math.ceil(nw.length/2)):nw;
  const wq=[...nw.map(w=>wordQ.hear(w,pool)),...nw.map(w=>wordQ.pic(w,pool)),...rd.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.read(w,pool)),...rv.map(w=>wordQ.hear(w,pool))];
  S.push(...spread(wq));
+ S.push(...spellSteps(l,sec));
  const prevR=C.LESSONS.filter(x=>x.id<l.id&&x.gram),rem=l.stage>=2?pickRules(p,prevR,2):[];
  if(rem[0]){sec('תזכורת: כלל שכבר למדנו');S.push(...ruleBlock(rem[0]))}
  const g=l.gram;if(g){sec('דקדוק');
@@ -587,6 +588,20 @@ function lessonSteps(l,p){const S=[],sec=n=>{S.push({kind:'sec',n});const t=GUID
   const endR=rem.length?[...rem.slice(1),...pickRules(p,prevR.filter(x=>!rem.includes(x)),1)].slice(0,2):pickRules(p,prevR,2);
   endR.forEach(x=>S.push({...gramQ(shuf([...x.gram.p,...x.gram.c])[0],false),tag:x.gram.title,rid:x.gram.id}))}
  sec('דף סיכום');S.push({...lessonSumCard(l),keep:1});
+ return S}
+/* כותבים מילים: בשלב 1 מעתיקים (רק מילים שכל האותיות שלהן כבר נלמדו), בשלבים 2–3 שומעים וכותבים ביד,
+   ומשלב 4 מקלידים מילים ומשפט קצר במקלדת של האפליקציה. בשלב 4 המקלדת קטנה, ומשלב 5 יש בה את כל האותיות */
+const spW=w=>({kind:'spell',w,e:W[w]?W[w].e:'',he:W[w]?W[w].he:''});
+function spellSteps(l,sec){const S=[],st=l.stage||1,has=w=>spellOK(w)&&W[w]&&AU.has(w);
+ if(st===1){const lets=C.LESSONS.filter(x=>x.letters&&x.id<=l.id).map(x=>x.letters).join('').toLowerCase(),ok=w=>has(w)&&[...w].every(c=>lets.includes(c));
+  const prev=C.LESSONS.filter(x=>x.id<l.id).flatMap(x=>x.words.new),pick=[...shuf(l.words.new.filter(ok)),...shuf(prev.filter(ok))].slice(0,2);
+  if(pick.length){sec('מעתיקים מילים');pick.forEach(w=>S.push({...spW(w),mode:'copy'}))}return S}
+ /* בשלבים 2–3 רק מילים של הצליל של השיעור, כי אותן אפשר לכתוב לפי מה ששומעים */
+ const cand=[...new Set([...shuf(l.vwords||[]),...(st>=4?shuf(l.words.new):[])])].filter(has);if(!cand.length)return S;
+ if(st<=3){sec('כותבים מילים');cand.slice(0,3).forEach((w,i)=>S.push({...spW(w),mode:'hear',given:st===2&&i===0,tip:l.pat?`במילה יש את הצליל של השיעור. הוא נכתב ${E(l.pat.replace('_','…'))}.`:''}));return S}
+ const kb=st===4?'abc':'all';sec('מקלידים');cand.slice(0,2).forEach(w=>S.push({...spW(w),mode:'keys',kb}));
+ const rs=(l.read||[]).filter(r=>/^[A-Za-z ,.?!']+$/.test(r.s)&&r.s.split(' ').length<=5&&AU.has(r.s));
+ if(rs.length){const r=shuf(rs)[0];S.push({kind:'spell',w:r.s,e:r.e,he:READ_HE[r.s]||'',mode:'keys',kb})}
  return S}
 /* לא שתי שאלות על אותה מילה ברצף */
 function spread(qs){const o=[],rest=shuf(qs);while(rest.length){const i=rest.findIndex(q=>!o.length||q.a!==o[o.length-1].a);o.push(...rest.splice(i<0?0:i,1))}return o}
@@ -610,6 +625,8 @@ function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];i
  const kn=new Set(p.known||[]),hw=hardWords(p).slice(0,4),rest=ws.filter(w=>!hw.includes(w)),fresh=shuf(rest.filter(w=>!kn.has(w))),old=shuf(rest.filter(w=>kn.has(w)));
  const pick=[...hw,...fresh.slice(0,8-hw.length),...old.slice(0,2),...fresh.slice(8-hw.length),...old.slice(2)].slice(0,10);
  S.push(...spread(pick.map((w,i)=>[wordQ.hear,wordQ.pic,wordQ.read][i%3](w,ws.length>3?[...new Set([...ws,...hw])]:Object.keys(W)))));
+ /* מילה אחת לכתוב: ביד עד שלב 3, ובמקלדת משלב 4 */
+ const ml=C.LESSONS.filter(l=>p.done['L'+l.id]).pop();if(ml&&ml.stage>=2){const sw=shuf(ws.filter(w=>spellOK(w)&&AU.has(w)));if(sw[0])S.push({...spW(sw[0]),mode:ml.stage>=4?'keys':'hear',kb:ml.stage>=5?'all':'abc'})}
  if(lets.length){const ls=shuf([...lets]);S.push({kind:'write',mode:'trace',c:ls[0].toLowerCase()},{kind:'write',mode:'free',c:ls[1%ls.length]},{kind:'write',mode:'free',c:ls[2%ls.length].toLowerCase()})}
  if(lets.length>=4)S.push({kind:'match',prompt:'מחברים אות גדולה לאות קטנה',pairs:shuf([...lets]).slice(0,5).map(c=>[c,c.toLowerCase()])});
  const dr=C.LESSONS.filter(l=>l.gram&&p.done['L'+l.id]);
@@ -917,6 +934,7 @@ function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById(
   st.className='stage1 in';void st.offsetWidth;
   if(s.kind==='card')return card(s);
   if(s.kind==='match')return match(s);
+  if(s.kind==='spell')return spellStep({...s,st,ft,p,star,label:k>=steps.length-1?'סיימתי!':'הבא ←',next,score:(ok,first)=>{if(first){total++;if(ok)right++}}});
   if(s.kind==='write')return writeStep({st,ft,p,c:s.c,mode:s.mode,quiet:o.guided===false,star,label:k>=steps.length-1?'סיימתי!':'הבא ←',next,score:(ok,first)=>{if(first){total++;if(ok)right++}}});
   return question(s)}
  function sayBtns(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),600);AU.say(b.dataset.say)})}
@@ -1094,6 +1112,61 @@ function writeStep(o){const {st,ft,p,c}=o,up=c===c.toUpperCase(),nm=`${E(c)} ${u
    $('#wag').onclick=()=>{ctl.clear();$('#fb').innerHTML='';tools()};$('#nx').onclick=()=>{AU.stop();o.next()}}
   $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
  tools()}
+
+/* ---------- כותבים מילה ומשפט ----------
+   mode: copy (מעתיקים מילה שרואים), hear (שומעים וכותבים לבד), keys (מקלידים במקלדת של האפליקציה).
+   בכתיבה ביד יש תיבה לכל אות, כדי שהבדיקה של כל אות תהיה מדויקת ומספר התיבות יהיה רמז.
+   o: st, ft, p, w, mode, e (אימוג'י), he (פירוש), tip, given (האות הראשונה כבר כתובה), kb ('abc' מקלדת קטנה, 'all' כל האותיות), star, label, next, score */
+const SAMEC='cosvwxz',RIV=[...'abcdefghijklmnopqrstuvwxyz'];
+const spellOK=w=>/^[a-z]{2,6}$/.test(w);
+function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='keys';
+ const go=()=>{ft.innerHTML=`<button class="btn big go" id="nx">${o.label}</button>`;$('#nx').onclick=()=>{AU.stop();o.next()};$('#nx').focus({preventScroll:true})};
+ const title=M==='copy'?'מעתיקים את המילה':M==='hear'?'שומעים וכותבים את המילה':sent?'שומעים ומקלידים את המשפט':'שומעים ומקלידים את המילה';
+ const sub=M==='copy'?'כותבים כל אות בתיבה שלה, כמו במילה למעלה':M==='hear'?'כותבים אות אחת בכל תיבה. מספר התיבות הוא מספר האותיות':'נוגעים באותיות שבמקלדת, לפי הסדר';
+ const top=M==='copy'?`<div class="spw"><span class="emo lg">${o.e||''}</span><span class="spword" dir="ltr">${esc(w)}</span><button class="hearbig hs" data-say="${esc(w)}" aria-label="להקשיב">${SPK}</button></div>`
+  :`<div class="spw"><button class="hearbig" data-say="${esc(w)}" aria-label="להקשיב שוב">${SPK}</button><span class="emo lg">${o.e||''}</span>${o.he?`<span class="sphe">${o.he}</span>`:''}${M==='hear'?'<button class="btn sm alt" id="sph">רמז 💡</button>':''}</div>`;
+ st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${title}<small class="wsub">${sub}</small></div></div>${top}${o.tip?`<div class="sptip">💡 ${o.tip}</div>`:''}<div class="sprow" id="sprow" dir="ltr"></div>${hw?'':'<div class="kb" id="kb" dir="ltr"></div>'}<div class="fb" id="fb"></div>`;
+ sayBtns(st);const bn=st.querySelector('.qch .bun'),row=$('#sprow');let tries=0,first=true;
+ setTimeout(()=>AU.say(w),300);
+ const win=()=>{SFX.ok();confetti(60,row);mood(bn,'dance');o.star(row);if(first)o.score(true,true);first=false;const pr=cheer(0,[w]);
+  $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${M==='copy'?'העתקתם':M==='hear'?'כתבתם לבד':'הקלדתם'} ${sent?'את המשפט':'את המילה'} ${E(w)}${o.he?' = '+o.he.replace(/[.!?]$/,''):''}.</div>`;go();$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})};
+ const fail=t=>{SFX.bad();mood(bn,'sad');if(first)o.score(false,true);first=false;tries++;$('#fb').innerHTML=`<div class="bad">כמעט!</div><div class="ex">${t}</div>`;$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})};
+ if(hw){/* ---- כתיבה ביד: תיבה לכל אות ---- */
+  const L=[...w],pads=L.map((c,i)=>{const b=document.createElement('div');b.className='spad';row.appendChild(b);const ctl=WR.free(b,c,SAMEC.includes(c)?[c.toUpperCase()]:[],RIV);ctl.on({ink(){last=i;$('#fb').innerHTML=''}});return{b,c,ctl,ok:false}});
+  let last=-1;row.style.setProperty('--n',L.length);
+  if(o.given){pads[0].ctl.auto();pads[0].ok=true;pads[0].b.classList.add('given','good')}
+  if(DEV)window.__sp=pads;
+  const tools=()=>{ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spc">מוחקים</button><button class="btn big go" id="spk">בודקים ✓</button></div>`;
+   $('#spc').onclick=()=>{const x=pads[last]&&!pads[last].ok?pads[last]:[...pads].reverse().find(x=>!x.ok&&!x.ctl.empty());if(x)x.ctl.clear();$('#fb').innerHTML=''};
+   if($('#sph'))$('#sph').onclick=()=>{const x=pads.find(x=>!x.ok);if(x){x.ctl.hint();SFX.pop();$('#fb').innerHTML=`<div class="ex">האות החסרה מופיעה בתיבה בקווים חלשים. כותבים עליה.</div>`}};
+   $('#spk').onclick=chk};
+  function chk(){const todo=pads.filter(x=>!x.ok);if(todo.some(x=>x.ctl.empty())){$('#fb').innerHTML='<div class="ex">כותבים אות אחת בכל תיבה, ואז בודקים.</div>';return}
+   const bad=[];todo.forEach(x=>{const r=x.ctl.check();x.ok=r.ok;x.b.classList.toggle('good',r.ok);x.b.classList.toggle('bad',!r.ok);if(!r.ok){x.ctl.show();bad.push(x)}});
+   if(!bad.length)return win();
+   fail(`${bad.length===1?'האות שבתיבה האדומה לא יצאה נכונה':'האותיות שבתיבות האדומות לא יצאו נכונות'}. בירוק רואים איך ${bad.length===1?'כותבים אותה':'כותבים אותן'}: ${bad.map(x=>E(x.c)).join(', ')}.`);
+   ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spa">מתקנים</button><button class="btn big go" id="nx">${o.label}</button></div>`;
+   $('#spa').onclick=()=>{bad.forEach(x=>x.ctl.clear());$('#fb').innerHTML='';tools()};$('#nx').onclick=()=>{AU.stop();o.next()}}
+  tools();return}
+ /* ---- מקלדת: תיבה לכל אות, מילים מופרדות ברווח, וסימנים כבר כתובים ---- */
+ const slots=[];if(sent)row.classList.add('sent');w.split(' ').forEach(tok=>{const g=document.createElement('span');g.className='sword';row.appendChild(g);
+  [...tok].forEach(ch=>{const s=document.createElement('span');if(/[A-Za-z]/.test(ch)){s.className='kslot';slots.push({s,ch,v:''})}else{s.className='sfix';s.textContent=ch}g.appendChild(s)})});
+ const lw=[...new Set(w.toLowerCase().replace(/[^a-z]/g,''))];
+ const rows=o.kb==='all'?['qwertyuiop','asdfghjkl','zxcvbnm']:(()=>{const ex=shuf([...'abcdefghijklmnopqrstuvwxyz'].filter(c=>!lw.includes(c))).slice(0,Math.max(3,Math.min(6,12-lw.length))),all=[...lw,...ex].sort(),h=Math.ceil(all.length/2);return all.length>7?[all.slice(0,h).join(''),all.slice(h).join('')]:[all.join('')]})();
+ const kb=$('#kb');/* כפתור המחיקה בסוף השורה האחרונה, כדי שהמקלדת לא תהיה גבוהה מדי */
+ kb.innerHTML=rows.map((r,i)=>`<div class="kr">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${i===rows.length-1?'<button class="key del" data-k="del" aria-label="מוחקים אות">⌫</button>':''}</div>`).join('');
+ const cur=()=>slots.findIndex(x=>!x.v),paint=()=>{const k=cur();slots.forEach((x,i)=>{x.s.textContent=x.v?(x.ch===x.ch.toUpperCase()?x.v.toUpperCase():x.v):'';x.s.classList.toggle('cur',i===k)})};
+ let locked=false;
+ kb.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||locked)return;const k=b.dataset.k;$('#fb').innerHTML='';
+  if(k==='del'){const i=[...slots].reverse().findIndex(x=>x.v&&!x.ok);if(i>=0){const x=slots[slots.length-1-i];x.v='';x.s.classList.remove('bad')}SFX.pop();return paint()}
+  const i=cur();if(i<0)return;slots[i].v=k;slots[i].s.classList.remove('bad');AU.say('letter:'+k.toUpperCase());paint();if(cur()<0)setTimeout(chk,350)};
+ function chk(){const bad=slots.filter(x=>x.v!==x.ch.toLowerCase());slots.forEach(x=>{x.ok=!bad.includes(x);x.s.classList.toggle('good',x.ok);x.s.classList.toggle('bad',!x.ok)});
+  if(!bad.length){locked=true;kb.remove();return win()}
+  fail(`${bad.length===1?'יש אות אחת לא נכונה, בתיבה האדומה':'יש '+bad.length+' אותיות לא נכונות, בתיבות האדומות'}. שומעים שוב ומתקנים.`);
+  ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spa">מתקנים</button><button class="btn big go" id="nx">${o.label}</button></div>`;locked=true;
+  $('#spa').onclick=()=>{locked=false;bad.forEach(x=>{x.v='';x.s.classList.remove('bad')});$('#fb').innerHTML='';paint();ft.innerHTML='';AU.say(w)};
+  $('#nx').onclick=()=>{AU.stop();o.next()};
+  if(tries>=2){bad.forEach(x=>{x.v=x.ch.toLowerCase()});paint();$('#fb').innerHTML+=`<div class="ex">כך כותבים: ${E(w)}</div>`;ft.innerHTML=`<button class="btn big go" id="nx">${o.label}</button>`;$('#nx').onclick=()=>{AU.stop();o.next()}}}
+ paint()}
 
 /* כותבים אותיות: בוחרים אות, ואז הדגמה, נקודות וכתיבה לבד, בגדולה ובקטנה */
 function gameWrite(sid){const d=stageData(PR(),sid),G=gameShell('כותבים אותיות',sid),lets=[...d.lets],did=new Set();
