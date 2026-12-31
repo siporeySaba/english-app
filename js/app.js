@@ -404,11 +404,14 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
   <div class="pd"><b>הפרופיל של ${esc(p.name)}</b><div class="row"><button class="btn sm alt" id="reset">איפוס ההתקדמות</button><button class="btn sm alt" id="del">מחיקת הפרופיל</button></div></div>`;
  if(tab==='shared')body=`<small class="psub">ההגדרות כאן חלות על כל הילדים ועל כל הטלפונים שמחוברים לחשבון.</small>${acctBox()}
   <div class="pd"><b>קוד ההורים</b><small>קוד אחד לכל הילדים${CL()?', שמור גם בחשבון ועובד בכל טלפון':''}. מבקשים אותו בכניסה לאזור ההורים ולפרופיל הבדיקה.</small><div class="row"><button class="btn sm alt" id="newpin">החלפת הקוד</button><button class="btn sm alt" id="rq">${shared.rq?'החלפת שאלת השחזור':'קביעת שאלת שחזור'}</button></div>${shared.rq?`<small>שאלת השחזור: ${esc(shared.rq.q)}</small>`:''}${CL()?'<small>אם שוכחים את הקוד, אפשר גם לאמת עם חשבון Google ולבחור קוד חדש.</small>':''}</div>
+  <div class="pd"><b>אותיות שלא התקבלו בכתיבה</b><small>הטלפון שומר את 20 האותיות האחרונות שנכתבו באצבע ולא התקבלו. אפשר להעתיק אותן ולשלוח, כדי לשפר את הבדיקה.</small><div class="row"><button class="btn sm" id="wrcp">העתקה (${wrLogN()})</button><button class="btn sm alt" id="wrclr">מחיקה</button></div></div>
   <div class="pd"><b>פרופיל בדיקה להורים</b><small>פרופיל שנכנסים אליו רק עם קוד ההורים. כל השיעורים פתוחים בו, ואפשר לעבור במהירות על כל פרק: רק ההסברים, הכללים והמילים.</small>${tp?`<div class="row"><button class="btn sm" id="tpgo">כניסה לפרופיל הבדיקה</button><button class="btn sm alt" id="tpset">הגדרות הפרופיל</button></div>`:'<button class="btn sm" id="tpnew">יצירת פרופיל בדיקה</button>'}</div>`;
  modal(`<h3>אזור ההורים${tab==='shared'?'':': '+esc(p.name)}</h3>${kids}${tab==='shared'?'':`<div class="ptabs">${T.map(([k,t])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>`}${body}
  <div class="row"><button class="btn sm" id="cls">סגירה</button></div>`,e=>{
   const tb=e.target.closest('[data-tab]');if(tb)return parentPanel(tb.dataset.tab,pid);
   if(e.target.closest('#repdl'))return reportFile(p);
+  if(e.target.closest('#wrcp')){const t=localStorage.getItem('ea-wrlog')||'[]';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('הועתק. אפשר להדביק בהודעה 📋'),()=>toast('לא הצלחנו להעתיק'));return}
+  if(e.target.closest('#wrclr')){localStorage.removeItem('ea-wrlog');toast('נמחק');return parentPanel('shared')}
   const pk=e.target.closest('[data-pk]');if(pk){SFX.pop();return parentPanel(tab==='shared'?null:tab,pk.dataset.pk)}
   const ldm=e.target.closest('[data-ldm]');if(ldm){p.ldOff=ldm.dataset.ldm==='off';sv();parentPanel(tab,pid);return toast(p.ldOff?'האותיות נלמדות בתוך השיעורים':'שתי אותיות ביום, לפני כל שיעור')}
   const pre=e.target.closest('[data-pre]');if(pre){p.preSkip=pre.dataset.pre==='skip';sv();parentPanel(tab,pid);return toast(p.preSkip?'מדלגים על השלב המקדים':'השלב המקדים יוצג לפני שיעור 1')}
@@ -1119,6 +1122,9 @@ function writeStep(o){const {st,ft,p,c}=o,up=c===c.toUpperCase(),nm=`${E(c)} ${u
    o: st, ft, p, w, mode, e (אימוג'י), he (פירוש), tip, given (האות הראשונה כבר כתובה), kb ('abc' מקלדת קטנה, 'all' כל האותיות), star, label, next, score */
 const SAMEC='cosvwxz',RIV=[...'abcdefghijklmnopqrstuvwxyz'];
 const spellOK=w=>/^[a-z]{2,6}$/.test(w);
+/* אותיות שהבדיקה לא קיבלה: נשמרות בטלפון (20 האחרונות), כדי שההורים יוכלו להעתיק ולשלוח אותן לשיפור הבדיקה */
+const wrLog=(w,c,r,st)=>{try{const L=JSON.parse(localStorage.getItem('ea-wrlog')||'[]');L.push({w,c,like:r.like||'',d:+(r.dT||0).toFixed(3),b:+(r.bd||0).toFixed(3),st});localStorage.setItem('ea-wrlog',JSON.stringify(L.slice(-20)))}catch(e){}};
+const wrLogN=()=>{try{return JSON.parse(localStorage.getItem('ea-wrlog')||'[]').length}catch(e){return 0}};
 function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='keys';
  const go=()=>{ft.innerHTML=`<button class="btn big go" id="nx">${o.label}</button>`;$('#nx').onclick=()=>{AU.stop();o.next()};$('#nx').focus({preventScroll:true})};
  const title=M==='copy'?'מעתיקים את המילה':M==='hear'?'שומעים וכותבים את המילה':sent?'שומעים ומקלידים את המשפט':'שומעים ומקלידים את המילה';
@@ -1144,7 +1150,7 @@ function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='key
    if($('#sph'))$('#sph').onclick=()=>{const x=pads.find(x=>!x.ok);if(x){x.ctl.hint();SFX.pop();$('#fb').innerHTML=`<div class="ex">${SP.hint}</div>`;hs('hint')}};
    $('#spk').onclick=chk};
   function chk(){const todo=pads.filter(x=>!x.ok);if(todo.some(x=>x.ctl.empty())){$('#fb').innerHTML=`<div class="ex">${SP.empty}</div>`;hs('empty');return}
-   const bad=[];todo.forEach(x=>{const r=x.ctl.check();x.ok=r.ok;x.b.classList.toggle('good',r.ok);x.b.classList.toggle('bad',!r.ok);if(!r.ok){x.ctl.show();bad.push(x)}});
+   const bad=[];todo.forEach(x=>{const r=x.ctl.check();x.ok=r.ok;x.b.classList.toggle('good',r.ok);x.b.classList.toggle('bad',!r.ok);if(!r.ok){wrLog(w,x.c,r,x.ctl.strokes());x.ctl.show();bad.push(x)}});
    if(!bad.length)return win();
    const bk=bad.length===1?'bad1':'badN';fail(`${SP[bk].replace(/\.$/,'')}: ${bad.map(x=>E(x.c)).join(', ')}.`);hs(bk);
    /* ממשיכים רק אחרי שמתקנים. אחרי שלוש פעמים אפשר גם לדלג, כדי שאות שהבדיקה לא מזהה לא תתקע את הילד */

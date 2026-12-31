@@ -116,7 +116,7 @@ function trace(box,c,o){box.innerHTML=`<svg class="wbox" viewBox="0 0 100 ${VH}"
 const GC={},gget=(svg,c)=>GC[c]||(GC[c]=geom(svg,c));
 /* בתוך מילה: הצורה של הכתב בלי גודל ובלי מקום. נקודות לאורך כל קו (גם לקו קצר ולנקודה יש משקל), סביב המרכז */
 /* הערכים נבדקו על אלפי אותיות מדומות: גבוהות, צרות, עקומות, עם קווים זזים וקצוות חסרים */
-const NC=48,WM={abs:.55,margin:.04,w:.8,an:true,k:.45};
+const NC=48,WM={abs:.7,margin:.1,w:.8,an:true,k:.45};
 function cloud(S){S=S.filter(a=>a.length);const tot=S.reduce((s,a)=>s+a.length,0)||1,F=S.flat(),m=F.length||1;
  const mx=F.reduce((s,p)=>s+p[0],0)/m,my=F.reduce((s,p)=>s+p[1],0)/m,vx=F.reduce((s,p)=>s+(p[0]-mx)**2,0)/m,vy=F.reduce((s,p)=>s+(p[1]-my)**2,0)/m,w=WM.w;
  /* גובה ורוחב נמדדים כל אחד לחוד, כך שאות שנכתבה גבוהה או צרה נשארת אותה צורה (קו ישר לא נמתח יותר מדי) */
@@ -168,6 +168,8 @@ function free(box,c,alts=[],rivals=null){box.innerHTML=`<svg class="wbox" viewBo
   hint(){ghost.innerHTML='';G.forEach(s=>el('path',{d:s.d},ghost))},
   /* אותיות שנראות כמעט אותו דבר בגדולה ובקטנה (כמו c ו־C): גם הצורה השנייה נחשבת נכונה */
   check(){return rivals?wordCheck(svg,sts,c,alts,rivals):oldCheck()},
+  /* הקווים שנכתבו, לשמירה של אותיות שלא התקבלו */
+  strokes:()=>sts.map(s=>s.filter((p,i)=>i%2===0||i===s.length-1).map(p=>[Math.round(p[0]),Math.round(p[1])])),
   /* לבדיקות בלבד */
   _set(S){sts=S;pts=S.flat()}};
  /* אות בודדת: האות הנכונה, ואם לא — הצורה השנייה (גדולה או קטנה) */
