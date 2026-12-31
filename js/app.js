@@ -100,8 +100,8 @@ const hardWords=p=>Object.entries(p.miss||{}).filter(([w,n])=>n>=.5&&W[w]).sort(
 const learnedLetters=p=>[...new Set(UNITS.filter(u=>p.done[u.id]&&(u.kind==='ld'||(u.kind==='lesson'&&u.lesson.letters))).map(u=>u.kind==='ld'?u.D.letters:u.lesson.letters).join(''))].join('');
 
 /* ---------- זמן תרגול (נספר רק בזמן שיעור או תרגול, כשהמסך גלוי) ---------- */
-let ticking=false;
-setInterval(()=>{if(!ticking||document.hidden)return;const p=PR();if(!p)return;const k=today();p.time[k]=(p.time[k]||0)+5;save();const r=$('#ring');if(r)drawRing(r,p)},5000);
+let ticking=false,pracOn=false;
+setInterval(()=>{if(!ticking||document.hidden)return;const p=PR();if(!p)return;const k=today();p.time[k]=(p.time[k]||0)+5;if(pracOn)p.pracT=(p.pracT||0)+5;save();const r=$('#ring');if(r)drawRing(r,p)},5000);
 function timeInfo(){const p=PR();if(!p)return;const g=goal(p),m=minutesToday(p),left=Math.max(0,g-m),f=Math.min(1,m/g);SFX.pop();
  modal(`<div class="tinfo"><div class="ring big" id="ringBig"></div><h3>${left?'הזמן של היום':'הגעתם למטרה! 🎉'}</h3>
  <p>היום למדתם <b>${m}</b> ${m===1?'דקה':'דקות'}.</p><p>המטרה היומית: <b>${g}</b> דקות.</p>
@@ -389,6 +389,7 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
   ${nu?`<button class="btn sm" id="early">לפתוח עכשיו את ${uName(nu)}</button>`:''}
   <div class="pd"><b>מילים חדשות בכל שיעור</b>${seg('pd',PER_DAY,perDay(p))}<small>השינוי חל על שיעורים שעוד לא התחילו. מילים שכבר נלמדו נשארות.</small></div>
   <div class="pd"><b>מטרה יומית (דקות)</b>${seg('gl',[10,15,20,30],goal(p))}</div>
+  <div class="pd"><b>הסרט של סוף השלב (דקות תרגול)</b>${seg('mvm',[10,20,30,60],mvNeed(p))}<small>אחרי שמסיימים שלב וקוראים את הסיפור, הסרט נפתח במסך משחקי החזרה כשמתרגלים מספיק דקות. נספרים רק משחקים ותרגולים, לא שיעורים חדשים.</small></div>
   <div class="pd"><b>טעות מורידה כוכב?</b>${seg('pen',[0,1],p.penalty?1:0,x=>x?'כן':'לא')}<small>לילדים קטנים שעוד לומדים: "לא". לילדים גדולים שממהרים ולא קוראים: "כן", כדי שישימו לב. נחשבת רק התשובה הראשונה בכל שאלה.</small></div>
   <label class="sw"><input type="checkbox" id="all" ${p.unlockAll?'checked':''}> לפתוח את כל השיעורים (מצב בדיקה)</label>
   <table class="prog">${rows}</table>`}
@@ -421,6 +422,7 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
   const pd=e.target.closest('[data-pd]');if(pd){p.perDay=+pd.dataset.pd;sv();applyWords(p);backTo();parentPanel(tab);toast(`${p.perDay} מילים חדשות בכל שיעור`)}
   const dl=e.target.closest('[data-dl]');if(dl){p.daily=+dl.dataset.dl;sv();backTo();parentPanel(tab);toast(p.daily===1?'שיעור אחד ביום':`${p.daily} שיעורים ביום`)}
   const gl=e.target.closest('[data-gl]');if(gl){p.goal=+gl.dataset.gl;sv();backTo();parentPanel(tab)}
+  const mvm=e.target.closest('[data-mvm]');if(mvm){p.mvMin=+mvm.dataset.mvm;sv();backTo();parentPanel(tab);toast(`הסרט נפתח אחרי ${p.mvMin} דקות תרגול`)}
   const sk=e.target.closest('[data-st]');if(sk){$('.mbox').querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x===sk));SFX.pop()}
   const nt=e.target.closest('[data-nt]');if(nt){$('#ntx').value=nt.dataset.nt;SFX.pop()}
   const pn=e.target.closest('[data-pn]');if(pn)$('.mbox').querySelectorAll('[data-pn]').forEach(x=>x.classList.toggle('on',x===pn));
@@ -616,7 +618,7 @@ function practiceSteps(p){const ws=learnedWords(p),lets=learnedLetters(p),S=[];i
 /* תרגול של כלל אחד: נוגעים בכלל ברשימה "מה כבר למדנו" */
 function runRule(id){const l=C.LESSONS.find(x=>x.gram&&x.gram.id===id);if(!l)return;const g=l.gram,p=PR();
  const S=[{...remindCard(l),html:remindCard(l).html.replace(/<span class="rtag">[^<]*<\/span>/,'<span class="rtag">🔁 מתרגלים כלל</span>').replace(/<p>.*?<\/p><p>.*?<\/p>/,g.explain.map(x=>`<p>${x}</p>`).join(''))},...shuf([...g.p,...g.c]).map(it=>({...gramQ(it,false),tag:g.title,rid:g.id}))];
- play(S,{known:taughtUpTo(Math.max(l.id,maxDone(p))),title:'מתרגלים: '+g.title,practice:true,onEnd:r=>finishPractice(r)})}
+ play(S,{known:taughtUpTo(Math.max(l.id,maxDone(p))),title:'מתרגלים: '+g.title,practice:true,prac:true,onEnd:r=>finishPractice(r)})}
 
 /* ---------- השלב המקדים (C.PRE): לפני שיעור 1. נשמר ב־p.pre, לא ב־p.done, כדי לא להשפיע על פתיחת השיעורים ---------- */
 const PRE=C.PRE,PW=C.PW;
@@ -794,7 +796,7 @@ function storySteps(sid){if(C.STORIES[sid].book)return bookSteps(C.STORIES[sid])
  for(const q of pg){const e=pe(q);if(used.has(e))continue;used.add(e);qs.push(hearSentQ(q.en,e,he(q.en),es));if(qs.length===3)break}
  S.push({kind:'sec',n:'מה היה בסיפור?'},...qs);return S}
 function runStory(sid){const p=PR();if(!storyOpen(p,sid))return toast('הסיפור נפתח בסוף שלב '+sid);const st=C.STORIES[sid];
- play(storySteps(sid),{title:'הסיפור של שושו: '+st.t,practice:true,onEnd:r=>{p.story=p.story||{};p.story[sid]=today();save();celebrate('סיימתם לקרוא את הסיפור!',stars3(r),r,`"${st.t}", הפרק של שלב ${sid}. אפשר לקרוא אותו שוב מלוח המדבקות.`)}})}
+ play(storySteps(sid),{title:'הסיפור של שושו: '+st.t,practice:true,onEnd:r=>{p.story=p.story||{};p.story[sid]=today();mvBase(p,sid);save();celebrate('סיימתם לקרוא את הסיפור!',stars3(r),r,`"${st.t}", הפרק של שלב ${sid}. אפשר לקרוא אותו שוב מלוח המדבקות.`)}})}
 
 /* ---------- מבחן מיקום: ארבע שאלות לכל שלב. מי שעונה נכון על שלוש עובר לשלב הבא ---------- */
 function placeSteps(sid){const ls=C.LESSONS.filter(l=>l.stage===sid),ws=shuf([...new Set(ls.flatMap(l=>l.words.new))].filter(w=>W[w])),pool=[...new Set([...ws,...Object.keys(W).slice(0,12)])];let Q;
@@ -893,9 +895,9 @@ function startUnit(i,g){const p=PR(),u=UNITS[i];
  const steps=p.parent&&p.quick!==false?all.filter(s=>s.kind==='card'||s.kind==='sec'):g?all:all.filter(keepUG);
  play(steps,{guided:g,known:taughtUpTo(u.kind==='lesson'?u.lesson.id:u.kind==='review'?(u.stage?u.upto:0):u.lessons.length?u.lessons[u.lessons.length-1].id:0),title:u.kind==='lesson'?`שיעור ${u.n}: ${u.lesson.title}`:uName(u),onEnd:r=>finishUnit(i,r)})}
 const maxDone=p=>Math.max(0,...C.LESSONS.filter(l=>p.done['L'+l.id]).map(l=>l.id));
-function runPractice(){const p=PR();play(practiceSteps(p),{known:taughtUpTo(maxDone(p)),title:'תרגול נוסף',practice:true,onEnd:r=>finishPractice(r)})}
+function runPractice(){const p=PR();play(practiceSteps(p),{known:taughtUpTo(maxDone(p)),title:'תרגול נוסף',practice:true,prac:true,onEnd:r=>finishPractice(r)})}
 
-function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById('quit');if(q)q.click()};ticking=true;document.body.classList.add('inlesson');
+function play(steps,o){const p=PR();onBack=()=>{const q=document.getElementById('quit');if(q)q.click()};ticking=true;pracOn=!!o.prac;document.body.classList.add('inlesson');
  let k=0,right=0,total=0,chkR=0,chkN=0,streakN=0,earned=0;const requeued=new Set();heard.clear();
  const qCount=()=>steps.filter(s=>s.kind!=='sec').length;
  app.innerHTML=`<div class="screen lesson"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${bal(p)}</b></span></header>
@@ -1005,16 +1007,30 @@ function stageData(p,sid){if(sid===0){const lets=[...new Set(UNITS.filter(u=>u.k
  const gram=ls.filter(l=>l.gram).flatMap(l=>[...l.gram.p,...l.gram.c].map(it=>({...it,tag:l.gram.title})));
  const lets=ls.map(l=>l.letters||'').join('');
  return{ls,known,words,sents,gram,lets}}
-function screenGames(sid){const p=PR(),d=stageData(p,sid),S=STAGES.find(x=>x.id===sid);onBack=()=>gBack();ticking=false;AU.stop();document.body.classList.remove('inlesson');
+/* ---------- הסרט של סוף השלב: פרס על תרגול ---------- */
+const mvNeed=p=>p.mvMin||20;
+function mvBase(p,sid){p.mvBase=p.mvBase||{};if(p.mvBase[sid]==null)p.mvBase[sid]=p.pracT||0}
+/* מצב הסרט: none (אין סרט לשלב), wait (עוד לא סיימו את השלב או את הסיפור), prog (מתרגלים), open */
+function mvState(p,sid){const M=(C.MOVIES||{})[sid];if(!M)return {s:'none'};if((p.mv||{})[sid]||p.unlockAll||DEV)return {s:'open',M};
+ if(!stageDone(p,sid)||!(p.story||{})[sid])return {s:'wait',M};mvBase(p,sid);const got=Math.floor(((p.pracT||0)-p.mvBase[sid])/60),need=mvNeed(p);
+ if(got>=need){p.mv=p.mv||{};p.mv[sid]=today();save();return {s:'open',M,fresh:1}}return {s:'prog',M,got,need}}
+function mvCard(p,sid){const m=mvState(p,sid);if(m.s==='none')return '';
+ if(m.s==='open')return `<button class="mvc open" id="mvgo"><img src="${m.M.poster}" alt=""><span class="mvt"><b>🎬 ${m.M.t}</b><small>${m.fresh?'הסרט נפתח! עבדתם קשה, מגיע לכם.':'נוגעים כדי לצפות'}</small></span><span class="mvplay">▶</span></button>`;
+ if(m.s==='wait')return `<div class="mvc lock"><span class="mvl">🔒</span><span class="mvt"><b>🎬 ${m.M.t}</b><small>הסרט נפתח אחרי שמסיימים את שלב ${sid}, קוראים את הסיפור של שושו, ומתרגלים ${mvNeed(p)} דקות.</small></span></div>`;
+ const f=Math.min(1,m.got/m.need);return `<div class="mvc prog"><span class="mvl">🎬</span><span class="mvt"><b>${m.M.t}</b><small>עוד <b>${m.need-m.got}</b> דקות של משחקים ותרגול, והסרט נפתח!</small><span class="mvbar"><i style="width:${Math.round(f*100)}%"></i></span></span></div>`}
+function screenMovie(sid){const M=C.MOVIES[sid];ticking=false;pracOn=false;AU.stop();onBack=()=>screenGames(sid);
+ app.innerHTML=`<div class="screen movie"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">שלב ${sid}</span><h2>${M.t}</h2></div></header><video id="mv" src="${M.src}" poster="${M.poster}" controls playsinline preload="metadata"></video><p class="gsub">אין אינטרנט? הסרט צריך חיבור כדי להתנגן.</p></div>`;
+ const v=$('#mv');v.play().catch(()=>{});app.onclick=e=>{if(e.target.closest('#bk')){v.pause();screenGames(sid)}}}
+function screenGames(sid){const p=PR(),d=stageData(p,sid),S=STAGES.find(x=>x.id===sid);onBack=()=>gBack();ticking=false;pracOn=false;AU.stop();document.body.classList.remove('inlesson');
  if(!d)return screenHome();
  const GI={mem:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="7" width="14" height="19" rx="3" transform="rotate(-8 12 16)"/><rect x="13" y="6" width="14" height="19" rx="3" transform="rotate(8 20 15)" fill="#fffdf8"/><path d="M20 12.5l1.3 2.6 2.7.4-2 1.9.5 2.7-2.5-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="currentColor" stroke="none"/></svg>',build:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="9" width="9" height="9" rx="2"/><rect x="16" y="9" width="12" height="9" rx="2"/><path d="M6 23h20" stroke-linecap="round" stroke-dasharray="3 3"/></svg>',write:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25l2-6L21 7l4 4-12 12z"/><path d="M18 10l4 4"/><path d="M5 28h22" stroke-dasharray="2 3"/></svg>',tf:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><path d="M11 16.5l3.5 3.5 6.5-7"/></svg>'};
  const G=[['write',GI.write,'כותבים אותיות','בוחרים אות, רואים איך כותבים אותה, ומנסים לבד',d.lets.length>0],['lmem',GI.mem,'אות גדולה ואות קטנה','הופכים קלפים ומוצאים כל אות גדולה ואת האות הקטנה שלה',!!d.letters&&d.lets.length>=3],['mem',GI.mem,'זוגות','הופכים קלפים ומוצאים תמונה והמילה שלה',d.words.length>=3],['build',GI.build,'בונים משפט','מסדרים את המילים למשפט נכון',d.sents.length>=2],['tf',GI.tf,'נכון או לא?','האם המילה או המשפט מתאימים לתמונה?',d.words.length>=3]];
  app.innerHTML=`<div class="screen games"><header class="gtop"><button class="back" id="bk" aria-label="חזרה">→</button><div><span class="snum">${sid?'שלב '+sid+' · '+S.name:'שלב האותיות'}</span><h2>משחקי חזרה</h2></div>${helpBtn('games')}</header>
  <p class="gsub">${d.letters?`משחקים עם האותיות שכבר למדתם: <b>${d.lets.length}</b> אותיות.`:`משחקים רק עם מה שכבר למדתם: <b>${d.words.length}</b> מילים ${d.ls.length===1?'וכלל אחד':'ו־<b>'+d.ls.length+'</b> כללים'}.`}</p>
- <div class="glist">${G.filter(g=>g[4]).map(([id,ic,t,ab])=>`<button class="gcard" data-game="${id}"><span class="gic">${ic}</span><span class="gtx"><b>${t}</b><small>${ab}</small></span></button>`).join('')}</div>${navBar("games")}</div>`;
- autoHelp('games');
- app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return gBack();const g=e.target.closest('[data-game]');if(g){SFX.pop();({write:gameWrite,lmem:gameLMem,mem:gameMem,build:gameBuild,tf:gameTF})[g.dataset.game](sid)}}}
-function gameShell(title,sid){const p=PR();onBack=()=>{const q=document.getElementById('quit');if(q)q.click()};ticking=true;document.body.classList.add('inlesson');app.onclick=null;
+ ${mvCard(p,sid)}<div class="glist">${G.filter(g=>g[4]).map(([id,ic,t,ab])=>`<button class="gcard" data-game="${id}"><span class="gic">${ic}</span><span class="gtx"><b>${t}</b><small>${ab}</small></span></button>`).join('')}</div>${navBar("games")}</div>`;
+ autoHelp('games');if($('.mvc.open')&&(p.mv||{})[sid]===today()&&!(p.mvSeen||{})[sid]){p.mvSeen=p.mvSeen||{};p.mvSeen[sid]=1;save();SFX.win();cannons(2,40)}
+ app.onclick=e=>{if(navClick(e))return;if(e.target.closest('#bk'))return gBack();if(e.target.closest('#mvgo')){SFX.pop();return screenMovie(sid)}const g=e.target.closest('[data-game]');if(g){SFX.pop();({write:gameWrite,lmem:gameLMem,mem:gameMem,build:gameBuild,tf:gameTF})[g.dataset.game](sid)}}}
+function gameShell(title,sid){const p=PR();onBack=()=>{const q=document.getElementById('quit');if(q)q.click()};ticking=true;pracOn=true;document.body.classList.add('inlesson');app.onclick=null;
  app.innerHTML=`<div class="screen lesson game"><header class="ltop"><button class="x" id="quit" aria-label="יציאה">✕</button><div class="bar"><i id="barI"></i></div><span class="chip" id="starChip">${STAR}<b id="starN">${bal(p)}</b></span></header><div class="ltitle">${title}</div><main class="stage1 in" id="st"></main><footer class="lfoot" id="ft"></footer></div>`;
  $('#quit').onclick=()=>ask({q:'לצאת מהמשחק?',sub:'אפשר לחזור לשחק מתי שרוצים.',stay:'ממשיכים לשחק',go:'יוצאים',onGo:()=>screenGames(sid)});
  const G={st:$('#st'),ft:$('#ft'),p,earned:0,

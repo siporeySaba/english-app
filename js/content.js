@@ -896,5 +896,7 @@ const PLACE={intro:['זה מבחן קצר שעוזר לנו לדעת מאיפה 
 GUIDE.help.board=['לכל שלב יש פאזל. על כל שיעור שמסיימים מתגלה עוד חלק מהתמונה של הסיפור.','על כל שלב שמסיימים מקבלים מדבקה גדולה, סיפור ותעודה. נוגעים בה כדי לפתוח אותם.'];
 HE_SAY.push(...PLACE.intro,...PLACE.story,...PLACE.book,PLACE.bookWords,PLACE.sticker,...Object.values(STORIES).flatMap(x=>x.pages.flatMap(q=>q.p?q.p.filter(t=>!/^[a-z]/.test(t)):[q.n])));
 HE_SAY.push(...GUIDE.ldIntro,GUIDE.ldFree,GUIDE.ldRev,...GUIDE.rev,...GUIDE.lrev,...GUIDE.lsum,GUIDE.hearWrite,GUIDE.mode,...Object.values(GUIDE.sec),...Object.values(GUIDE.help).flat());
-window.CONTENT={W,LETTER_SAY,LETTER_WORD,VOWELS,LETTER_INTRO,LETTER_HE,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY,EXTRA,PRE,PW,LDAYS,GUIDE,STICKERS,STORIES,PLACE};
+/* הסרטים של סוף השלב: פרס על תרגול. נפתח אחרי שמסיימים את השלב, קוראים את הסיפור ומתרגלים כמה דקות (ההורים קובעים כמה) */
+const MOVIES={};
+window.CONTENT={MOVIES,W,LETTER_SAY,LETTER_WORD,VOWELS,LETTER_INTRO,LETTER_HE,STAGES,LESSONS,UNITS,PRAISE,LESSON_END,L,SENT_HE,LATER,CHEER,STREAK,LESSON_END_HE,HE_SAY,EXTRA,PRE,PW,LDAYS,GUIDE,STICKERS,STORIES,PLACE};
 })();

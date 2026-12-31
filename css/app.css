@@ -735,3 +735,15 @@ button.rl .gt,button.rl small{grid-column:1}button.rl i{grid-column:2;grid-row:1
 .talk img.piko{animation:pikohop .55s ease-out}
 @keyframes pikohop{0%{transform:none}35%{transform:translateY(-14%) rotate(-7deg)}70%{transform:translateY(0) rotate(3deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.talk img.piko{animation:none}}
+
+/* הסרט של סוף השלב */
+.mvc{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:#fffdf8;border:2px solid var(--edge,#e3d9c7);box-shadow:0 3px 0 var(--edge,#e3d9c7);text-align:right;font:inherit;color:inherit}
+.mvc .mvt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.mvc .mvt b{font-size:17px}.mvc .mvt small{font-size:14px;line-height:1.4}
+.mvc .mvl{font-size:30px}
+.mvc.lock{opacity:.85}
+.mvbar{display:block;height:10px;border-radius:6px;background:#f1eadc;overflow:hidden;margin-top:4px}.mvbar i{display:block;height:100%;background:var(--leaf,#6bbf59);border-radius:6px}
+.mvc.open{cursor:pointer;border-color:var(--leaf,#6bbf59);box-shadow:0 3px 0 var(--leaf,#6bbf59)}
+.mvc.open img{width:84px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.mvplay{width:40px;height:40px;border-radius:50%;background:var(--leaf,#6bbf59);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.screen.movie video{display:block;width:100%;max-height:70vh;background:#000;border-radius:14px;margin-top:8px}
