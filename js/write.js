@@ -55,12 +55,14 @@ const ST={
  x:['M28 50 L72 90','M72 50 L28 90'],
  y:['M26 50 L50 90','M74 50 L38 122'],
  z:['M28 50 L72 50 L28 90 L72 90']};
+/* צורות נוספות שילדים כותבים, שנחשבות נכונות בתוך מילה: t בלי הקרס למטה, ו־y עם זנב מעוגל */
+const VAR={t2:['M46 18 L46 90','M30 50 L64 50'],y2:['M28 50 L28 72 C28 94 72 94 72 72','M72 50 L72 108 C72 126 40 126 32 112']},VARS={t:['t2'],y:['y2']};
 const NS='http://www.w3.org/2000/svg',VH=130;
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const LINES=`<line class="wl top" x1="2" y1="10" x2="98" y2="10"/><line class="wl mid" x1="2" y1="50" x2="98" y2="50"/><line class="wl base" x1="2" y1="90" x2="98" y2="90"/><line class="wl desc" x1="2" y1="122" x2="98" y2="122"/>`;
 /* כמה נקודות לאורך כל קו, לפי המסלול האמיתי */
-function geom(svg,c){return ST[c].map(d=>{const p=el('path',{d},svg),L=p.getTotalLength(),pt=t=>{const q=p.getPointAtLength(t);return[q.x,q.y]};
+function geom(svg,c){return (ST[c]||VAR[c]).map(d=>{const p=el('path',{d},svg),L=p.getTotalLength(),pt=t=>{const q=p.getPointAtLength(t);return[q.x,q.y]};
  const dense=[];for(let t=0;t<=L;t+=1.5)dense.push(pt(t));dense.push(pt(L));
  const dot=L<4,n=dot?1:Math.max(3,Math.round(L/11)+1),dots=dot?[pt(0)]:Array.from({length:n},(_,i)=>pt(L*i/(n-1)));
  const a=pt(Math.min(L,L*.42)),b=pt(Math.min(L,L*.42+3));p.remove();return{d,L,dense,dots,dot,arrow:[a,b]}})}
@@ -109,47 +111,64 @@ function trace(box,c,o){box.innerHTML=`<svg class="wbox" viewBox="0 0 100 ${VH}"
 
 /* הצורות של האותיות לבדיקה: מחשבים פעם אחת לכל אות, ושומרים */
 const GC={},gget=(svg,c)=>GC[c]||(GC[c]=geom(svg,c));
+/* בתוך מילה: הצורה של הכתב בלי גודל ובלי מקום. נקודות לאורך כל קו (גם לקו קצר ולנקודה יש משקל), סביב המרכז */
+/* הערכים נבדקו על אלפי אותיות מדומות: גבוהות, צרות, עקומות, עם קווים זזים וקצוות חסרים */
+const NC=48,WM={abs:.55,margin:.04,w:.8,an:true,k:.45};
+function cloud(S){S=S.filter(a=>a.length);const tot=S.reduce((s,a)=>s+a.length,0)||1,F=S.flat(),m=F.length||1;
+ const mx=F.reduce((s,p)=>s+p[0],0)/m,my=F.reduce((s,p)=>s+p[1],0)/m,vx=F.reduce((s,p)=>s+(p[0]-mx)**2,0)/m,vy=F.reduce((s,p)=>s+(p[1]-my)**2,0)/m,w=WM.w;
+ /* גובה ורוחב נמדדים כל אחד לחוד, כך שאות שנכתבה גבוהה או צרה נשארת אותה צורה (קו ישר לא נמתח יותר מדי) */
+ let ry=Math.sqrt(vy)||1,rx=Math.sqrt(vx)||1;if(WM.an){rx=Math.max(rx,WM.k*ry);ry=Math.max(ry,WM.k*rx)}else rx=ry=Math.sqrt(vx+vy)||1;
+ const N=p=>[(p[0]-mx)/rx,(p[1]-my)/ry],P=[];
+ /* לכל נקודה גם הכיוון של הקו בה (בלי חשיבות לאיזה צד כותבים) */
+ for(const a of S){const n=a.length,k=Math.max(4,Math.round(NC*n/tot));for(let i=0;i<k;i++){const j=Math.min(n-1,Math.round(i*(n-1)/Math.max(1,k-1))),c=N(a[j]),p=N(a[Math.max(0,j-3)]),q=N(a[Math.min(n-1,j+3)]),dx=q[0]-p[0],dy=q[1]-p[1],L=dx*dx+dy*dy;
+  P.push([c[0],c[1],L?w*(dx*dx-dy*dy)/L:0,L?w*2*dx*dy/L:0])}}
+ return P}
+/* המרחק בין שתי צורות: כמה רחוקה בממוצע כל נקודה מהצורה השנייה, לשני הכיוונים */
+function cham(A,B){const f=(X,Y)=>{let s=0;for(const p of X){let m=1e9;for(const q of Y){const d=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2+(p[3]-q[3])**2;if(d<m)m=d}s+=Math.sqrt(m)}return s/X.length};return(f(A,B)+f(B,A))/2}
+const CC={},tcl=(svg,c)=>CC[c]||(CC[c]=cloud(gget(svg,c).map(s=>s.dot?[s.dots[0]]:s.dense)));
+const rot=(S,a)=>{if(!a)return S;const F=S.flat(),xs=F.map(p=>p[0]),ys=F.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,k=a*Math.PI/180,co=Math.cos(k),si=Math.sin(k);return S.map(s=>s.map(([x,y])=>[cx+(x-cx)*co-(y-cy)*si,cy+(x-cx)*si+(y-cy)*co]))};
+/* מקבלים אם האות הנכונה היא מהקרובות ביותר לכתב, מכל האותיות. פוסלים רק כשאות אחרת קרובה בבירור יותר, או כשהכתב לא דומה לאף אות */
+
+function wordCheck(svg,S,c,alts,rivals){const R=[0,-8,8,-16,16].map(a=>cloud(rot(S,a))),d=x=>Math.min(...R.map(P=>cham(P,tcl(svg,x))));
+ const mine=[c,...alts,...(VARS[c]||[])],dT=Math.min(...mine.map(d));let bx=null,bd=1e9;
+ for(const x of rivals){if(mine.includes(x))continue;for(const k of [x,...(VARS[x]||[])]){const v=d(k);if(v<bd){bd=v;bx=x}}}
+ const ok=dT<=WM.abs&&dT<=bd*(1+WM.margin);
+ return{ok,dT,bd,like:ok?null:bx,why:ok?'':(bd<dT&&bd<=WM.abs?'זה נראה כמו האות '+bx+'. כאן צריך '+c+'.':'האות לא יצאה ברורה. הסתכלו על הדוגמה בירוק.')}}
 /* כתיבה חופשית: הילד כותב לבד בין הקווים, ואז בודקים כמה הצורה קרובה לאות */
 function free(box,c,alts=[],rivals=null){box.innerHTML=`<svg class="wbox" viewBox="0 0 100 ${VH}">${LINES}</svg>`;const svg=box.firstChild,G=gget(svg,c),GA=alts.map(a=>[a,gget(svg,a)]);
- const ghost=el('g',{class:'wghost'},svg),ink=el('g',{class:'wink free'},svg),over=el('g',{class:'wover'},svg);let line=null,pts=[],strokes=0,o_=null;const RG={};
- svg.addEventListener('pointerdown',e=>{e.preventDefault();svg.setPointerCapture(e.pointerId);over.innerHTML='';box.classList.remove('bad','good');const p=toPt(svg,e);line=el('polyline',{points:p.join(',')},ink);pts.push(p);strokes++;if(o_&&o_.ink)o_.ink()});
+ const ghost=el('g',{class:'wghost'},svg),ink=el('g',{class:'wink free'},svg),over=el('g',{class:'wover'},svg);let line=null,pts=[],sts=[],strokes=0,o_=null;const RG={};
+ svg.addEventListener('pointerdown',e=>{e.preventDefault();svg.setPointerCapture(e.pointerId);over.innerHTML='';box.classList.remove('bad','good');const p=toPt(svg,e);line=el('polyline',{points:p.join(',')},ink);pts.push(p);sts.push([p]);strokes++;if(o_&&o_.ink)o_.ink()});
  svg.addEventListener('pointermove',e=>{if(!line)return;const p=toPt(svg,e),l=pts[pts.length-1];if(d2(p,l)<1.2)return;line.setAttribute('points',line.getAttribute('points')+' '+p.join(','));
-  for(let t=1.5;t<d2(p,l);t+=1.5)pts.push([l[0]+(p[0]-l[0])*t/d2(p,l),l[1]+(p[1]-l[1])*t/d2(p,l)]);pts.push(p)});
+  const n0=pts.length;for(let t=1.5;t<d2(p,l);t+=1.5)pts.push([l[0]+(p[0]-l[0])*t/d2(p,l),l[1]+(p[1]-l[1])*t/d2(p,l)]);pts.push(p);sts[sts.length-1].push(...pts.slice(n0))});
  const up=()=>{line=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
  const bb=a=>{const xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};
  /* מיישרים את מה שנכתב לגודל ולמקום של האות, ואז בודקים שני דברים:
     כמה מהאות מכוסה בכתב, וכמה מהכתב נמצא על האות */
- function one(c,G,pts0=pts){const pts=pts0,T=G.flatMap(s=>s.dot?[s.dots[0],s.dots[0],s.dots[0]]:s.dense),t=bb(T),u=bb(pts),tw=t.x1-t.x0,th=t.y1-t.y0,uw=Math.max(1,u.x1-u.x0),uh=Math.max(1,u.y1-u.y0);
+ function one(c,G){const T=G.flatMap(s=>s.dot?[s.dots[0],s.dots[0],s.dots[0]]:s.dense),t=bb(T),u=bb(pts),tw=t.x1-t.x0,th=t.y1-t.y0,uw=Math.max(1,u.x1-u.x0),uh=Math.max(1,u.y1-u.y0);
    let sy=th/uh,sx=(tw<14||uw<14)?sy:tw/uw;sx=Math.min(sy*1.7,Math.max(sy/1.7,sx));
    const cx=(t.x0+t.x1)/2,cy=(t.y0+t.y1)/2,ux=(u.x0+u.x1)/2,uy=(u.y0+u.y1)/2,P=pts.map(p=>[cx+(p[0]-ux)*sx,cy+(p[1]-uy)*sy]);
    const near=(a,B,r)=>a.filter(p=>B.some(q=>Math.abs(p[0]-q[0])<r&&Math.abs(p[1]-q[1])<r&&d2(p,q)<r)).length/a.length;
    const cov=near(T,P,12),prec=near(P,T,12),small=c===c.toLowerCase()&&t.y0>=45,big=c===c.toUpperCase();
    let why='';
-   /* בתוך מילה (rivals): לא בודקים גובה ומקום בתיבה, ומקבלים כתב קצת פחות מדויק. את הנכונות קובעת ההשוואה לאותיות האחרות */
-   const W=!!rivals,C1=W?.82:.88,C2=W?.72:.78;
-   if(W){}else if(big&&uh<34)why='האות הגדולה ארוכה: מהקו העליון ועד הקו של הבסיס.';
+   const C1=.88,C2=.78;
+   if(big&&uh<34)why='האות הגדולה ארוכה: מהקו העליון ועד הקו של הבסיס.';
    else if(small&&uh>th+26)why='האות הקטנה '+c+' נמוכה: מהקו האמצעי ועד הקו של הבסיס.';
-   /* בתוך מילה: גם הקצוות של כל קו צריכים להיות בכתב (כך o לא נחשבת a, שיש לה קו ישר בצד) */
-   const ends=W?G.filter(s=>!s.dot).flatMap(s=>[s.dense[0],s.dense[s.dense.length-1]]):[],endOK=ends.every(e=>P.some(q=>d2(e,q)<6.5));
-   const ok=!why&&endOK&&cov>=C1&&prec>=C2;
+   const ok=!why&&cov>=C1&&prec>=C2;
    if(!ok&&!why)why=cov<C1?'חסר עוד חלק מהאות. הסתכלו על הדוגמה בירוק.':'יש קווים שלא שייכים לאות. הסתכלו על הדוגמה בירוק.';
-   return{ok,cov,prec,why,fine:near(T,P,7)+near(P,T,7),f4:near(T,P,4)+near(P,T,4),len:T.length}}
- return{
+   return{ok,cov,prec,why}}
+ const api={
   on(o){o_=o},
   empty:()=>pts.length<6,
-  clear(){ink.innerHTML='';over.innerHTML='';pts=[];strokes=0;box.classList.remove('bad','good')},
+  clear(){ink.innerHTML='';over.innerHTML='';pts=[];sts=[];strokes=0;box.classList.remove('bad','good')},
   show(){over.innerHTML='';G.forEach(s=>el('path',{d:s.d},over))},
   /* רמז: האות בקווים חלשים מתחת לכתב */
   hint(){ghost.innerHTML='';G.forEach(s=>el('path',{d:s.d},ghost))},
   /* אותיות שנראות כמעט אותו דבר בגדולה ובקטנה (כמו c ו־C): גם הצורה השנייה נחשבת נכונה */
-  check(){/* בתוך מילה: מנסים גם את הכתב מסובב קצת, לכתב עקום. לוקחים את ההתאמה הטובה ביותר */
-   const rp=rivals?[0,-8,8,-16,16].map(a=>{if(!a)return pts;const u=bb(pts),cx=(u.x0+u.x1)/2,cy=(u.y0+u.y1)/2,k=a*Math.PI/180,co=Math.cos(k),si=Math.sin(k);return pts.map(([x,y])=>[cx+(x-cx)*co-(y-cy)*si,cy+(x-cx)*si+(y-cy)*co])}):[pts];
-   const one2=(c,G)=>rp.map(P=>one(c,G,P)).reduce((a,b)=>(b.ok&&!a.ok)||(b.ok===a.ok&&b.fine>a.fine)?b:a);
-   let r=one2(c,G);if(!r.ok)for(const [a,g] of GA){const x=one2(a,g);if(x.ok){r=x;break}}
-   /* בתוך מילה: בודקים גם שהכתב לא דומה יותר לאות אחרת (למשל a במקום o) */
-   if(r.ok&&rivals){const sc=x=>x.fine,me=sc(r);for(const x of rivals){if(x===c||alts.includes(x))continue;const y=one2(x,gget(svg,x));/* תיקו מול אות שיש בה יותר קווים (a מול o): הכתב כנראה האות הגדולה יותר */
-    if(!y.why&&(sc(y)>me+.06||(sc(y)>=me-.06&&y.f4>r.f4+.12)||(sc(y)>=me&&y.len>r.len*1.08))&&(!r.like||sc(y)>r.ls))r={...r,ok:false,like:x,ls:sc(y),why:'זה נראה כמו האות '+x+'. כאן צריך '+c+'.'}}}
-   return r},
-  auto(){G.forEach(s=>{const l=el('polyline',{points:s.dense.map(p=>p.join(',')).join(' ')},ink);pts.push(...s.dense)})}}}
+  check(){return rivals?wordCheck(svg,sts,c,alts,rivals):oldCheck()},
+  /* לבדיקות בלבד */
+  _set(S){sts=S;pts=S.flat()}};
+ /* אות בודדת: האות הנכונה, ואם לא — הצורה השנייה (גדולה או קטנה) */
+ function oldCheck(){let r=one(c,G);if(!r.ok)for(const [a,g] of GA){const x=one(a,g);if(x.ok){r=x;break}}return r}
+ Object.assign(api,{auto(){G.forEach(s=>{const l=el('polyline',{points:s.dense.map(p=>p.join(',')).join(' ')},ink);pts.push(...s.dense);sts.push([...s.dense])})}});return api}
 
-window.WR={ST,trace,free,guideSVG}})();
+window.WR={ST,trace,free,guideSVG,WM,_t:{wordCheck,cloud,cham,tcl,gget,CC}}})();
