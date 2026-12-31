@@ -107,8 +107,10 @@ function trace(box,c,o){box.innerHTML=`<svg class="wbox" viewBox="0 0 100 ${VH}"
  return{replay:()=>{if(finished)return;ink.innerHTML='';demo()},
   auto(){clearTimeout(timer);anim.innerHTML='';busy=false;while(!finished){j=G[k].dots.length-1;hit(G[k].dots[j])}}}}
 
+/* הצורות של האותיות לבדיקה: מחשבים פעם אחת לכל אות, ושומרים */
+const GC={},gget=(svg,c)=>GC[c]||(GC[c]=geom(svg,c));
 /* כתיבה חופשית: הילד כותב לבד בין הקווים, ואז בודקים כמה הצורה קרובה לאות */
-function free(box,c,alts=[],rivals=null){box.innerHTML=`<svg class="wbox" viewBox="0 0 100 ${VH}">${LINES}</svg>`;const svg=box.firstChild,G=geom(svg,c),GA=alts.map(a=>[a,geom(svg,a)]);
+function free(box,c,alts=[],rivals=null){box.innerHTML=`<svg class="wbox" viewBox="0 0 100 ${VH}">${LINES}</svg>`;const svg=box.firstChild,G=gget(svg,c),GA=alts.map(a=>[a,gget(svg,a)]);
  const ghost=el('g',{class:'wghost'},svg),ink=el('g',{class:'wink free'},svg),over=el('g',{class:'wover'},svg);let line=null,pts=[],strokes=0,o_=null;const RG={};
  svg.addEventListener('pointerdown',e=>{e.preventDefault();svg.setPointerCapture(e.pointerId);over.innerHTML='';box.classList.remove('bad','good');const p=toPt(svg,e);line=el('polyline',{points:p.join(',')},ink);pts.push(p);strokes++;if(o_&&o_.ink)o_.ink()});
  svg.addEventListener('pointermove',e=>{if(!line)return;const p=toPt(svg,e),l=pts[pts.length-1];if(d2(p,l)<1.2)return;line.setAttribute('points',line.getAttribute('points')+' '+p.join(','));
@@ -117,17 +119,21 @@ function free(box,c,alts=[],rivals=null){box.innerHTML=`<svg class="wbox" viewBo
  const bb=a=>{const xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};
  /* מיישרים את מה שנכתב לגודל ולמקום של האות, ואז בודקים שני דברים:
     כמה מהאות מכוסה בכתב, וכמה מהכתב נמצא על האות */
- function one(c,G){const T=G.flatMap(s=>s.dot?[s.dots[0],s.dots[0],s.dots[0]]:s.dense),t=bb(T),u=bb(pts),tw=t.x1-t.x0,th=t.y1-t.y0,uw=Math.max(1,u.x1-u.x0),uh=Math.max(1,u.y1-u.y0);
+ function one(c,G,pts0=pts){const pts=pts0,T=G.flatMap(s=>s.dot?[s.dots[0],s.dots[0],s.dots[0]]:s.dense),t=bb(T),u=bb(pts),tw=t.x1-t.x0,th=t.y1-t.y0,uw=Math.max(1,u.x1-u.x0),uh=Math.max(1,u.y1-u.y0);
    let sy=th/uh,sx=(tw<14||uw<14)?sy:tw/uw;sx=Math.min(sy*1.7,Math.max(sy/1.7,sx));
    const cx=(t.x0+t.x1)/2,cy=(t.y0+t.y1)/2,ux=(u.x0+u.x1)/2,uy=(u.y0+u.y1)/2,P=pts.map(p=>[cx+(p[0]-ux)*sx,cy+(p[1]-uy)*sy]);
    const near=(a,B,r)=>a.filter(p=>B.some(q=>Math.abs(p[0]-q[0])<r&&Math.abs(p[1]-q[1])<r&&d2(p,q)<r)).length/a.length;
    const cov=near(T,P,12),prec=near(P,T,12),small=c===c.toLowerCase()&&t.y0>=45,big=c===c.toUpperCase();
    let why='';
-   if(big&&uh<34)why='האות הגדולה ארוכה: מהקו העליון ועד הקו של הבסיס.';
+   /* בתוך מילה (rivals): לא בודקים גובה ומקום בתיבה, ומקבלים כתב קצת פחות מדויק. את הנכונות קובעת ההשוואה לאותיות האחרות */
+   const W=!!rivals,C1=W?.82:.88,C2=W?.72:.78;
+   if(W){}else if(big&&uh<34)why='האות הגדולה ארוכה: מהקו העליון ועד הקו של הבסיס.';
    else if(small&&uh>th+26)why='האות הקטנה '+c+' נמוכה: מהקו האמצעי ועד הקו של הבסיס.';
-   const ok=!why&&cov>=.88&&prec>=.78;
-   if(!ok&&!why)why=cov<.88?'חסר עוד חלק מהאות. הסתכלו על הדוגמה בירוק.':'יש קווים שלא שייכים לאות. הסתכלו על הדוגמה בירוק.';
-   return{ok,cov,prec,why,fine:near(T,P,7)+near(P,T,7),len:T.length}}
+   /* בתוך מילה: גם הקצוות של כל קו צריכים להיות בכתב (כך o לא נחשבת a, שיש לה קו ישר בצד) */
+   const ends=W?G.filter(s=>!s.dot).flatMap(s=>[s.dense[0],s.dense[s.dense.length-1]]):[],endOK=ends.every(e=>P.some(q=>d2(e,q)<6.5));
+   const ok=!why&&endOK&&cov>=C1&&prec>=C2;
+   if(!ok&&!why)why=cov<C1?'חסר עוד חלק מהאות. הסתכלו על הדוגמה בירוק.':'יש קווים שלא שייכים לאות. הסתכלו על הדוגמה בירוק.';
+   return{ok,cov,prec,why,fine:near(T,P,7)+near(P,T,7),f4:near(T,P,4)+near(P,T,4),len:T.length}}
  return{
   on(o){o_=o},
   empty:()=>pts.length<6,
@@ -136,10 +142,13 @@ function free(box,c,alts=[],rivals=null){box.innerHTML=`<svg class="wbox" viewBo
   /* רמז: האות בקווים חלשים מתחת לכתב */
   hint(){ghost.innerHTML='';G.forEach(s=>el('path',{d:s.d},ghost))},
   /* אותיות שנראות כמעט אותו דבר בגדולה ובקטנה (כמו c ו־C): גם הצורה השנייה נחשבת נכונה */
-  check(){let r=one(c,G);if(!r.ok)for(const [a,g] of GA){const x=one(a,g);if(x.ok){r=x;break}}
+  check(){/* בתוך מילה: מנסים גם את הכתב מסובב קצת, לכתב עקום. לוקחים את ההתאמה הטובה ביותר */
+   const rp=rivals?[0,-8,8,-16,16].map(a=>{if(!a)return pts;const u=bb(pts),cx=(u.x0+u.x1)/2,cy=(u.y0+u.y1)/2,k=a*Math.PI/180,co=Math.cos(k),si=Math.sin(k);return pts.map(([x,y])=>[cx+(x-cx)*co-(y-cy)*si,cy+(x-cx)*si+(y-cy)*co])}):[pts];
+   const one2=(c,G)=>rp.map(P=>one(c,G,P)).reduce((a,b)=>(b.ok&&!a.ok)||(b.ok===a.ok&&b.fine>a.fine)?b:a);
+   let r=one2(c,G);if(!r.ok)for(const [a,g] of GA){const x=one2(a,g);if(x.ok){r=x;break}}
    /* בתוך מילה: בודקים גם שהכתב לא דומה יותר לאות אחרת (למשל a במקום o) */
-   if(r.ok&&rivals){const sc=x=>x.fine,me=sc(r);for(const x of rivals){if(x===c||alts.includes(x))continue;RG[x]=RG[x]||geom(svg,x);const y=one(x,RG[x]);/* תיקו מול אות שיש בה יותר קווים (a מול o): הכתב כנראה האות הגדולה יותר */
-    if(!y.why&&(sc(y)>me+.03||(sc(y)>=me&&y.len>r.len*1.08))&&(!r.like||sc(y)>r.ls))r={...r,ok:false,like:x,ls:sc(y),why:'זה נראה כמו האות '+x+'. כאן צריך '+c+'.'}}}
+   if(r.ok&&rivals){const sc=x=>x.fine,me=sc(r);for(const x of rivals){if(x===c||alts.includes(x))continue;const y=one2(x,gget(svg,x));/* תיקו מול אות שיש בה יותר קווים (a מול o): הכתב כנראה האות הגדולה יותר */
+    if(!y.why&&(sc(y)>me+.06||(sc(y)>=me-.06&&y.f4>r.f4+.12)||(sc(y)>=me&&y.len>r.len*1.08))&&(!r.like||sc(y)>r.ls))r={...r,ok:false,like:x,ls:sc(y),why:'זה נראה כמו האות '+x+'. כאן צריך '+c+'.'}}}
    return r},
   auto(){G.forEach(s=>{const l=el('polyline',{points:s.dense.map(p=>p.join(',')).join(' ')},ink);pts.push(...s.dense)})}}}
 
