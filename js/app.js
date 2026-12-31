@@ -1127,7 +1127,10 @@ function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='key
   :`<div class="spw"><button class="hearbig" data-say="${esc(w)}" aria-label="להקשיב שוב">${SPK}</button><span class="emo lg">${o.e||''}</span>${o.he?`<span class="sphe">${o.he}</span>`:''}${M==='hear'?'<button class="btn sm alt" id="sph">רמז 💡</button>':''}</div>`;
  st.innerHTML=`<div class="qhead"><span class="qch">${BUN('',p.color)}</span><div class="prompt">${title}<small class="wsub">${sub}</small></div></div>${top}${o.tip?`<div class="sptip">💡 ${o.tip}</div>`:''}<div class="sprow" id="sprow" dir="ltr"></div>${hw?'':'<div class="kb" id="kb" dir="ltr"></div>'}<div class="fb" id="fb"></div>`;
  sayBtns(st);const bn=st.querySelector('.qch .bun'),row=$('#sprow');let tries=0,first=true;
- setTimeout(()=>AU.say(w),300);
+ /* ההוראה בעברית בפעם הראשונה (ועוד האות הראשונה והרמז, אם יש), ואחר כך המילה */
+ const SP=GUIDE.spell,hk='he:'+SP[M==='keys'?(sent?'keysSent':'keys'):M],lead=[hk,...(o.given?['he:'+SP.given]:[]),...(o.tip?['he:'+SP.tip]:[])].filter(k=>AU.has(k)),hs=k=>{if(AU.has('he:'+k))AU.say('he:'+k)};
+ if(o.given)st.querySelector('.wsub').textContent+='. '+SP.given;
+ setTimeout(()=>{if(!o.quiet&&lead.length&&!heard.has(hk)){heard.add(hk);AU.seq([...lead,w],400)}else AU.say(w)},300);
  const win=()=>{SFX.ok();confetti(60,row);mood(bn,'dance');o.star(row);if(first)o.score(true,true);first=false;const pr=cheer(0,[w]);
   $('#fb').innerHTML=`${cheerHTML(pr)}<div class="ex">${M==='copy'?'העתקתם':M==='hear'?'כתבתם לבד':'הקלדתם'} ${sent?'את המשפט':'את המילה'} ${E(w)}${o.he?' = '+o.he.replace(/[.!?]$/,''):''}.</div>`;go();$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})};
  const fail=t=>{SFX.bad();mood(bn,'sad');if(first)o.score(false,true);first=false;tries++;$('#fb').innerHTML=`<div class="bad">כמעט!</div><div class="ex">${t}</div>`;$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'})};
@@ -1138,12 +1141,12 @@ function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='key
   if(DEV)window.__sp=pads;
   const tools=()=>{ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spc">מוחקים</button><button class="btn big go" id="spk">בודקים ✓</button></div>`;
    $('#spc').onclick=()=>{const x=pads[last]&&!pads[last].ok?pads[last]:[...pads].reverse().find(x=>!x.ok&&!x.ctl.empty());if(x)x.ctl.clear();$('#fb').innerHTML=''};
-   if($('#sph'))$('#sph').onclick=()=>{const x=pads.find(x=>!x.ok);if(x){x.ctl.hint();SFX.pop();$('#fb').innerHTML=`<div class="ex">האות החסרה מופיעה בתיבה בקווים חלשים. כותבים עליה.</div>`}};
+   if($('#sph'))$('#sph').onclick=()=>{const x=pads.find(x=>!x.ok);if(x){x.ctl.hint();SFX.pop();$('#fb').innerHTML=`<div class="ex">${SP.hint}</div>`;hs('hint')}};
    $('#spk').onclick=chk};
-  function chk(){const todo=pads.filter(x=>!x.ok);if(todo.some(x=>x.ctl.empty())){$('#fb').innerHTML='<div class="ex">כותבים אות אחת בכל תיבה, ואז בודקים.</div>';return}
+  function chk(){const todo=pads.filter(x=>!x.ok);if(todo.some(x=>x.ctl.empty())){$('#fb').innerHTML=`<div class="ex">${SP.empty}</div>`;hs('empty');return}
    const bad=[];todo.forEach(x=>{const r=x.ctl.check();x.ok=r.ok;x.b.classList.toggle('good',r.ok);x.b.classList.toggle('bad',!r.ok);if(!r.ok){x.ctl.show();bad.push(x)}});
    if(!bad.length)return win();
-   fail(`${bad.length===1?'האות שבתיבה האדומה לא יצאה נכונה':'האותיות שבתיבות האדומות לא יצאו נכונות'}. בירוק רואים איך ${bad.length===1?'כותבים אותה':'כותבים אותן'}: ${bad.map(x=>E(x.c)).join(', ')}.`);
+   const bk=bad.length===1?'bad1':'badN';fail(`${SP[bk].replace(/\.$/,'')}: ${bad.map(x=>E(x.c)).join(', ')}.`);hs(bk);
    ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spa">מתקנים</button><button class="btn big go" id="nx">${o.label}</button></div>`;
    $('#spa').onclick=()=>{bad.forEach(x=>x.ctl.clear());$('#fb').innerHTML='';tools()};$('#nx').onclick=()=>{AU.stop();o.next()}}
   tools();return}
@@ -1161,7 +1164,7 @@ function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='key
   const i=cur();if(i<0)return;slots[i].v=k;slots[i].s.classList.remove('bad');AU.say('letter:'+k.toUpperCase());paint();if(cur()<0)setTimeout(chk,350)};
  function chk(){const bad=slots.filter(x=>x.v!==x.ch.toLowerCase());slots.forEach(x=>{x.ok=!bad.includes(x);x.s.classList.toggle('good',x.ok);x.s.classList.toggle('bad',!x.ok)});
   if(!bad.length){locked=true;kb.remove();return win()}
-  fail(`${bad.length===1?'יש אות אחת לא נכונה, בתיבה האדומה':'יש '+bad.length+' אותיות לא נכונות, בתיבות האדומות'}. שומעים שוב ומתקנים.`);
+  fail(SP[bad.length===1?'kbad1':'kbadN']);hs(bad.length===1?'kbad1':'kbadN');
   ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spa">מתקנים</button><button class="btn big go" id="nx">${o.label}</button></div>`;locked=true;
   $('#spa').onclick=()=>{locked=false;bad.forEach(x=>{x.v='';x.s.classList.remove('bad')});$('#fb').innerHTML='';paint();ft.innerHTML='';AU.say(w)};
   $('#nx').onclick=()=>{AU.stop();o.next()};
