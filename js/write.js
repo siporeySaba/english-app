@@ -55,8 +55,11 @@ const ST={
  x:['M28 50 L72 90','M72 50 L28 90'],
  y:['M26 50 L50 90','M74 50 L38 122'],
  z:['M28 50 L72 50 L28 90 L72 90']};
-/* צורות נוספות שילדים כותבים, שנחשבות נכונות בתוך מילה: t בלי הקרס למטה, ו־y עם זנב מעוגל */
-const VAR={t2:['M46 18 L46 90','M30 50 L64 50'],y2:['M28 50 L28 72 C28 94 72 94 72 72','M72 50 L72 108 C72 126 40 126 32 112']},VARS={t:['t2'],y:['y2']};
+/* צורות נוספות שילדים כותבים, שנחשבות נכונות בתוך מילה: t בלי הקרס למטה, y עם זנב מעוגל, k עם לולאה, ו־e בכתב מחובר */
+const VAR={t2:['M46 18 L46 90','M30 50 L64 50'],y2:['M28 50 L28 72 C28 94 72 94 72 72','M72 50 L72 108 C72 126 40 126 32 112'],
+ k2:['M30 10 L30 90','M30 74 C44 50 70 48 64 62 C58 72 42 72 36 70 L72 90'],e2:['M30 72 C50 72 70 64 66 52 C60 40 34 46 34 70 C34 88 56 92 70 84']},VARS={t:['t2'],y:['y2'],k:['k2'],e:['e2']};
+/* אותיות שדומות בצורה אבל רחוקות בצליל: אי אפשר להתבלבל ביניהן בשמיעה, ולכן בתוך מילה כל אחת מהן מתקבלת במקום השנייה */
+const TWIN={n:['h'],h:['n']};
 const NS='http://www.w3.org/2000/svg',VH=130;
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -130,7 +133,7 @@ const rot=(S,a)=>{if(!a)return S;const F=S.flat(),xs=F.map(p=>p[0]),ys=F.map(p=>
 /* מקבלים אם האות הנכונה היא מהקרובות ביותר לכתב, מכל האותיות. פוסלים רק כשאות אחרת קרובה בבירור יותר, או כשהכתב לא דומה לאף אות */
 
 function wordCheck(svg,S,c,alts,rivals){const R=[0,-8,8,-16,16].map(a=>cloud(rot(S,a))),d=x=>Math.min(...R.map(P=>cham(P,tcl(svg,x))));
- const mine=[c,...alts,...(VARS[c]||[])],dT=Math.min(...mine.map(d));let bx=null,bd=1e9;
+ const mine=[c,...alts,...(TWIN[c]||[])].flatMap(x=>[x,...(VARS[x]||[])]),dT=Math.min(...mine.map(d));let bx=null,bd=1e9;
  for(const x of rivals){if(mine.includes(x))continue;for(const k of [x,...(VARS[x]||[])]){const v=d(k);if(v<bd){bd=v;bx=x}}}
  const ok=dT<=WM.abs&&dT<=bd*(1+WM.margin);
  return{ok,dT,bd,like:ok?null:bx,why:ok?'':(bd<dT&&bd<=WM.abs?'זה נראה כמו האות '+bx+'. כאן צריך '+c+'.':'האות לא יצאה ברורה. הסתכלו על הדוגמה בירוק.')}}

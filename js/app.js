@@ -1147,8 +1147,9 @@ function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='key
    const bad=[];todo.forEach(x=>{const r=x.ctl.check();x.ok=r.ok;x.b.classList.toggle('good',r.ok);x.b.classList.toggle('bad',!r.ok);if(!r.ok){x.ctl.show();bad.push(x)}});
    if(!bad.length)return win();
    const bk=bad.length===1?'bad1':'badN';fail(`${SP[bk].replace(/\.$/,'')}: ${bad.map(x=>E(x.c)).join(', ')}.`);hs(bk);
-   ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spa">מתקנים</button><button class="btn big go" id="nx">${o.label}</button></div>`;
-   $('#spa').onclick=()=>{bad.forEach(x=>x.ctl.clear());$('#fb').innerHTML='';tools()};$('#nx').onclick=()=>{AU.stop();o.next()}}
+   /* ממשיכים רק אחרי שמתקנים. אחרי שלוש פעמים אפשר גם לדלג, כדי שאות שהבדיקה לא מזהה לא תתקע את הילד */
+   ft.innerHTML=`<div class="wtools"><button class="btn big go" id="spa">מתקנים</button>${tries>=3?`<button class="btn big alt" id="nx">${o.label}</button>`:''}</div>`;
+   $('#spa').onclick=()=>{bad.forEach(x=>x.ctl.clear());$('#fb').innerHTML='';tools()};if($('#nx'))$('#nx').onclick=()=>{AU.stop();o.next()}}
   tools();return}
  /* ---- מקלדת: תיבה לכל אות, מילים מופרדות ברווח, וסימנים כבר כתובים ---- */
  const slots=[];if(sent)row.classList.add('sent');w.split(' ').forEach(tok=>{const g=document.createElement('span');g.className='sword';row.appendChild(g);
@@ -1165,9 +1166,8 @@ function spellStep(o){const {st,ft,p,w}=o,M=o.mode,sent=/\s/.test(w),hw=M!=='key
  function chk(){const bad=slots.filter(x=>x.v!==x.ch.toLowerCase());slots.forEach(x=>{x.ok=!bad.includes(x);x.s.classList.toggle('good',x.ok);x.s.classList.toggle('bad',!x.ok)});
   if(!bad.length){locked=true;kb.remove();return win()}
   fail(SP[bad.length===1?'kbad1':'kbadN']);hs(bad.length===1?'kbad1':'kbadN');
-  ft.innerHTML=`<div class="wtools"><button class="btn big alt" id="spa">מתקנים</button><button class="btn big go" id="nx">${o.label}</button></div>`;locked=true;
+  ft.innerHTML=`<div class="wtools"><button class="btn big go" id="spa">מתקנים</button></div>`;locked=true;
   $('#spa').onclick=()=>{locked=false;bad.forEach(x=>{x.v='';x.s.classList.remove('bad')});$('#fb').innerHTML='';paint();ft.innerHTML='';AU.say(w)};
-  $('#nx').onclick=()=>{AU.stop();o.next()};
   if(tries>=2){bad.forEach(x=>{x.v=x.ch.toLowerCase()});paint();$('#fb').innerHTML+=`<div class="ex">כך כותבים: ${E(w)}</div>`;ft.innerHTML=`<button class="btn big go" id="nx">${o.label}</button>`;$('#nx').onclick=()=>{AU.stop();o.next()}}}
  paint()}
 
