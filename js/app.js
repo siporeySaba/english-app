@@ -39,14 +39,21 @@ const norm=s=>String(s).trim().replace(/[\s]+/g,' ').replace(/["'״׳.,!?]/g,'')
    ועוד כל השיעורים שהושלמו בשני המכשירים, כדי שלא תאבד התקדמות */
 let deleted=store.get('ea-deleted',[]),pushT=null,syncing=false;
 const CL=()=>window.cloud&&window.cloud.user?window.cloud:null;
-function queuePush(){if(!CL())return;clearTimeout(pushT);pushT=setTimeout(pushNow,10000)}
-function pushNow(){clearTimeout(pushT);pushT=null;const c=CL();if(c)c.push({profiles,deleted,shared}).catch(e=>console.warn('push',e))}
+function queuePush(){if(!CL())return;clearTimeout(pushT);pushT=setTimeout(pushNow,4000)}
+/* שולחים תמיד אחרי משיכה ומיזוג, כדי שטלפון אחד לא ימחק בענן שינוי שנעשה בטלפון אחר */
+function pushNow(){clearTimeout(pushT);pushT=null;syncNow()}
+/* הגדרות ההורים: לכל הגדרה זמן שינוי משלה (p.sts), כדי ששינוי בטלפון אחד לא יידרס כשהילד משחק בטלפון אחר */
+const SETK=['name','color','ldOff','preSkip','penalty','quick','start','early','perDay','daily','goal','mvMin','note','prize','unlockAll'];
+const setSnap=p=>p?Object.fromEntries(SETK.map(k=>[k,JSON.stringify(p[k])])):null;
+function stampSet(p,snap){if(!p||!snap)return;const t=Date.now();SETK.forEach(k=>{if(JSON.stringify(p[k])!==snap[k]){p.sts=p.sts||{};p.sts[k]=t;snap[k]=JSON.stringify(p[k])}})}
 function mergeP(a,b){const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],r=JSON.parse(JSON.stringify(n));
  if((n.resetAt||0)>(o.ts||0))return r;
  r.done={...(o.done||{}),...(n.done||{})};r.wx={...(o.wx||{}),...(n.wx||{})};r.stars=Math.max(n.stars||0,o.stars||0);
  r.time={...(o.time||{})};for(const k in n.time||{})r.time[k]=Math.max(n.time[k],r.time[k]||0);
  r.miss={...(o.miss||{})};for(const k in n.miss||{})r.miss[k]=Math.max(n.miss[k],r.miss[k]||0);
- r.pre={...(o.pre||{}),...(n.pre||{})};r.ld={...(o.ld||{}),...(n.ld||{})};r.stk={...(o.stk||{}),...(n.stk||{})};r.story={...(o.story||{}),...(n.story||{})};r.seen={...(o.seen||{}),...(n.seen||{})};r.known=n.known||o.known||[];r.room=[...new Set([...(o.room||[]),...(n.room||[])])];return r}
+ r.pre={...(o.pre||{}),...(n.pre||{})};r.ld={...(o.ld||{}),...(n.ld||{})};r.stk={...(o.stk||{}),...(n.stk||{})};r.story={...(o.story||{}),...(n.story||{})};r.seen={...(o.seen||{}),...(n.seen||{})};r.known=n.known||o.known||[];r.room=[...new Set([...(o.room||[]),...(n.room||[])])];
+ if(n.sts||o.sts){const ns=n.sts||{},os=o.sts||{};r.sts={...os,...ns};SETK.forEach(k=>{if((os[k]||0)>(ns[k]||0)){r.sts[k]=os[k];if(o[k]===undefined)delete r[k];else r[k]=JSON.parse(JSON.stringify(o[k]))}})}
+ return r}
 async function syncNow(){const c=CL();if(!c||syncing)return;syncing=true;
  try{const r=await c.pull()||{profiles:[],deleted:[]};const before=JSON.stringify(profiles);
   deleted=[...new Set([...deleted,...(r.deleted||[])])];
@@ -55,11 +62,13 @@ async function syncNow(){const c=CL();if(!c||syncing)return;syncing=true;
   profiles=[...m.values()];store.set('ea-profiles',profiles);store.set('ea-deleted',deleted);
   if(curId&&!profiles.some(p=>p.id===curId)){curId=null;store.set('ea-cur',null)}
   await c.push({profiles,deleted,shared});
-  if(JSON.stringify(profiles)!==before&&!document.body.classList.contains('inlesson')&&!document.querySelector('.modal')){if($('.hm2'))screenHome();else if($('.profs'))screenProfiles()}}
+  if(JSON.stringify(profiles)!==before&&!document.body.classList.contains('inlesson')){if(document.querySelector('.mbox.ppan'))parentPanel(pTab);else if(!document.querySelector('.modal')){if($('.hm2'))screenHome();else if($('.profs'))screenProfiles()}}}
  catch(e){console.warn('sync',e);if(/permission/i.test(e.message||''))toast('השמירה בענן עוד לא מוכנה (חסרים כללי הרשאה)')}
  finally{syncing=false}}
 window.addEventListener('cloud',()=>{if(CL())syncNow();if($('.profs')&&!document.querySelector('.modal'))screenProfiles();if($('#acct'))parentPanel('shared')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pushT)pushNow()}else syncNow()});
+/* כשהאפליקציה פתוחה, בודקים שינויים מטלפון אחר פעם בדקה */
+setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('inlesson'))syncNow()},60000);
 async function signIn(){const c=window.cloud;if(!c||!c.signIn)return toast('ההתחברות עוד נטענת. נסו שוב בעוד רגע.');
  try{await c.signIn()}catch(e){toast('ההתחברות לא הצליחה. נסו שוב.')}}
 const acctLine=()=>{const c=window.cloud;if(!c||!c.ready||c.error||!c.signIn)return '';
@@ -368,9 +377,10 @@ const STICK=['🦄','🦁','🚀','🏆','🌈','🐶','⭐','🍦','🎈','🦋
 /* אזור ההורים: למעלה בוחרים ילד (בלי לצאת מהמסך), או "משותף לכולם" להגדרות של כל המשפחה.
    pPid: הילד שמוצג כרגע באזור ההורים. הוא לא משנה מי לומד עכשיו */
 let pPid=null;
-function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===pid))pid=(profiles.find(x=>!x.parent)||profiles[0]||{}).id;pPid=pid;
+let pTab=null;
+function parentPanel(tab,pid){const om=document.querySelector('.mbox.ppan'),oy=om?om.scrollTop:0;pid=pid||pPid||curId;if(!profiles.some(x=>x.id===pid))pid=(profiles.find(x=>!x.parent)||profiles[0]||{}).id;pPid=pid;
  const p=profiles.find(x=>x.id===pid);if(!p)tab='shared';tab=tab||(p.parent?'kid':'report');if(p&&p.parent&&tab!=='shared')tab='kid';
- const sv=()=>{if(p)p.ts=Date.now();save()};if(p)applyWords(p);const ni=p?nextIdx(p):0,nu=UNITS[ni],tp=profiles.find(x=>x.parent);
+ pTab=tab;const snap=setSnap(p),sv=()=>{if(p){stampSet(p,snap);p.ts=Date.now()}save()};if(p)applyWords(p);const ni=p?nextIdx(p):0,nu=UNITS[ni],tp=profiles.find(x=>x.parent);
  const T=p&&p.parent?[['kid','🧪 בדיקה']]:[['report','📊 דוח'],['level','🎚️ רמה וקצב'],['cheer','💌 עידוד ופרס'],['kid','👤 הפרופיל']];/* בטלפון הלשוניות בשתי שורות */
  const kids=`<div class="pkids">${profiles.map(k=>`<button class="pk ${tab!=='shared'&&k.id===pid?'on':''}" data-pk="${k.id}"><span class="po">${BUN('',k.color,false)}</span><b>${k.parent?'🔒 ':''}${esc(k.name)}</b></button>`).join('')}<button class="pk all ${tab==='shared'?'on':''}" data-tab="shared"><span class="po">👨‍👩‍👧</span><b>משותף לכולם</b></button></div>`;
  const seg=(id,vals,cur,fmt=x=>x)=>`<div class="seg">${vals.map(n=>`<button class="${cur===n?'on':''}" data-${id}="${n}">${fmt(n)}</button>`).join('')}</div>`;
@@ -439,6 +449,7 @@ function parentPanel(tab,pid){pid=pid||pPid||curId;if(!profiles.some(x=>x.id===p
   if(e.target.closest('#reset'))ask({q:'לאפס את ההתקדמות?',sub:`כל השיעורים, הכוכבים והזמן של ${esc(p.name)} יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, לאפס',onGo:()=>{Object.assign(p,{done:{},time:{},stars:0,room:[],early:null,wx:{},miss:{},start:0,resetAt:Date.now(),ts:Date.now()});delete p.prize;sv();backTo()},onStay:()=>parentPanel('kid',pid)});
   if(e.target.closest('#del'))ask({q:'למחוק את הפרופיל?',sub:`הפרופיל של ${esc(p.name)} וכל ההתקדמות יימחקו. אי אפשר לבטל את זה.`,stay:'לא, חזרה',go:'כן, למחוק',onGo:()=>{profiles=profiles.filter(x=>x!==p);deleted.push(p.id);store.set('ea-deleted',deleted);sv();if(p.id===curId){curId=null;store.set('ea-cur',null);return screenProfiles()}pPid=null;parentPanel()},onStay:()=>parentPanel('kid',pid)});
   if(e.target.closest('#cls'))closeModal()});
+ {const mb=document.querySelector('.modal .mbox'),k=tab+'|'+pid;mb.classList.add('ppan');mb.dataset.k=k;if(om&&om.dataset.k===k)mb.scrollTop=oy}
  const se=$('#start');if(se)se.onchange=()=>{p.start=+se.value;p.early=null;sv();backTo();parentPanel('level',pid);toast('נקודת ההתחלה עודכנה')}}
 function modal(html,on){closeModal();const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal();else on(e)};document.body.appendChild(d)}
 function closeModal(){document.querySelector('.modal')?.remove()}
@@ -477,7 +488,10 @@ const ruleBlock=(l,n=2)=>[remindCard(l),...shuf([...l.gram.p,...l.gram.c]).slice
 const readQ=it=>({kind:'q',prompt:'קוראים ובוחרים את התמונה',big:`<div class="sent rd">${E(it.s)}</div>`,cls:'pics',opts:shuf([it.e,...it.o]).map(x=>({h:`<span class="emo">${x}</span>`,v:x})),a:it.e,after:[it.s],ex:`קראתם: ${E(it.s)}<br>${readHe(it.s)}`});
 /* רואים אות ובוחרים תמונה שמתחילה בה */
 const startQ=(c,lets)=>{const w=LETTER_WORD[c],kw=c==='X'?'X is in box.':`${c} is for ${w}.`,o=shuf([c,...shuf(lets.filter(x=>x!==c&&c!=='X'&&x!=='X')).slice(0,2)]);
- return{kind:'q',prompt:c==='X'?'באיזו מילה יש את האות הזאת?':'איזו תמונה מתחילה באות הזאת?',big:`<span class="lt1" dir="ltr">${c}${c.toLowerCase()}</span>`,cls:'pics',opts:o.map(x=>({h:`<span class="emo">${W[LETTER_WORD[x]].e}</span>`,v:x})),a:c,after:[kw],ex:`${E(kw)}<br>${E(w)} = ${W[w].he} ${W[w].e}.${c==='X'?' ה־'+E('x')+' נמצאת בסוף המילה.':' היא מתחילה בצליל של '+E(c)+'.'}`,re:true}};
+ return{kind:'q',prompt:c==='X'?'באיזו מילה יש את האות הזאת?':'איזו תמונה מתחילה באות הזאת?',big:`<span class="lt1" dir="ltr">${c}${c.toLowerCase()}</span>`,cls:'pics',opts:o.map(x=>({h:`<span class="emo">${W[LETTER_WORD[x]].e}</span>`,v:x})),pw:o.map(x=>LETTER_WORD[x]),a:c,after:[kw],ex:`${E(kw)}<br>${E(w)} = ${W[w].he} ${W[w].e}.${c==='X'?' ה־'+E('x')+' נמצאת בסוף המילה.':' היא מתחילה בצליל של '+E(c)+'.'}`,re:true}};
+/* לפני השאלה הראשונה "איזו תמונה מתחילה באות": כרטיס עם כל התמונות שיופיעו בשאלות, כדי שהילד יכיר את המילים לפני שנשאל עליהן */
+function picIntro(S){const i=S.findIndex(s=>s.pw);if(i<0)return S;const ws=[...new Set(S.filter(s=>s.pw).flatMap(s=>s.pw))];
+ S.splice(i,0,{kind:'card',keep:true,cls:'picw',html:`<h3>מכירים את התמונות</h3><p>עוד מעט נשאל איזו תמונה מתחילה באות. לוחצים על כל תמונה ושומעים את המילה.</p><div class="chips">${ws.map(w=>`<button class="chipw" data-say="${w}"><span class="emo">${W[w].e}</span><span dir="ltr" class="en">${w}</span><small>${W[w].he}</small></button>`).join('')}</div>`,play:ws});return S}
 /* שומעים משפט ובוחרים תמונה */
 const hearSentQ=(en,e,he,others)=>({kind:'q',prompt:'מקשיבים למשפט ובוחרים תמונה',hear:en,big:`<button class="hearbig" data-say="${esc(en)}">${SPK}</button>`,cls:'pics',opts:shuf([e,...shuf(others.filter(x=>x!==e)).slice(0,2)]).map(x=>({h:`<span class="emo">${x}</span>`,v:x})),a:e,after:[en],ex:`שמעתם: ${E(en)}${he?'<br>פירוש: <b>'+he+'</b>':''}`,re:true});
 const READ_HE=SENT_HE;
@@ -537,7 +551,7 @@ function lessonSteps(l,p){const S=[],sec=n=>{S.push({kind:'sec',n});const t=GUID
   const lets=[...l.letters];
   shuf(lets).slice(0,5).forEach(c=>S.push(hearLetterQ(c,lets)));
   shuf(lets).slice(0,3).forEach(c=>S.push(smallQ(c,lets)))}
- if(l.letters)shuf([...l.letters]).slice(0,3).forEach(c=>S.push(startQ(c,[...l.letters])));
+ if(l.letters){const q=[];shuf([...l.letters]).slice(0,3).forEach(c=>q.push(startQ(c,[...l.letters])));S.push(...picIntro(q))}
  /* כתיבה: לכל אות, גדולה וקטנה, הדגמה ומילוי נקודות. בסוף שלוש אותיות לבד */
  if(l.letters&&!rv0){sec('כותבים');for(const c of l.letters){S.push({kind:'write',mode:'trace',c});S.push({kind:'write',mode:'trace',c:c.toLowerCase()})}
   }if(l.letters){sec('כותבים לבד');shuf([...l.letters]).slice(0,3).forEach((c,i)=>S.push({kind:'write',mode:'free',c:i%2?c.toLowerCase():c}))}
@@ -666,7 +680,7 @@ function ldSteps(D){const S=[],sec=n=>S.push({kind:'sec',n}),lets=[...D.letters]
  sec('אותיות חדשות');S.push(gCard(`יום אותיות ${D.n}: ${E(lets[0])} ו־${E(lets[1])}`,GUIDE.ldIntro,'✍️'));
  for(const c of lets){sec('האות '+E(c));S.push(letterCard(c),{kind:'write',mode:'trace',c},{kind:'write',mode:'trace',c:c.toLowerCase()})}
  sec('מתרגלים');S.push({kind:'match',prompt:'מחברים כל אות גדולה לאות הקטנה שלה',pairs:shuf(pool).slice(0,5).map(c=>[c,c.toLowerCase()])});
- S.push(...spread([...lets.map(c=>hearLetterQ(c,dp)),...lets.map(c=>smallQ(c,dp)),...lets.map(c=>startQ(c,dp))]));
+ S.push(...picIntro(spread([...lets.map(c=>hearLetterQ(c,dp)),...lets.map(c=>smallQ(c,dp)),...lets.map(c=>startQ(c,dp))])));
  sec('כותבים לבד');S.push(gCard('כותבים לבד',GUIDE.ldFree));
  shuf(lets.flatMap(c=>[c,c.toLowerCase()])).forEach(c=>S.push({kind:'write',mode:'free',c}));
  shuf(lets).forEach(c=>S.push({kind:'write',mode:'hear',c:cs(c)}));
@@ -679,7 +693,7 @@ function letterRevSteps(lets,kind){const S=[],L=lets.length<4?[...shuf(lets),...
  if(kind!=='practice')S.push(gCard(big?'סיכום האותיות':'חזרה על האותיות',big?GUIDE.lsum:GUIDE.lrev,big?'🏆':'🔁'));
  S.push({kind:'sec',n:'מקשיבים'},...L.slice(0,big?8:6).map(c=>hearLetterQ(c,dp)));
  S.push({kind:'sec',n:'גדולה וקטנה'});if(lets.length>=3)S.push({kind:'match',prompt:'מחברים כל אות גדולה לאות הקטנה שלה',pairs:shuf(lets).slice(0,5).map(c=>[c,c.toLowerCase()])});
- S.push(...spread([...shuf(L).slice(0,4).map(c=>smallQ(c,dp)),...shuf(L).slice(0,big?5:3).map(c=>startQ(c,dp))]));
+ S.push(...picIntro(spread([...shuf(L).slice(0,4).map(c=>smallQ(c,dp)),...shuf(L).slice(0,big?5:3).map(c=>startQ(c,dp))])));
  S.push({kind:'sec',n:'כותבים לבד'});shuf(L).slice(0,kind==='practice'?3:4).forEach((c,i)=>S.push({kind:'write',mode:i%2?'hear':'free',c:i%2?c.toLowerCase():c}));
  return S}
 function reviewSteps(u,p){if(!u.stage)return letterRevSteps([...LDAYS.slice(0,u.upto).map(D=>D.letters).join('')],'rev');
